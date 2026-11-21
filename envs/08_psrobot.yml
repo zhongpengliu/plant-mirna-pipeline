@@ -1,0 +1,9 @@
+name: mirna-psrobot
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  # 仅编译官方 psRobot_tar；不安装预测 miRNA 所需的 Mfold。
+  - gcc_linux-64=12
+  - make
+  - libgomp

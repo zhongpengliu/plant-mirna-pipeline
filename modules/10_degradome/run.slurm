@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+#SBATCH --job-name=mirna_10
+#SBATCH --partition=Low
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=128G
+#SBATCH --time=5-00:00:00
+#SBATCH --output=logs/%x.%j.out
+#SBATCH --error=logs/%x.%j.err
+
+set -e
+ENTRY_DIR="${MIRNA_MODULE_DIR:-${SLURM_SUBMIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}}"
+source "$ENTRY_DIR/../../scripts/entry_guard.sh" "$ENTRY_DIR" "$@" || exit 2
+# 本树 10 的唯一入口。读取已验收 09 主集（157 条，04 仅 from_03）。
+# 已整合资源契约、工具身份核验与跨工程根清单核验。
+# 不写入 v2.2.0 官方 10，也不把 77723 输出当作本树结果。
+# 入口按本树 config/mainline.json 的声明版本核验，正式版目录名与契约一致即可运行。
+set -eo pipefail
+export PATH="/opt/gridview/slurm/bin:/usr/bin:/bin:$PATH"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+if [[ -n "${SLURM_SUBMIT_DIR:-}" && -f "${SLURM_SUBMIT_DIR}/run.slurm" ]]; then
+  MODULE_DIR="$SLURM_SUBMIT_DIR"
+else
+  MODULE_DIR="$SCRIPT_DIR"
+fi
+PREFLIGHT_PY="${PYTHON3_8:-python3.8}"
+command -v "$PREFLIGHT_PY" >/dev/null || PREFLIGHT_PY=python3
+eval "$("$PREFLIGHT_PY" "$MODULE_DIR/../../scripts/module_identity.py" export --module 10_degradome --module-dir "$MODULE_DIR" --submit-dir "${SLURM_SUBMIT_DIR:-}")"
+UPSTREAM="$("$PREFLIGHT_PY" -c 'import json,sys;print(json.load(open(sys.argv[1]))["upstream_accepted_root"])' "$ROOT/config/mainline.json")"
+if [[ -e "$UPSTREAM/modules/10_degradome/01_preprocess/results" || -e "$UPSTREAM/modules/10_degradome/02_prepare_inputs/results" || -e "$UPSTREAM/modules/10_degradome/03_paresnip2/results" || -e "$UPSTREAM/modules/10_degradome/04_collect_results/results" || -e "$UPSTREAM/modules/10_degradome/05_link_results/results" ]]; then
+  echo "旧树官方 10 结果目录已存在，停止以免混淆：$UPSTREAM/modules/10_degradome" >&2
+  exit 2
+fi
+if [[ -d "$UPSTREAM/state/10_degradome" || -e "$UPSTREAM/state/pipeline/10_degradome.complete.done" ]]; then
+  echo "旧树官方 10 状态已存在，停止" >&2
+  exit 2
+fi
+# 先导出运行覆盖，再 source project.sh，使 bash 与随后的 Python settings() 看到同一契约。
+export MIRNA_RUN_CONTRACT="$MODULE_DIR/config/run_resources.env"
+set -a
+# shellcheck source=/dev/null
+source "$MIRNA_RUN_CONTRACT"
+set +a
+source "$ROOT/scripts/module.sh" "$MODULE_DIR" || { echo "无法载入本树 10 模块（$TREE_VERSION）" >&2; exit 2; }
+if [[ "$MIRNA_MODULE" != "10_degradome" ]]; then
+  echo "模块名不是标准 10：$MIRNA_MODULE" >&2
+  exit 2
+fi
+if [[ "$MIRNA_THREADS" != "$MIRNA_RUN_THREADS" || "$MIRNA_MEMORY_GB" != "$MIRNA_RUN_MEMORY_GB" ]]; then
+  echo "source project.sh 后的有效资源与运行覆盖不一致：THREADS=$MIRNA_THREADS MEMORY=$MIRNA_MEMORY_GB RUN=$MIRNA_RUN_THREADS/$MIRNA_RUN_MEMORY_GB" >&2
+  exit 2
+fi
+"$PREFLIGHT_PY" "$ROOT/scripts/run_config.py" preflight \
+  --root "$ROOT" \
+  --expect-threads "$MIRNA_RUN_THREADS" \
+  --expect-memory-gb "$MIRNA_RUN_MEMORY_GB" \
+  --submit-script "$MODULE_DIR/run.slurm"
+echo "$TREE_VERSION 10 开始：模块=$MIRNA_MODULE 状态=$TREE_STATUS 主机=$(hostname) 时间=$(date '+%F %T %z')"
+run_module "$@"
+echo "$TREE_VERSION 10 作业包装结束：时间=$(date '+%F %T %z')"

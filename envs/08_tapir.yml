@@ -1,0 +1,9 @@
+name: mirna-tapir
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  # hybrid 模式使用作者修改的 trh；不以普通 RNAhybrid 替代。
+  - perl
+  - gcc_linux-64=12
+  - make

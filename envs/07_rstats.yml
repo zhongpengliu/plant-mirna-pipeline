@@ -1,0 +1,19 @@
+name: mirna-rstats
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - r-base=4.4
+  - bioconductor-deseq2=1.46
+  - bioconductor-apeglm
+  - bioconductor-enhancedvolcano
+  - bioconductor-complexheatmap
+  - bioconductor-genomicranges
+  - bioconductor-clusterprofiler
+  - bioconductor-annotationdbi
+  - r-tidyverse
+  - r-pheatmap
+  - r-ggrepel
+  - r-openxlsx
+  - r-sessioninfo

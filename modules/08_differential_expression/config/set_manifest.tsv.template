@@ -1,0 +1,2 @@
+set_id	role	route	n_features	description	quantification_dir	results_dir
+A_from03_pure_tier12	main	from_03	REQUIRED_N	Configured main mature set	/REQUIRED/accepted_quantification	/REQUIRED/project/modules/08_differential_expression/results/main

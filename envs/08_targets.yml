@@ -1,0 +1,17 @@
+name: mirna-targets
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - python=3.12
+  - perl
+  # v2.2.0：不写版本时求解到 blast 2.5.0，其二进制链接系统 libnsl.so.1（conda 的 libnsl 2.x 只提供 .so.3），
+  # 新服务器 admin1 上 blastn 无法启动。钉到与 mirna-mirdp2 相同、无需 libnsl.so.1 的 2.17.0；核验实际运行 blastn -version。
+  - blast=2.17.0
+  - viennarna
+  - samtools
+  - bedtools
+  - seqkit
+  - pandas
+  - biopython

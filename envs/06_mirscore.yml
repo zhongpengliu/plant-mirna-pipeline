@@ -1,0 +1,12 @@
+name: mirna-mirscore
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - python=3.12
+  - mirscore=0.3.7
+  - strucvis>=0.8
+  - ghostscript
+# miRScore 包会带入 Bowtie、SAMtools、ViennaRNA、Cutadapt 及 Python 依赖。
+# ghostscript 提供 ps2pdf，供模块 06 保存结构 PDF。

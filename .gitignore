@@ -1,0 +1,36 @@
+config/project.env
+software/*/
+!software/README.md
+state/*.explicit.txt
+state/*.full.yml
+state/*.packages.txt
+state/pixi.lock
+state/pixi.toml
+state/*.tmp
+modules/*/logs/*
+modules/*/*/logs/*
+modules/*/results/*
+modules/*/*/results/*
+!modules/**/logs/.gitkeep
+!modules/**/results/.gitkeep
+*.swp
+*.tmp
+.DS_Store
+
+# 大型参考库（由 scripts/download_references.sh 生成；代码包只带 README 与 miRBase 23.1 organisms 小表）
+references/mirbase/
+references/rfam/
+!references/README.md
+!references/mirbase/
+references/mirbase/*/*
+!references/mirbase/23.1/
+!references/mirbase/23.1/organisms.txt.gz
+!references/mirbase/23.1/organisms.txt.gz.sha256
+__pycache__/
+*.pyc
+.pytest_cache/
+# pixi 环境目录与下载的 pixi 程序、PIXI_HOME、包缓存（不进代码包）
+.pixi/
+tools/pixi/bin/
+tools/pixi/home/
+tools/pixi/cache/

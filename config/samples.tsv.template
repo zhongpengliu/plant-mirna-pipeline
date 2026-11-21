@@ -1,0 +1,5 @@
+sample	group	replicate	batch	fastq	adapter_3p	umi
+control_1	control	1	UNKNOWN	control_1.fq.gz	TGGAATTCTCGGGTGCCAAGG	none
+control_2	control	2	UNKNOWN	control_2.fq.gz	TGGAATTCTCGGGTGCCAAGG	none
+treatment_1	treatment	1	UNKNOWN	treatment_1.fq.gz	TGGAATTCTCGGGTGCCAAGG	none
+treatment_2	treatment	2	UNKNOWN	treatment_2.fq.gz	TGGAATTCTCGGGTGCCAAGG	none

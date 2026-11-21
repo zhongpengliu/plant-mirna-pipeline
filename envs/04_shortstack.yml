@@ -1,0 +1,7 @@
+name: mirna-shortstack
+channels:
+  - conda-forge
+  - bioconda
+  - nodefaults
+dependencies:
+  - shortstack=4.1.0
