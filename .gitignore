@@ -6,6 +6,9 @@
 !/docs/
 !/docs/*.md
 !/docs/workflow.svg
+!/docs/overview.svg
+!/docs/overview-compact.svg
+!/docs/overview.png
 !/01-02/
 !/03[a-d]/
 !/0[4-9]/

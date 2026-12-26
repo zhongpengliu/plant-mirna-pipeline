@@ -25,11 +25,15 @@ def guides():
             raise ValueError(f"无法安全输入 psRobot 或定位第 10/11 位，不截短 {name}")
         if info["scope"] not in ("TEST", "LOW") or int(row["clean_total"]) <= 0:
             raise ValueError(f"检出信息冲突 {name}")
+        # 旧版 08a 跳过 07d 时缺这一列。未评估不等于零重叠。
+        classified = info.get("classified_te_overlap", "NA")
+        if classified not in ("TRUE", "FALSE", "NA"):
+            raise ValueError(f"TE 注释状态无效 {name}")
         selected.append(dict(tool_id=f"M{len(selected)+1:06d}", sequence_id=name, sequence=bases,
                              grade=row["sequence_grade"], length=len(bases), scope=info["scope"],
                              clean_total=row["clean_total"], libraries=row["detected_libraries"],
                              families=row["families"], arms=row["arms"], locus_grades=row["locus_grades"],
-                             te=row["te"], classified_te=info["classified_te_overlap"]))
+                             te=row["te"], classified_te=classified))
     if not selected:
         raise ValueError("无检出 S1/S2")
     indexed(selected, "sequence")

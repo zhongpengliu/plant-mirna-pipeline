@@ -8,6 +8,8 @@ stopifnot(all(colSums(x)>0))
 positive <- rowSums(x>0)==ncol(x)
 method <- if (any(positive)) "ratio" else "poscounts"
 design_table <- data.frame(group=factor(s$group),row.names=s$sample)
+# 仅在模型内改名，避免 A-B 和 A.B 被 R 转成同名系数。保留原分组和水平顺序。
+levels(design_table$group) <- paste0("G", seq_len(nlevels(design_table$group)))
 dds <- DESeqDataSetFromMatrix(x, design_table, ~group)
 dds <- estimateSizeFactors(dds,type=method)
 sf <- sizeFactors(dds)

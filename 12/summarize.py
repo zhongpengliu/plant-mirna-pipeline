@@ -28,8 +28,10 @@ def main():
     primary=list(rows("../11/11c/S1_primary.tsv"))
     by_pair=group(primary,"sequence_id gene_id")
     items=[]
+    # 同级时优先有可用文库的比较。NA 无适用文库，E0 已评估但无对应证据。
+    evidence_order = {"E1": 1, "E2": 2, "E3": 3, "E0": 4, "NA": 5}
     for (s,g),records in sorted(by_pair.items()):
-        b=min(records,key=lambda r:(r["priority"],r["evidence"] if r["evidence"]!="E0" else "Z",r["comparison"]))
+        b=min(records,key=lambda r:(r["priority"],evidence_order[r["evidence"]],r["comparison"]))
         items.append(dict(sequence_id=s,gene_id=g,symbol=b["symbol"],families=b["families"],
             best_priority=b["priority"],comparisons=joined(r["comparison"]+"="+r["priority"] for r in records),
             best_comparison=b["comparison"],call=b["call"],evidence=b["evidence"],assignment=b["assignment"],

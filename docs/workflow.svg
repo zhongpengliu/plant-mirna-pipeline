@@ -37,7 +37,7 @@
 <path d="M956 75v12"/>
 <path d="M974 68v12"/>
 </g>
-<text class="version" x="1036" y="72">v2.14.0</text>
+<text class="version" x="1036" y="72">v2.14.2</text>
 <text class="group" x="50" y="159" style="fill:#176454">样本  /  单端 FASTQ</text>
 <text class="group" x="618" y="159" style="fill:#215e92">参考  /  同一组装及注释</text>
 <rect x="50" y="177" width="248" height="120" rx="14" fill="#f4fbf8" stroke="#b2d7c6" stroke-width="1.6"/>

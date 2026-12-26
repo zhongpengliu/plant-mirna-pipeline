@@ -54,6 +54,19 @@ class ReportTest(unittest.TestCase):
                      "11/11c/regulatory_network","11/11c/validation_priority"):
             self.write(name)
 
+    def test_coverage_precedes_unassessed(self):
+        self.write("11/11c/S1_primary","sequence_id gene_id priority comparison symbol families call evidence assignment supported_bonds depth_check",
+            [("q","g","P3",c,"gene","F","UP",e,"","","") for c,e in [("A_vs_B","NA"),("B_vs_C","E0")]]
+            + [("q","other","P3","A_vs_B","","","UP","NA","","","")])
+        self.write("10/10e/summary","library observed_bonds",[("x",0)])
+        self.write("10/10e/degradome_evidence","library genomic_bond")
+        self.write("10/10e/cleavage_sites","library genomic_bond n_records")
+        self.fill_empty()
+        self.run_step("summarize.py")
+        a,b = rows(self.work/"12a/primary_pairs.tsv")
+        self.assertEqual((a["best_comparison"],a["evidence"],b["evidence"]),("B_vs_C","E0","NA"))
+        self.assertEqual(a["comparisons"],"A_vs_B=P3;B_vs_C=P3")
+
     def test_empty_hits(self):
         self.fill_empty()
         for f in ("06/06c/duplex","07/07c/summary","08/08c/summary","09/09a/transcripts","09/09a/mirnas",

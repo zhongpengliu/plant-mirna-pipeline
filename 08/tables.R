@@ -4,6 +4,21 @@ read_tab <- function(file, text=FALSE) {
              na.strings=if (text) character() else "NA",
              colClasses=if (text) "character" else NA)
 }
+# 07d 可选。未评估为 NA，有完整注释时才区分重叠与零覆盖。
+read_te_overlap <- function(ids, file) {
+  unknown <- rep(NA, length(ids))
+  if (!file.exists(file)) {
+    if (dir.exists(dirname(file))) stop("07d 目录存在但缺少 arms.tsv，请检查任务是否完成")
+    return(unknown)
+  }
+  arm <- read_tab(file, TRUE)
+  stopifnot(all(c("sequence_id","status","te_nt") %in% names(arm)),
+            setequal(ids, arm$sequence_id))
+  if (all(arm$status=="not_assessed") && all(arm$te_nt=="NA")) return(unknown)
+  if (any(arm$status=="not_assessed") || !all(grepl("^[0-9]+$",arm$te_nt)))
+    stop("07d 的 TE 评估状态不一致或覆盖数无效")
+  ids %in% arm$sequence_id[as.numeric(arm$te_nt)>0]
+}
 write_tab <- function(x, file) {
   write.table(x, file, sep="\t", row.names=FALSE, quote=FALSE, na="NA")
 }

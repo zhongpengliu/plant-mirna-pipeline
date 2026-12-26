@@ -1,9 +1,30 @@
 """11 表格关联。证据只从本比较两组、同一成熟序列与基因的单条记录取回。"""
-from collections import defaultdict
+from collections import Counter, defaultdict
 import sys
 from pathlib import Path
 sys.path.insert(0,"../09")
 from tables import rows, indexed, joined, save
+from annotate import PAIRS, DE
+
+# 即使三个软件均零命中，也保留完整表头。字段顺序沿用 09d。
+ASSOCIATIONS = (PAIRS + " " + DE + " role background evidence stable unshared_T1 evaluated_groups "
+                "supported_libraries supported_bonds other_matches assignment candidates library record_id "
+                "transcript_id position genomic_bond category raw U W_compatible location match "
+                "mfe_ratio p_nominal structure umi")
+
+
+def checked_comparisons(data, guides):
+    """按每条查询和比较核对预测数，防止缺行被当作零命中。"""
+    observed = Counter((r["comparison"], r["sequence_id"]) for r in data)
+    expected = {}
+    for row in guides:
+        key = row["comparison"], row["sequence_id"]
+        if key in expected:
+            raise ValueError(f"09d 的查询重复 {key}")
+        expected[key] = sum(int(row[t]) for t in ("T1","T2","T3"))
+    if not expected or observed != Counter(expected):
+        raise ValueError("09d 的查询与靶标关系数不符")
+    return sorted({key[0] for key in expected})
 
 
 def order(x):

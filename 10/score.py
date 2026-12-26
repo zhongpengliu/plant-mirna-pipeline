@@ -46,6 +46,8 @@ def assignment(ids, guides):
 def official(lib, group, tx, guide_ids, sites):
     src = Path("10c") / lib
     records, = rows(src/"summary.tsv")
+    if records["library"] != lib:
+        raise ValueError(f"{lib} 的 10c 搜索结果属于其他文库")
     path, = (src/"official").glob("*.csv")
     observations = []
     with path.open(encoding="utf-8-sig",newline="") as f:

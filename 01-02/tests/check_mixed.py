@@ -59,9 +59,12 @@ def check(folder):
     def run(script,*args):
         result = subprocess.run([sys.executable,"-B",ROOT/"scripts"/(script+".py"),*args],cwd=folder,
                                 stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
-        print(script, *args, result.stdout[-1300:], flush=True)
+        print(script, *args, result.stdout if result.returncode else result.stdout[-1300:], flush=True)
         result.check_returncode()
     run("01a_raw_qc")
+    # 只有刻意缺失和损坏的原始文件应在此处被隔离。
+    failures = (folder/"01a_raw_qc/failures.tsv").read_text()
+    assert {r["sample"] for r in csv.DictReader(failures.splitlines(),delimiter="\t")} == {"missing","broken"}, failures
     assert "Per tile sequence quality" not in (folder/"01a_raw_qc/fastqc_modules.tsv").read_text()
     run("01b_predict")
     assert (folder/"01b_prediction/plain/pred.log").is_file()

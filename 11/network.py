@@ -1,12 +1,14 @@
 """11c 排序与网络导出。一个切割键单独成节点，标签数只见 10e，网络边不携带 read 权重。"""
 from collections import defaultdict, Counter
-from associate import rows, indexed, save, joined, rank, Path
+from associate import rows, indexed, save, joined, rank, Path, checked_comparisons, ASSOCIATIONS
 
 out = Path("11c")
 out.mkdir()
 catalog = indexed(rows("../09/09a/mirnas.tsv"),"sequence_id")
 annotation = indexed(rows("11a/target_annotation.tsv"),"gene_id")
 records = list(rows("11b/associations.tsv"))
+guides = list(rows("../09/09d/guides_by_contrast.tsv"))
+comparisons = checked_comparisons(records, guides)
 # mRNA 只在存在明确配对依据的比较表时使用。此表的方向必须与 08 相同。
 mrna = {}
 if Path("matched_mrna.tsv").exists():
@@ -15,7 +17,7 @@ if Path("matched_mrna.tsv").exists():
         if key in mrna or not r["source"] or r["matches_design"]!="YES" or r["call"] not in ("UP","DOWN","NS","NA"):
             raise ValueError("mRNA 输入重复、方向错误或缺少条件对应依据")
         mrna[key] = r
-    if mrna and not set(k[:3] for k in mrna) <= {(r["comparison"],r["numerator"],r["denominator"]) for r in records}:
+    if mrna and not set(k[:3] for k in mrna) <= {(r["comparison"],r["numerator"],r["denominator"]) for r in guides}:
         raise ValueError("mRNA 比较顺序与 08 不一致")
 
 priority = []
@@ -37,7 +39,7 @@ for x in records:
     by_pair[comp,s,g] = item
     priority.append(item)
 priority.sort(key=lambda x: tuple(x[k] for k in ("priority","comparison","sequence_id","gene_id")))
-cols = ("priority "+" ".join(records[0])+" sequence families symbol KO PFAM annotation target_expression mrna_call mrna_source")
+cols = ("priority "+ASSOCIATIONS+" sequence families symbol KO PFAM annotation target_expression mrna_call mrna_source")
 save(out/"validation_priority.tsv",cols,priority)
 save(out/"S1_primary.tsv",cols,(x for x in priority if x["role"]=="S1_PRIMARY"))
 save(out/"S2_supplement.tsv",cols,(x for x in priority if x["role"]=="S2_SUPPLEMENT"))
@@ -51,7 +53,7 @@ for c in rows("../10/10e/cleavage_candidates.tsv"):
 for r in rows("../10/10e/degradome_evidence.tsv"):
     if r["evidence"] not in ("E1","E2"):
         continue
-    for comp in sorted({x["comparison"] for x in records}):
+    for comp in comparisons:
         s,g = r["sequence_id"],r["gene_id"]
         x = by_pair.get((comp,s,g))
         if not x or r["group"] not in (x["numerator"],x["denominator"]) or r["match"]!=x["tier"]:
@@ -82,7 +84,7 @@ save(out/"nodes.tsv","id type label",(dict(id=i,type=t,label=l) for i,(t,l) in s
 save(out/"edges.tsv","comparison source target relation",
      (dict(comparison=c,source=s,target=t,relation=m) for c,s,t,m in sorted(set(edges))))
 summary = []
-for comp in sorted({x["comparison"] for x in records}):
+for comp in comparisons:
     for p in ("P1","P2","P3","P4"):
         block = [x for x in priority if x["comparison"]==comp and x["priority"]==p]
         summary.append(dict(comparison=comp,priority=p,pairs=len(block),

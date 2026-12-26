@@ -1,5 +1,7 @@
 """模拟异常传播与同批比较，均不访问真实数据。"""
 import tempfile
+import signal
+import subprocess
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -9,6 +11,16 @@ from release import batch_notes, release_row
 
 
 class ReleaseTest(unittest.TestCase):
+    def test_tool_signal_is_not_sample_failure(self):
+        def crash(row):
+            raise subprocess.CalledProcessError(-signal.SIGABRT, ["fastqc"])
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            with self.assertRaises(subprocess.CalledProcessError) as error:
+                list(run_samples(crash, [dict(sample="test")], folder, threads=True))
+            self.assertEqual(error.exception.returncode, -signal.SIGABRT)
+            self.assertFalse((folder/"failures.tsv").exists())
+
     def test_isolation(self):
         rows = [dict(sample=k) for k in "abc"]
         def run(row):

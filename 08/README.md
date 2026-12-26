@@ -26,7 +26,8 @@ pixi run --as-is env PREFIX="$PWD/.pixi/envs/default" installBiocDataPackage.sh 
 
 ### 输入与方向
 
-- 使用 `../07/07b/counts.tsv` 的全长同序整数计数，按 `sequence_id` 连接 `../07/07a/mirna_sequences.tsv`，按样本名连接 `../07/07c/summary.tsv`。存在 `../07/07d/arms.tsv` 时附加该序列是否在任一臂与已分类 TE 相交。没有该表时不添加此列。
+- 使用 `../07/07b/counts.tsv` 的全长同序整数计数，按 `sequence_id` 连接 `../07/07a/mirna_sequences.tsv`，按样本名连接 `../07/07c/summary.tsv`。08b 在模型内给各组使用不同代号，输出始终保留输入组名。
+- `classified_te_overlap` 取自可选的 `../07/07d/arms.tsv`。任一臂与已分类 TE 相交记 TRUE，已评估且无重叠记 FALSE。跳过 07d 或全表明确未评估记 NA。07d 目录残缺、ID 不配套、未评估与已评估混用或异常覆盖值会停止。TE 不参与差异过滤。
 - 默认按矩阵各组第一次出现的顺序两两比较。需要选择比较时，从 [contrasts.example.tsv](contrasts.example.tsv) 复制为 `contrasts.tsv` 并填写两列，表头为 `numerator`、`denominator`。一行一个比较，填写与 07 相同的组名。正 log2FC 表示前组更高。比较方向应在检查差异结果前确定。
 - 各层先共用一次预过滤。至少与最小组样本数相同数量的文库达到原始计数 5，可跨组。S1 正式、S2 补充，S3 归档。TEST 表示纳入，LOW 表示不足，ALL_ZERO 表示全零，ARCHIVE 优先标记所有 S3。S2 没有候选通过过滤时只分析 S1。入选层只剩一行、出现空库或离散度无法估计时，先核实参考和样本，不能自动更换模型以取得显著性。
 

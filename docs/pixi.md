@@ -1,5 +1,9 @@
 # 在 Linux 上使用 Pixi
 
+01a、02b、10a 启动 FastQC 时单独传入 `FONTCONFIG_USE_MMAP=false`。它关闭字体缓存文件的内存映射。该设置只传给 FastQC 子进程，无需修改个人环境或共享字体文件。见 [Fontconfig 官方环境变量说明](https://fontconfig.pages.freedesktop.org/fontconfig/fontconfig-user.html)。若仍出现 JVM 原生错误、进程被信号终止或多份样本同时提示工具故障，先查作业日志和节点。保留数据，避免根据这次运行判定样本质量。
+
+先为输入规模核算资源。特别留意 03b 的 `rrna.slurm`、04 的大基因组索引和 10c 的 Java 堆。03b 按模型扫描全基因组时，脚本示例的 40 GiB 不一定够用。可在提交单个作业时调整 `--mem`，并根据该任务的峰值内存决定同规模项目的申请量。诊断环境时可在各工作区单独执行 `pixi lock --check --offline` 检查锁文件，不代表所有外部资源已安装。
+
 每个模块目录是独立的 Pixi 工作区。01 与 02 共用 `01-02/`，03a 至 03d 各自独立。请保留相邻目录、脚本、锁文件和 `logs/`。本版本只有 `linux-64` 锁文件，测试环境为 Linux x86-64、Pixi 0.82.0。其他平台需另行验证。
 
 ## 安装和检查

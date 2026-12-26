@@ -25,6 +25,7 @@ Linux x86-64、Slurm、Pixi、GNU patch、tar 和 sha256sum。按集群选择分
 
 - 从 `../03a/main_reference.tsv` 取 `genes` 和 `fasta_index` 对应的相对路径，使用 `genes.gff3` 同目录的 `transcripts.fa`。由 03a 确认组装与外显子拼接。保留所有注释异构体，按转录方向书写。只有 CDS 的模型在 scope 中标明，无法据此判断 UTR。若移动过主参考，需保持两文件配套。
 - `../07/07a/mirna_sequences.tsv` 中 DETECTED 且为 S1 或 S2 的完整序列均进入预测。与 `../08/08a/eligibility.tsv` 检查一致性。LOW 和 Cook 未通过不影响预测。各前体、家族、臂或个别样本不另设查询。S1 是主集，S2 仅补充。
+- `09a/mirnas.tsv` 中的 `classified_te` 沿用 08a 的 TRUE、FALSE 或 NA。旧版 08a 在跳过 07d 时没有该列，按 NA 传递，不改变查询集合。其余缺失或冲突的必需字段仍会报错。
 - 继承本流程针对旧 C 程序的保护范围。成熟序列仅接受可定位 10/11 位的 11–30 nt 无歧义序列，转录本小于 100 万 nt，总数不超过 100 万条。超限停止，不能截短。目标序列可含 IUPAC 碱基，命中覆盖歧义碱基则单列。常规应用仍应遵循上游的植物小 RNA 长度窗口。
 
 ## 整合规则

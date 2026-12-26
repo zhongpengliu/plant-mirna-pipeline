@@ -32,11 +32,7 @@ a$min_count <- min_count
 a$n_ge_min <- rowSums(x>=min_count)
 a$scope <- ifelse(a$sequence_grade=="S3","ARCHIVE",
            ifelse(rowSums(x)==0,"ALL_ZERO",ifelse(a$n_ge_min<a$min_samples,"LOW","TEST")))
-if (file.exists("../07/07d/arms.tsv")) {
-  arm <- read_tab("../07/07d/arms.tsv")
-  stopifnot(setequal(arm$sequence_id,a$sequence_id), !anyNA(arm$te_nt))
-  a$classified_te_overlap <- a$sequence_id %in% arm$sequence_id[arm$te_nt>0]
-}
+a$classified_te_overlap <- read_te_overlap(a$sequence_id, "../07/07d/arms.tsv")
 keep <- a$scope=="TEST"
 if (sum(keep & a$sequence_grade=="S1")<2L) stop("S1 可用序列过少，无法估计参照")
 new_folder("08a")

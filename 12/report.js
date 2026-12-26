@@ -3,7 +3,7 @@ const D=JSON.parse(document.getElementById('payload').textContent);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number(n).toLocaleString('en-US');
-const pct=(n,d)=>d?`${(100*n/d).toFixed(2)}%`:'—';
+const pct=(n,d)=>Number(d)>0?`${(100*n/d).toFixed(2)}%`:'—';
 const sum=(a,k)=>a.reduce((s,r)=>s+Number(r[k]),0);
 const unique=a=>[...new Set(a)];
 const num=x=>x==null||x===''?'—':+x===0?'0':Math.abs(+x)<.001?Number(x).toExponential(2):Number(x).toPrecision(3);
@@ -93,6 +93,8 @@ function home(){
   const rank=t=>D.primary.filter(r=>r.best_priority===t).length;
   const strong=D.obs.filter(r=>['E1','E2'].includes(r.best_evidence));
   const best=D.pri.filter(r=>r.priority==='P1');
+  const untested=D.pri.some(r=>r.grade==='S1'&&r.tier==='T1'&&r.all_scales==='');
+  const missing=unique(D.sample.map(r=>r.group)).filter(g=>!D.libs.some(x=>x.group===g));
   $('home').innerHTML=intro('从成熟序列到切割证据','统计单位依次为成熟序列、miRNA–基因关系、基因组切割键。点击带下划线的基因可查看原始峰图。')+
     `<div class="stats">${stat('查询序列',D.guide.length,['S1','S2'].map(g=>g+' × '+D.guide.filter(x=>x.grade===g).length).join('　'))}
     ${stat('正式差异关系',D.primary.length,unique(D.primary.map(x=>x.gene_id)).length+' 个靶基因 · 跨比较去重')}
@@ -102,10 +104,13 @@ function home(){
     '<div class="small">同一关系在不同处理比较中的等级可能不同。这里按最优等级计一次，P4 单独列在优先关系表。</div>')}
     ${card('全量降解组搜索',bars(['E1','E2','E3'].map((e,i)=>[[e+'　强支持',e+'　补充支持',e+'　定位待定'][i],D.obs.filter(r=>r.best_evidence===e).length,color[e]]))+
     `<div class="small">${D.ev.length} 条软件记录合并为 ${D.obs.length} 个独立切割键，其中 ${D.obs.filter(x=>x.assignment!=='UNIQUE_QUERY').length} 个有多个候选 miRNA。</div>`)}</div>`+
-    card('P1 优先验证名单',`<p class="small">按原比较展示 ${best.length} 行。方向表示分子组相对分母组的 miRNA 表达变化。U 是所选转录本切割点的唯一归属 reads 数。</p>`+
+    card('P1 优先验证名单',(untested?'<p>部分或全部差异 S1/T1 未完成跨情景稳定性评估，相关候选不能列为 P1。</p>':'')+
+    `<p class="small">按原比较展示 ${best.length} 行。方向表示分子组相对分母组的 miRNA 表达变化。U 是所选转录本切割点的唯一归属 reads 数。</p>`+
     table(priCols,best)+`<div class="filter">${button('查看全部优先关系','seePri')}${button('导出 P1 表','bestOut')}</div>`)+
     card('各文库的降解标签',table([['文库','library'],['组','group'],['有效标签',x=>fmt(x.retained)],['映射 reads',x=>fmt(x.mapped)],['映射率',x=>pct(x.mapped,x.retained)],['唯一归属 U',x=>fmt(x.unique)],['异构体折叠后唯一',x=>fmt(x.collapsed_unique)],['跨基因',x=>fmt(x.multi_gene)],['有记录切割键','observed_bonds']],D.libs)+
+    (missing.length?`<p>未提供降解库的组有 ${esc(missing.join('、'))}。仅使用每项比较中可用的文库，双方都缺库时记 NA。</p>`:'')+
     '<p class="small">全长零错配比对到参考转录本。检出键数按库报告，库间相同位置不能直接相加。组内一库时，不检验组间切割强度。</p>');
+  $('bestOut').disabled=!best.length;
   $('seePri').onclick=()=>show('relations');$('bestOut').onclick=()=>tsv('P1',best);
 }
 function priorities(){
@@ -122,8 +127,8 @@ function priorities(){
     <input id="pquery" type="search" aria-label="查找优先关系" placeholder="序列、家族或基因"><button class="right" id="pout">导出筛选表</button></div>
     <div id="pcnt" class="small"></div><div id="ptable"></div>`) +
     card('如何读优先级',`<p>${pill('P1')} 差异 S1、精确 T1、同一比较 E1、当前查询范围内只有一条候选，同时满足 08 稳定性筛选。</p>
-    <p>${pill('P2')} 差异 S1 / T1 在该比较内有 E1 或 E2，但共享切割键、表达敏感或峰证据有限。</p>
-    <p>${pill('P3')} 差异 S1 / T1 缺乏可归属的切割支持。包括多基因歧义和当前文库未检出。</p>
+    <p>${pill('P2')} 差异 S1 / T1 在该比较内有 E1 或 E2。共享切割键、稳定性未评估或未通过、峰证据有限均可能使其停在本层。</p>
+    <p>${pill('P3')} 差异 S1 / T1 缺乏可归属的切割支持。E0 表示有可用库但未取得对应证据，NA 表示比较双方都没有适用文库。</p>
     <p>${pill('P4')} S2 或较弱预测，只作补充。相同 miRNA 的表达校正 P 值不会因靶基因数量增加而获得额外独立证据。</p>`);
   $('pairsOut').onclick=()=>tsv('priority_pairs',top);
   function filter(){
@@ -131,7 +136,7 @@ function priorities(){
        &&(!$('pcomp').value||r.comparison===$('pcomp').value)&&(!$('pstable').value||r.depth_check===$('pstable').value)
        &&query(r,$('pquery').value));
     $('pcnt').textContent=`${a.length} 行 · ${unique(a.map(r=>r.sequence_id+' '+r.gene_id)).length} 对 · ${unique(a.map(r=>r.gene_id)).length} 个基因`;
-    pageTable('ptable',[...priCols.slice(0,6),['分层',r=>r.grade+' / '+r.tier],['标准化',r=>pill(r.depth_check)],...priCols.slice(6),['候选集合','candidates']],a);
+    pageTable('ptable',[...priCols.slice(0,6),['分层',r=>r.grade+' / '+r.tier],['标准化',r=>pill(r.depth_check)],...priCols.slice(6),['降解组覆盖','evaluated_groups'],['候选集合','candidates']],a);
     $('pout').onclick=()=>tsv('priority',a);
   }
   for(const id of ['ptier','pcomp','pstable','pquery'])$(id).oninput=filter;
@@ -326,6 +331,7 @@ function methods(){
     ${stat('成熟序列分级',(D.catalog.S1||0)+' / '+(D.catalog.S2||0),'S1 / S2 · 包括未检出')}
     ${stat('降解文库',L.length,fmt(sum(L,'retained'))+' 条有效标签')}</div>`+
     card('01–07　测序、候选与非冗余计数',table([['样本','sample'],['组','group'],['Clean',x=>fmt(x.clean)],['精确计数',x=>fmt(x.exact)],['S1',x=>fmt(x.S1_reads)],['S2',x=>fmt(x.S2_reads)],['S1 占比',x=>pct(x.S1_reads,x.clean)]],all)+
+    (D.guide.some(r=>r.classified_te==='NA')?'<p>TE 分类重叠未评估，不能据此排除转座子来源。</p>':'')+
     (D.qc.length?`<details><summary>查看原始及清洗后读数</summary>${table([['样本','sample'],['组','group'],['原始 reads',x=>fmt(x.raw)],['Clean reads',x=>fmt(x.clean)],['保留率',x=>pct(x.clean,x.raw)],['放行','status']],D.qc)}</details>`:'')+
     `<div class="grid"><div><br><h4>候选双臂的软件支持数</h4>${bars(tools.map(t=>[t,Object.entries(D.sources).filter(([k])=>k.split(/[;,]/).includes(t)).reduce((s,a)=>s+a[1],0)]))}</div>
     <div><br><h4>S1 + S2 精确计数按长度汇总</h4>${bars(D.seq_lengths.map(([k,n])=>[k+' nt',n]))}</div></div>

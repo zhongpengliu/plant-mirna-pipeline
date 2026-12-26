@@ -1,11 +1,21 @@
 """11 的独立小数据测试。核对比较限定、优先级、背景及 BH 分母。"""
 import unittest
 from unittest.mock import patch
-from associate import associate, rank
+from associate import associate, rank, checked_comparisons
 import ora
 
 
 class Integrate(unittest.TestCase):
+    def test_empty_vs_missing(self):
+        key = dict(comparison="X_vs_Y",sequence_id="m")
+        empty = dict(key,T1="0",T2="0",T3="0")
+        one = dict(empty,T2="1")
+        self.assertEqual(checked_comparisons([], [empty]), ["X_vs_Y"])
+        self.assertEqual(checked_comparisons([key], [one]), ["X_vs_Y"])
+        for actual,expected in [([], [one]), ([key], [empty]), ([], []), ([], [empty,empty])]:
+            with self.assertRaises(ValueError):
+                checked_comparisons(actual, expected)
+
     def test_scope(self):
         pair = dict(sequence_id="mi",gene_id="g",numerator="A",denominator="B",
                     tier="T1",depth_check="KEPT",all_scales="1",role="S1_PRIMARY")

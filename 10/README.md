@@ -4,6 +4,8 @@
 
 ## 准备
 
+可只提供部分比较组的降解库。10e 会核对 10c 结果的文库名、10d 的文库与分组和当前登记表。更换组名后请重新准备一致的输入。未覆盖组不得使用其他组的峰作为本组证据。
+
 - 用 `pixi install --locked --all` 安装默认和 qc 环境。默认环境提供 Python 3.12、Java 8、Bowtie 1 和 ViennaRNA，qc 环境提供 FastQC、fastp 和 MultiQC。
 - 从 [workbench.example.txt](workbench.example.txt) 复制为 `workbench.txt`，填入单行 UEA Workbench 4.7_update 解压目录，允许以 `~/` 开头。需要自行准备 `ServerWorkbench.jar`、`data/default_params/paresnip2_allen.cfg`、完整的 `data` 与可执行的 `ExeFiles`。模板不含第三方安装包。10c 申请 16 核和 128 GB，Java 堆上限 96 GB。更改资源时也要核对程序参数。
 - 从 [libraries.example.tsv](libraries.example.tsv) 复制为 `libraries.tsv`。示例接头只作格式说明。一行一份生物文库，使用互异库名和文件名。组名须与 08 的比较组完全一致。逐库核对方向。本版接受从降解产物 5′ 起点开始的单端 FASTQ。adapter 填已核实的 3′ 序列或已剪切的 REMOVED。structure 为 CONFIRMED 或 UNCONFIRMED，umi 为 NONE 或 UNKNOWN。确有 UMI 或前缀时，先按试剂盒规范单独处理，不能当作普通标签计数。未知结构只作带限制的探索。

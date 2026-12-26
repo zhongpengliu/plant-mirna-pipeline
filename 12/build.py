@@ -24,7 +24,7 @@ def load(name,fields=""):
 d = dict(project={"title":"植物 miRNA","subtitle":"成熟序列、切割位点与靶基因的证据汇总"},
          libs=load("../10/10e/summary"),obs=load("12a/observed_sites"),
          ev=load("12a/degradome_evidence"),primary=load("12a/primary_pairs"),
-         pri=load("12a/validation_priority","priority comparison call sequence_id grade families gene_id tier symbol depth_check shrunk_log2FC padj evidence assignment candidates library raw U position transcript_id genomic_bond stable target_expression"),
+         pri=load("12a/validation_priority","priority comparison call sequence_id grade families gene_id tier symbol depth_check shrunk_log2FC padj evidence assignment candidates library raw U position transcript_id genomic_bond stable target_expression all_scales evaluated_groups"),
          net=load("12a/regulatory_network"),ora=load("12a/enrichment_results"),
          drivers=load("12a/term_drivers"),coverage=load("../11/11b/summary"),de=load("../08/08c/summary"),
          sample=load("../07/07c/summary"),guide=load("../09/09a/mirnas"),

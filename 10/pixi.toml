@@ -1,6 +1,6 @@
 [workspace]
 name = "plant-pare"
-version = "2.14.0"
+version = "2.14.2"
 channels = ["conda-forge", "bioconda"]
 platforms = ["linux-64"]
 

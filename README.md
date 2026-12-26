@@ -1,8 +1,17 @@
 # Plant miRNA Pipeline · 植物 small RNA 分析流程
 
-**v2.14.0**　从单端 small RNA FASTQ 出发，获得通过质控的读段、非冗余 miRNA 表达矩阵、差异表达和候选靶标。有配套降解组和功能注释时，可进一步交付切割证据、富集结果、调控网络及离线报告。
+**v2.14.2**　从单端 small RNA FASTQ 出发，获得通过质控的读段、非冗余 miRNA 表达矩阵、差异表达和候选靶标。有配套降解组和功能注释时，可进一步交付切割证据、富集结果、调控网络及离线报告。
 
-[技术路线](docs/route.md) · [输入与输出](docs/inputs-outputs.md) · [Pixi 环境](docs/pixi.md) · [测试范围](docs/validation.md) · [版本记录](CHANGELOG.md)
+[下载 v2.14.2 源码](https://github.com/zhongpengliu/plant-mirna-pipeline/archive/refs/tags/v2.14.2.tar.gz) · [新项目接入](docs/portability.md) · [输入与输出](docs/inputs-outputs.md) · [Pixi 环境](docs/pixi.md) · [测试范围](docs/validation.md) · [版本记录](CHANGELOG.md)
+
+## 技术路线
+
+<picture>
+  <source media="(max-width: 700px)" srcset="docs/overview-compact.svg">
+  <img src="docs/overview.png" alt="植物 small RNA 分析流程。02c 交付合格读段，07c 交付非冗余矩阵，09d 交付靶标预测。有降解组和功能注释时，继续到 12b 离线报告。">
+</picture>
+
+[高清 PNG](docs/overview.png) · [矢量 SVG](docs/overview.svg) · [窄屏版](docs/overview-compact.svg) · [模块依赖与运行顺序](docs/route.md)
 
 ## 从哪里开始
 
@@ -15,17 +24,12 @@
 
 适用 **Linux x86-64、单端植物 small RNA**。清洗可独立使用。候选发现需要核基因组，完整路线还需同版 GFF3 与参考库。08 适用于单因素独立组设计，每组至少两个生物学重复。技术重复先按文库处理。配对、区组、多因素设计需要另建模型。流程以 miRNA 为主，保留其他 small RNA 的来源线索，不做完整的 siRNA 分类。
 
-## 技术路线
-
-[![植物 small RNA 从 01 到 12 的技术路线，03d 可选，09 后按数据条件继续](docs/workflow.svg)](docs/route.md)
-
 ## 第一次使用
 
-从标签导出一份独立的项目副本，保留源码与运行数据的边界。以下命令在 Linux 上运行，目标目录需尚未存在。也可以直接下载 [v2.14.0 源码包](https://github.com/zhongpengliu/plant-mirna-pipeline/archive/refs/tags/v2.14.0.tar.gz)，解压至新的工作目录。
+每个项目使用一份空白副本。下载本页的 v2.14.2 源码包后，在 Linux 上进入压缩包所在目录，按实际文件名解压。若目录已存在或解压失败，立即停止。已有干净源码副本时，直接进入其中的 `01-02/`。
 
 ```bash
-git clone --branch v2.14.0 --depth 1 https://github.com/zhongpengliu/plant-mirna-pipeline.git plant-mirna-source
-mkdir plant-study && git -C plant-mirna-source archive v2.14.0 | tar -x -C plant-study
+mkdir plant-study && tar -xzf plant-mirna-pipeline-2.14.2.tar.gz --strip-components=1 -C plant-study
 cd plant-study/01-02
 pixi install --locked -e mirna-qc
 cp -n library_profile.example.toml library_profile.toml
@@ -66,6 +70,6 @@ cp -n samples.example.tsv samples.tsv
 
 ## 版本与数据边界
 
-v2.13.0 为冻结的项目基线。v2.14.0 将 01–12 整理为独立公开源码版。旧版 `workflow.sh` 入口及其配置保留在 [v2.3.6 标签](https://github.com/zhongpengliu/plant-mirna-pipeline/tree/v2.3.6)。新旧运行目录不可混用。
+v2.14.2 在 [v2.14.0](https://github.com/zhongpengliu/plant-mirna-pipeline/tree/v2.14.0) 的基础上，包含 v2.14.1 的可选注释、组名、零命中和部分降解库修复，并改进共享文件系统上的 FastQC 运行与错误传递。旧版 `workflow.sh` 入口及其配置保留在 [v2.3.6 标签](https://github.com/zhongpengliu/plant-mirna-pipeline/tree/v2.3.6)。新旧运行目录不可混用。
 
 仓库仅含程序、配置示例、测试、文档、环境锁文件和注明来源的小型公共参考。FASTQ、基因组、真实样本表、计算结果和第三方安装目录均由使用者本地管理。离线 HTML 内嵌数据，分享时请按真实分析结果处理。第三方软件与材料保留各自的许可，见 [工具与参考来源](01-02/tools/README.md)。

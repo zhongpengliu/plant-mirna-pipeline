@@ -13,6 +13,7 @@
 
 - miRNA_catalog 和 miRNA_counts 按完整成熟序列计数。miRNA_DE 的方向是前组相对于后组。一个成熟序列对应多个基因时，表达检验只有一份。
 - target_predictions 与 target_annotation 保存预测和功能。validation_priority 一行对应比较、成熟序列和基因。primary_pairs 仅收录差异 S1/T1，跨比较取最高等级一次，保留各比较原等级。若某一比较达标，其他比较仍须按自身证据解释。
+- 同等级的代表比较依次按 E1、E2、E3、E0、NA 选取，再按比较名排序。E0 表示至少一组有适用文库但缺乏相应证据，NA 表示双方均无适用文库。逐比较表中 `evaluated_groups` 给出实际覆盖的组，`all_scales` 为空表示该优先候选未完成稳定性评估。比例分母为零时网页显示“—”。
 - degradome_evidence 为逐库逐转录本软件记录。cleavage_sites 为逐库切割键，cleavage_candidates 为切割键对应的 miRNA 候选。observed_sites 跨库去重且保留每个库的 U。峰图沿转录本正向显示，按库独立标尺。
 - regulatory_network 按比较、基因与切割键组织。enrichment_results 为所有可检验条目。term_drivers 列主分析显著条目的实际贡献序列、基因数及其他集合的校正 P。空白表示该集合未检验此项。
 - 优先级供实验排序。无峰无法排除其他方式的调控。有峰也不能单独确定因果、靶标表达方向、组间切割强弱或组织中绝对丰度。

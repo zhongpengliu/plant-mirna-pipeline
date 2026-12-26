@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="1512" viewBox="0 0 500 1512" role="img" aria-labelledby="title desc">
+<title id="title">植物 small RNA 分析技术路线</title>
+<desc id="desc">单端 FASTQ 经接头验证和清洗，02c 交付合格读段。结合基因组、注释和小 RNA 参考库，发现并验证 miRNA，07c 交付非冗余表达矩阵。分层进行差异分析，对全部检出的 S1 和 S2 预测靶标，09d 可结束。有降解组和配套功能注释时，继续检查切割证据、富集和网络，12b 交付离线报告。箭头表示阅读顺序，各模块单独运行。</desc>
+<style>
+  text{font-family:Arial,"PingFang SC","Microsoft YaHei","Source Han Sans SC","Noto Sans CJK SC","WenQuanYi Micro Hei",sans-serif}
+  .heading{font-weight:700;font-size:30px}
+  .step{font-weight:650;font-size:25px}
+  .body{font-size:20px}
+  .num{font-family:Arial,sans-serif;font-weight:700;font-size:20px}
+  .out{font-size:25px;font-weight:650}
+  .cap{font-size:19px;font-weight:550}
+  .meta{font-size:16px;font-weight:600;letter-spacing:1.4px}
+  .file{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:18px}
+  .bio{font-size:16px;font-weight:600}
+</style>
+<rect width="500" height="1512" fill="#fff" rx="15"/>
+<path d="M0 111V15Q0 0 15 0H485Q500 0 500 15V111Z" fill="#ECF6F2"/>
+<text x="20" y="31" class="meta" text-anchor="start" fill="#086959">PLANT miRNA PIPELINE   /   v2.14.2</text>
+<text x="18" y="72" class="heading" text-anchor="start" fill="#142E39">植物 small RNA 分析技术路线</text>
+<text x="20" y="98" class="bio" text-anchor="start" fill="#3E5560">单端 FASTQ   →   miRNA 调控网络</text>
+<g transform="translate(109 -6) scale(.35)"><g id="leaf-and-rna">
+<path d="M716 121C758 111 791 82 808 40C801 96 773 126 716 121Z" fill="#8DCAA9" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M738 116C763 98 778 86 794 67" fill="none" stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M743 105Q773 39 855 30C850 79 818 112 743 105Z" fill="#1C8873" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M754 103Q800 80 842 41M786 86L795 61M806 72L832 72M773 94L796 95" fill="none" stroke="#A6E7BD" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M721 119C770 94 818 93 862 100S933 119 972 91" fill="none" stroke="#086959" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M835 97C848 70 876 58 916 66C899 95 873 105 835 97Z" fill="#7ABD81" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M831 97Q866 88 902 70M874 83L888 85" fill="none" stroke="#E1F7DE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M951 101C972 94 980 73 992 63L1015 40C1037 18 1077 33 1073 64C1070 82 1055 93 1036 95L990 101Q970 104 959 121" fill="none" stroke="#086959" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M968 93L983 103" fill="none" stroke="#70AFA0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M978 82L995 100" fill="none" stroke="#70AFA0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M986 71L1007 98" fill="none" stroke="#70AFA0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M994 61L1018 97" fill="none" stroke="#70AFA0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1002 53L1030 96" fill="none" stroke="#70AFA0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1010 45L1041 94" fill="none" stroke="#70AFA0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M975 86L989 66L1016 39" fill="none" stroke="#086959" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M989 101L1036 95" fill="none" stroke="#DA8136" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1070" cy="45" r="5" fill="#DA8136"/>
+</g></g>
+<g id="step-01">
+<path d="M43 178V213m-6 -7 6 7 6 -7" fill="none" stroke="#8199A3" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="43" cy="157" r="22" fill="#086959"/>
+<text x="43" y="164" class="num" text-anchor="middle" fill="white">01</text>
+<text x="85" y="157" class="step" text-anchor="start" fill="#142E39">原始质控与接头识别</text>
+<text x="85" y="187" class="body" text-anchor="start" fill="#415561">DNApi、FindAdapt 预测，独立验证</text>
+</g>
+<g id="step-02">
+<path d="M43 264V360m-6 -7 6 7 6 -7" fill="none" stroke="#8199A3" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="43" cy="243" r="22" fill="#086959"/>
+<text x="43" y="250" class="num" text-anchor="middle" fill="white">02</text>
+<text x="85" y="243" class="step" text-anchor="start" fill="#142E39">清洗与逐库验收</text>
+<text x="85" y="273" class="body" text-anchor="start" fill="#415561">Cutadapt 清洗，仅放行 PASS 文库</text>
+<rect x="81" y="292" width="399" height="46" rx="9" fill="#EAF7F2"/><path d="M101 315h22m-7 -7 7 7 -7 7" fill="none" stroke="#086959" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="140" y="323" class="out" text-anchor="start" fill="#086959">02c　合格读段</text>
+</g>
+<g id="step-03">
+<path d="M43 411V446m-6 -7 6 7 6 -7" fill="none" stroke="#8199A3" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="43" cy="390" r="22" fill="#175BA0"/>
+<text x="43" y="397" class="num" text-anchor="middle" fill="white">03</text>
+<text x="85" y="390" class="step" text-anchor="start" fill="#142E39">参考准备与来源注释</text>
+<text x="85" y="420" class="body" text-anchor="start" fill="#415561">基因组、GFF3 和小 RNA 参考库</text>
+</g>
+<g id="step-04">
+<path d="M43 497V532m-6 -7 6 7 6 -7" fill="none" stroke="#8199A3" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="43" cy="476" r="22" fill="#175BA0"/>
+<text x="43" y="483" class="num" text-anchor="middle" fill="white">04</text>
+<text x="85" y="476" class="step" text-anchor="start" fill="#142E39">四款软件发现候选</text>
+<text x="85" y="506" class="body" text-anchor="start" fill="#415561">保留各工具的候选和原始证据</text>
+</g>
+<g id="step-05">
+<path d="M43 583V618m-6 -7 6 7 6 -7" fill="none" stroke="#8199A3" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="43" cy="562" r="22" fill="#175BA0"/>
+<text x="43" y="569" class="num" text-anchor="middle" fill="white">05</text>
+<text x="85" y="562" class="step" text-anchor="start" fill="#142E39">按位点与双臂整合</text>
+<text x="85" y="592" class="body" text-anchor="start" fill="#415561">核对成熟序列、前体和剪切边界</text>
+</g>
+<g id="step-06">
+<path d="M43 669V704m-6 -7 6 7 6 -7" fill="none" stroke="#8199A3" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="43" cy="648" r="22" fill="#175BA0"/>
+<text x="43" y="655" class="num" text-anchor="middle" fill="white">06</text>
+<text x="85" y="648" class="step" text-anchor="start" fill="#142E39">评估加工证据</text>
+<text x="85" y="678" class="body" text-anchor="start" fill="#415561">miRScore 评分与逐库读段核验</text>
+</g>
+<g id="step-07">
+<path d="M43 755V851m-6 -7 6 7 6 -7" fill="none" stroke="#8199A3" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="43" cy="734" r="22" fill="#175BA0"/>
+<text x="43" y="741" class="num" text-anchor="middle" fill="white">07</text>
+<text x="85" y="734" class="step" text-anchor="start" fill="#142E39">非冗余定量</text>
+<text x="85" y="764" class="body" text-anchor="start" fill="#415561">相同成熟序列共用一行整数计数</text>
+<rect x="81" y="783" width="399" height="46" rx="9" fill="#F0F5FD"/><path d="M101 806h22m-7 -7 7 7 -7 7" fill="none" stroke="#175BA0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="140" y="814" class="out" text-anchor="start" fill="#175BA0">07b–c　非冗余表达矩阵</text>
+</g>
+<g id="step-08">
+<path d="M43 902V937m-6 -7 6 7 6 -7" fill="none" stroke="#8199A3" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="43" cy="881" r="22" fill="#63409B"/>
+<text x="43" y="888" class="num" text-anchor="middle" fill="white">08</text>
+<text x="85" y="881" class="step" text-anchor="start" fill="#142E39">差异表达与稳定性</text>
+<text x="85" y="911" class="body" text-anchor="start" fill="#415561">DESeq2 分层检验，S1 为主，S2 补充</text>
+</g>
+<g id="step-09">
+<path d="M43 988V1152m-6 -7 6 7 6 -7" fill="none" stroke="#A0421B" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<circle cx="43" cy="967" r="22" fill="#63409B"/>
+<text x="43" y="974" class="num" text-anchor="middle" fill="white">09</text>
+<text x="85" y="967" class="step" text-anchor="start" fill="#142E39">靶基因与切点预测</text>
+<text x="85" y="997" class="body" text-anchor="start" fill="#415561">查询检出的全部 S1、S2 后关联差异</text>
+<rect x="81" y="1016" width="399" height="46" rx="9" fill="#F4F0FB"/><path d="M101 1039h22m-7 -7 7 7 -7 7" fill="none" stroke="#63409B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="140" y="1047" class="out" text-anchor="start" fill="#63409B">09d　靶基因预测表</text>
+<text x="85" y="1094" class="cap" text-anchor="start" fill="#A0421B">没有降解组可在 09d 结束。</text>
+<text x="85" y="1123" class="cap" text-anchor="start" fill="#A0421B">10c 仅接受 19–24 nt 查询序列。</text>
+<text x="85" y="1152" class="cap" text-anchor="start" fill="#A0421B">11–12 还需同版功能注释。</text>
+</g>
+<g id="step-10">
+<path d="M43 1203V1238m-6 -7 6 7 6 -7" fill="none" stroke="#8199A3" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="43" cy="1182" r="22" fill="#A0421B"/>
+<text x="43" y="1189" class="num" text-anchor="middle" fill="white">10</text>
+<text x="85" y="1182" class="step" text-anchor="start" fill="#142E39">核对降解组证据</text>
+<text x="85" y="1212" class="body" text-anchor="start" fill="#415561">逐库核对切割峰与标签归属</text>
+</g>
+<g id="step-11">
+<path d="M43 1289V1324m-6 -7 6 7 6 -7" fill="none" stroke="#8199A3" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="43" cy="1268" r="22" fill="#A0421B"/>
+<text x="43" y="1275" class="num" text-anchor="middle" fill="white">11</text>
+<text x="85" y="1268" class="step" text-anchor="start" fill="#142E39">功能富集与调控网络</text>
+<text x="85" y="1298" class="body" text-anchor="start" fill="#415561">结合功能注释与切割证据分级</text>
+</g>
+<g id="step-12">
+<circle cx="43" cy="1354" r="22" fill="#A0421B"/>
+<text x="43" y="1361" class="num" text-anchor="middle" fill="white">12</text>
+<text x="85" y="1354" class="step" text-anchor="start" fill="#142E39">结果汇总</text>
+<text x="85" y="1384" class="body" text-anchor="start" fill="#415561">按成熟序列与基因的组合去重</text>
+<rect x="81" y="1403" width="399" height="46" rx="9" fill="#FDF3E9"/><path d="M101 1426h22m-7 -7 7 7 -7 7" fill="none" stroke="#A0421B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="140" y="1434" class="out" text-anchor="start" fill="#A0421B">12b　离线分析报告</text>
+</g>
+<text x="21" y="1490" class="cap" text-anchor="start" fill="#435763">各步独立运行。03d 与 07d 可选。</text>
+</svg>

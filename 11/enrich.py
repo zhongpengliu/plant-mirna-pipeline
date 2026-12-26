@@ -1,12 +1,13 @@
 """11b 先逐比较关联降解证据，富集按去重基因计算。鉴定和历史名单均不受本步影响。"""
 from collections import defaultdict
-from associate import rows, save, joined, associate, Path
+from associate import rows, save, joined, associate, Path, checked_comparisons, ASSOCIATIONS
 from ora import panels, test_set
 
 out = Path("11b")
 out.mkdir()
 data = list(associate())
-save(out/"associations.tsv"," ".join(data[0]),data)
+comparisons = checked_comparisons(data, rows("../09/09d/guides_by_contrast.tsv"))
+save(out/"associations.tsv",ASSOCIATIONS,data)
 fam = ["GO_BP","GO_MF","GO_CC","KEGG"]
 terms = {k:defaultdict(set) for k in fam}
 names = {}
@@ -18,7 +19,7 @@ for r in rows("11a/terms.tsv"):
     names[t] = r["term_name"]
 
 results, summary, sets = [],[],[]
-for comp in sorted({x["comparison"] for x in data}):
+for comp in comparisons:
     block = [x for x in data if x["comparison"]==comp]
     for panel,base,selected,top in panels(block):
         bg = {r["gene_id"] for r in base}

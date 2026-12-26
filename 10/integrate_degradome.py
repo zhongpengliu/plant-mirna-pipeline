@@ -47,6 +47,8 @@ with gzip.open(out/"tplot.tsv.gz","wt",compresslevel=4) as plot:
         audit_peaks(lib,data,dict(transcripts=transcripts,plot=plot))
         totals = site_totals(lib)
         stats, = rows(Path("10d")/lib/"mapping.tsv")
+        if (stats["library"],stats["group"]) != (lib,meta["group"]):
+            raise ValueError(f"{lib} 的 10d 文库或分组与 libraries.tsv 不符")
         grouped = defaultdict(list)
         for r in data:
             key = r["genomic_bond"]
