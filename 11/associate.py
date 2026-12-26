@@ -1,0 +1,55 @@
+"""11 表格关联。证据只从本比较两组、同一成熟序列与基因的单条记录取回。"""
+from collections import defaultdict
+import sys
+from pathlib import Path
+sys.path.insert(0,"../09")
+from tables import rows, indexed, joined, save
+
+
+def order(x):
+    # 同级先展示单一候选及唯一定位峰。所有记录仍在 10e，禁止跨库拼凑最佳指标。
+    return (x["evidence"],x["assignment"]!="UNIQUE_QUERY",int(x["category"]),-int(x["U"]),
+            x["library"],x["genomic_bond"],x["transcript_id"],int(x["position"]))
+
+
+def associate():
+    cleavage = Path("../10/10e")
+    hits = defaultdict(list)
+    for x in rows(cleavage/"degradome_evidence.tsv"):
+        hits[x["sequence_id"],x["gene_id"]].append(x)
+    lib = {x["group"] for x in rows(cleavage/"summary.tsv")}
+    specific = {r["genomic_bond"] for r in rows(cleavage/"cleavage_candidates.tsv")
+                if r["assignment"]=="UNIQUE_QUERY"}
+    unshared = {(x["sequence_id"],x["gene_id"]) for x in rows("../09/09c/sites.tsv")
+                if x["tier"]=="T1" and x["genomic_bond"] in specific}
+    for r in rows("../09/09d/pairs_by_contrast.tsv"):
+        key = r["sequence_id"],r["gene_id"]
+        groups = {r["numerator"],r["denominator"]}
+        block = [x for x in hits[key] if x["group"] in groups]
+        # 若某基因的 T1 位点无峰，另一个 T2 位点的峰保留在补充表，不升级 T1。
+        direct = [x for x in block if x["match"]==r["tier"] and x["match"] in ("T1","T2")]
+        partial = [x for x in block if x["match"] in ("REGION_ONLY","NEAR_1NT","NONCANONICAL")]
+        x = min(direct or partial,key=order,default={})
+        evidence = x.get("evidence","E0" if groups & lib else "NA")
+        stable = r["depth_check"]=="KEPT" and r["all_scales"]=="1"
+        supporting = [v for v in direct if v["evidence"] in ("E1","E2")]
+        yield dict(**r,evidence=evidence,stable=int(stable),unshared_T1=int(key in unshared),
+                   evaluated_groups=joined(groups & lib),
+                   supported_libraries=joined(v["library"] for v in supporting),
+                   supported_bonds=joined(v["genomic_bond"] for v in supporting),
+                   other_matches=joined(v["match"] for v in block if v not in direct),
+                   **{k:x.get(k,"") for k in ("assignment","candidates","library","record_id","transcript_id",
+                      "position","genomic_bond","category","raw","U","W_compatible","location","match",
+                      "mfe_ratio","p_nominal","structure","umi")})
+
+
+def rank(x):
+    if x["role"]=="CATALOG":
+        return "CATALOG"
+    if x["role"]!="S1_PRIMARY":
+        return "P4"
+    if x["evidence"]=="E1" and x["assignment"]=="UNIQUE_QUERY" and str(x["stable"])=="1":
+        return "P1"
+    if x["evidence"] in ("E1","E2"):
+        return "P2"
+    return "P3"

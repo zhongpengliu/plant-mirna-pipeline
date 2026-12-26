@@ -1,0 +1,18 @@
+# 在 03a 目录填路径。相对路径以 03a 为起点。可用未压缩、多行 DNA FASTA。
+genome = "input/genome.fa"
+
+# 可选。未提供 bowtie_index 时，01 会在新目录构建 Bowtie 1 索引。
+# te = "input/TE.gff"
+# repeat_families = "input/repeats.fa"  # 可选，与 te 配套，标题为 >家族ID#类别/亚类
+# bowtie_index = "input/indexes/genome"
+# compare_genomes = ["input/other_copy.fa"]
+# previous_transcripts = "input/previous_transcripts.fa"
+
+# 可选。代表清单需有 gene_id、transcript_id，可有 cds_length（含终止密码子）。
+# representatives = "input/selected_transcripts.tsv"
+# representatives_source = "revision"
+
+# 至少填一份 GFF3。名称只用字母、数字、下划线和短横线。
+[annotations]
+original = "input/genes.gff3"
+# revision = "input/revision.gff3"

@@ -1,30 +1,71 @@
-# Plant miRNA workflow v2.3.6
+# Plant miRNA Pipeline · 植物 small RNA 分析流程
 
-## Scope
-This release integrates a forward-only QC and accepted-results reporting workflow. It does not claim a fresh end-to-end biological rerun, experimental validation, automatic contamination removal, or guaranteed absence of every software error.
+**v2.14.0**　从单端 small RNA FASTQ 出发，获得通过质控的读段、非冗余 miRNA 表达矩阵、差异表达和候选靶标。有配套降解组和功能注释时，可进一步交付切割证据、富集结果、调控网络及离线报告。
 
-## One user entry
+[技术路线](docs/route.md) · [输入与输出](docs/inputs-outputs.md) · [Pixi 环境](docs/pixi.md) · [测试范围](docs/validation.md) · [版本记录](CHANGELOG.md)
+
+## 从哪里开始
+
+| 想获得的结果 | 做到哪一步 | 先打开 |
+|---|---|---|
+| 通过技术质控的 Clean reads | 02c | `01-02/release.tsv` |
+| 候选 miRNA 和整数计数矩阵 | 07c | `07/07c/report.html`、`07/07b/counts.tsv` |
+| 差异表达和预测靶标 | 09d | `08/08c/all.tsv`、`09/09c/sites.tsv`、`09/09d/pairs_by_contrast.tsv` |
+| 降解组、功能富集和调控网络 | 12b | `12/report.html`、`12/12a/primary_pairs.tsv` |
+
+适用 **Linux x86-64、单端植物 small RNA**。清洗可独立使用。候选发现需要核基因组，完整路线还需同版 GFF3 与参考库。08 适用于单因素独立组设计，每组至少两个生物学重复。技术重复先按文库处理。配对、区组、多因素设计需要另建模型。流程以 miRNA 为主，保留其他 small RNA 的来源线索，不做完整的 siRNA 分类。
+
+## 技术路线
+
+[![植物 small RNA 从 01 到 12 的技术路线，03d 可选，09 后按数据条件继续](docs/workflow.svg)](docs/route.md)
+
+## 第一次使用
+
+从标签导出一份独立的项目副本，保留源码与运行数据的边界。以下命令在 Linux 上运行，目标目录需尚未存在。也可以直接下载 [v2.14.0 源码包](https://github.com/zhongpengliu/plant-mirna-pipeline/archive/refs/tags/v2.14.0.tar.gz)，解压至新的工作目录。
+
+```bash
+git clone --branch v2.14.0 --depth 1 https://github.com/zhongpengliu/plant-mirna-pipeline.git plant-mirna-source
+mkdir plant-study && git -C plant-mirna-source archive v2.14.0 | tar -x -C plant-study
+cd plant-study/01-02
+pixi install --locked -e mirna-qc
+cp -n library_profile.example.toml library_profile.toml
+cp -n samples.example.tsv samples.tsv
 ```
-bash workflow.sh check
-bash workflow.sh plan
-# Computing only in a separately configured writable candidate, through Slurm:
-bash workflow.sh submit 01c_mirtrace --lineage-preflight
-bash workflow.sh submit 01c_mirtrace --lineage-evidence
-bash workflow.sh submit 07_quantification --lineage-preflight
-bash workflow.sh submit 07_quantification --lineage-impact
-bash workflow.sh submit 12_report
-bash workflow.sh review
-```
-Order: 01a -> 01b -> 01c -> 02 -> 03 -> 04 -> 05 -> 06 -> 06b -> 07 -> 08 -> 09 -> 10 -> 11 -> 12. The existing 03b reference-classification substep belongs to 05, not a new lineage-driven filter. 01c reads only raw inputs and pre-existing host references. A later 07 audit consumes already-produced QC artifacts and existing counts; it never returns to or calls 01c. Missing downstream evidence is pending, never zero. The retired run_pipeline.sh refuses execution.
 
-Every standard numbered entry checks project/version identity, frozen state, authorized role and actual Slurm allocation. Frozen releases are read-only; create a new real candidate before changing code or computing. Accepted source results are not overwritten. Failed attempts and candidate-time runtime snapshots remain labelled history.
+1. 填写 `samples.tsv`，每份生物文库一行。将压缩 FASTQ 放入 `01-02/rawdata/`，或在 `library_profile.toml` 改 `raw_dir`。未知接头与结构可用 `auto`。示例样本、物种代码和降解组接头都要按实际情况更换。
+2. 在 `01-02/` 单独提交 `sbatch 01a_raw_qc.slurm`。任务结束后查看 `logs/` 与 `01a_raw_qc/raw_qc_summary.tsv`。随后按 [01–02 单步说明](01-02/README.md) 进行接头预测、验证和清洗。
+3. 在每个模块目录安装该模块的锁定环境，再单独提交需要的步骤。每步做完即停。已有输出时请改用新的运行目录，保留旧文件。Slurm 分区按集群配置，资源需求见脚本头部。
 
-## Scientific interpretation
-Lineage catalogue matches are advisory, not definitive species or contamination-origin assignments; no host hit is not proof of foreign origin. No reliable evidence means no added contamination deletion/filter. Main mature-sequence scope is distinct from the all-precursor coverage audit. Coverage PDFs are not structure PDFs, and plotting depths must not replace expression counts or silently change multimapping/normalization policy.
-Unknown degradome molecular UMI/5-prime structure means preserve the 5-prime end and do not guess trimming or UMI deduplication. Adapter AUTO is an executed detection mode, not proof that detection was absent. Dataset-specific adapter/QC evidence is in the private project report. Fixed Viridiplantae-only eggNOG7 beta/computational IEA annotations and computational target/enrichment evidence are not experimental validation. Target-expression evidence must not be invented.
+**正式计算前请看 [Pixi 和外部依赖](docs/pixi.md)。** 04、09、10 各有额外资源。08 应实际加载 DESeq2 和 apeglm。若只需清洗，不必预装后续环境。
 
-## Configuration and portability
-The public source archive contains programs, tests, reusable templates and QA scope notes, NOT FASTQ, genome indexes, real-read evidence, analysis tables, private reports, runtime environments or credentials. Private onsite paths and fixed input SHA256 identities are delivered separately. /REQUIRED/ and REQUIRED_* are deliberately unconfigured placeholders, not usable fake data paths.
-Copy source into a new writable project, fill mainline/project/sample/comparison and module input templates, prepare the documented tools/references, explicitly register source identity/size/SHA256 and producer hashes, then run identity/resource/fixture checks. The current delivery mode reuses accepted upstream results: it cannot fabricate these inputs and is not a validated one-click-from-scratch workflow for arbitrary new datasets. Templates alone are not a completed project. Bootstrap python3.8 is used onsite; analysis interpreters and Slurm executable are explicit project configuration. See config/README.md and PORTABILITY_VALIDATION.md.
+## 模块手册
 
-The private offline report is an AUDIT_SUMMARY with real local artifacts, not a complete interactive scientific platform. Keep private report/acceptance bundles out of public repositories. Third-party tools retain their own licenses; no new blanket license is asserted here.
+| 模块 | 本步解决的问题 | 核心软件或方法 |
+|---|---|---|
+| [01–02 预处理](01-02/README.md) | 独立读段预测和验证接头、逐库清洗、PASS 放行和 FAIL 隔离 | FastQC、SeqKit、MultiQC、DNApi、FindAdapt、Cutadapt |
+| [03a 组装与 GFF3](03a/README.md) | 核对组装、外显子、转录本与 CDS，登记主参考 | SAMtools、Bowtie 1、gffread |
+| [03b 参考库](03b/README.md) | 整理 miRBase、PmiREN、[Rfam](docs/rfam.md) 与本物种 tRNA、rRNA | tRNAscan-SE、Infernal、Barrnap |
+| [03c 来源注释](03c/README.md) · [03d 可选诊断](03d/README.md) | 完整序列计数与多来源标注，按需核查跨类群信号 | Bowtie 1、Python、C++ |
+| [04 候选发现](04/README.md) | 四软件并行取证，保留单软件候选与原始记录 | ShortStack、miRador、miRDeep-P2、sRNAminer |
+| [05 候选整合](05/README.md) | 区分成熟体序列、精确双臂、位点和前体窗口 | 按链和坐标核对全序列 |
+| [06 加工验证](06/README.md) | 核查结构、边界、加工精确度和独立文库支持 | miRScore、ViennaRNA、pysam |
+| [07 定量](07/README.md) | 分开报告序列和位点证据，避免多拷贝重复计数 | 完整序列同向精确匹配 |
+| [08 差异表达](08/README.md) · [稳定性](08/08f.md) | S1 为主，S2 分层补充。固定检验范围，比较参照与留出情景 | DESeq2、apeglm |
+| [09 靶标预测](09/README.md) | 检出的 S1、S2 全查询，精确切点合票，标记共享候选 | TargetFinder、psRobot、sRNAminer |
+| [10 降解组](10/README.md) | 逐库核对切割证据、标签多重比对和候选归属 | fastp、Bowtie 1、PAREsnip2 |
+| [11 富集与网络](11/README.md) | 界定可评价背景、按基因去重、输出分级关系和网络 | SciPy、超几何检验、BH 校正 |
+| [12 汇总](12/README.md) | 保留逐比较证据和跨比较去重结果，离线查看峰图 | Python、HTML、JavaScript |
+
+## 怎样解读优先级
+
+- **P1** 要求同一比较下的差异 S1、精确 T1、强切割证据 E1、当前查询范围内唯一候选，以及完整的标准化与样本留出稳定性。需要在 09d 之前完成 08d、08f 和 08g。
+- **P2** 是其他有 E1 或 E2 支持的差异 S1/T1 关系。共享切点和稳定性不足均可能使关系停留在这一层。
+- **P3** 保留缺少明确切割支持的差异 S1/T1。**P4** 单列 S2 或其他非主层差异关系。预测、降解峰与富集结果只能支持候选排序，不能确立因果。
+
+没有降解组可以在 09 停止。10c 限定成熟体查询为 19–24 nt，超出时停止。常规清洗的 18–30 nt 保留范围不受影响。已知 UMI 文库需按试剂盒单独处理。
+
+## 版本与数据边界
+
+v2.13.0 为冻结的项目基线。v2.14.0 将 01–12 整理为独立公开源码版。旧版 `workflow.sh` 入口及其配置保留在 [v2.3.6 标签](https://github.com/zhongpengliu/plant-mirna-pipeline/tree/v2.3.6)。新旧运行目录不可混用。
+
+仓库仅含程序、配置示例、测试、文档、环境锁文件和注明来源的小型公共参考。FASTQ、基因组、真实样本表、计算结果和第三方安装目录均由使用者本地管理。离线 HTML 内嵌数据，分享时请按真实分析结果处理。第三方软件与材料保留各自的许可，见 [工具与参考来源](01-02/tools/README.md)。

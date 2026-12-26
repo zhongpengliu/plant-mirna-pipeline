@@ -1,0 +1,21 @@
+# 在 03b 目录填写本地路径，可用绝对路径。对应文件格式见 README。
+[mirbase]
+version = "23.1"
+mature = "inputs/miRBase/mature.fa"
+hairpin = "inputs/miRBase/hairpin.fa"
+species = "mirbase_species.tsv"
+# previous_plants = "inputs/miRBase/mature_viridiplantae.fa.gz"
+
+[pmiren]
+version = "3.1"
+archive = "inputs/PmiREN/FTP_download.tar.gz"
+# 此版中的非植物条目。更换数据库版本时核对物种范围。
+exclude = ["Phytophthora sojae"]
+
+[rfam]
+version = "15.1"
+# 仅在从原始 Rfam 文件生成下方两个输入时使用。
+family_table = "inputs/Rfam/family.txt.gz"
+fasta_dir = "inputs/Rfam/fasta_files"
+fasta = "inputs/Rfam/ncRNA_rfam15_1.fa.gz"
+families = "inputs/Rfam/rfam15_1_selected_families.tsv"

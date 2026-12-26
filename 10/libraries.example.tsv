@@ -1,0 +1,3 @@
+library	group	fastq	adapter	structure	umi
+A1	A	input/A1.fq.gz	TGGAATTCTCGGGTGCCAAGG	CONFIRMED	NONE
+B1	B	input/B1.fq.gz	TGGAATTCTCGGGTGCCAAGG	CONFIRMED	NONE

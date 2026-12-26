@@ -1,0 +1,7 @@
+sample	group	replicate	fastq
+A1	A	1	A1.fq.gz
+A2	A	2	A2.fq.gz
+A3	A	3	A3.fq.gz
+B1	B	1	B1.fq.gz
+B2	B	2	B2.fq.gz
+B3	B	3	B3.fq.gz

@@ -1,7 +1,0 @@
-{
-  "expected_main_sequences": 0,
-  "expected_precursors": 0,
-  "expected_ora_tables": 0,
-  "historical_impact": "/REQUIRED/impact.json",
-  "template_status": "UNCONFIGURED_REQUIRES_REAL_TOOLS_AND_ACCEPTED_SOURCE_IDENTITIES"
-}

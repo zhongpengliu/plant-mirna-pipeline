@@ -1,0 +1,2 @@
+comparison	numerator	denominator	gene_id	call	matches_design	source
+A_vs_B	A	B	gene_A	UP	YES	example_same_design

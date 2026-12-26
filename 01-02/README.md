@@ -1,0 +1,56 @@
+# 01–02　植物 small RNA 预处理
+
+单端 FASTQ → DNApi 与 FindAdapt 提候选 → 独立读段选择切点并验证建库结构 → 两轮 Cutadapt → 逐条核验 → 自动放行或隔离。只做 01–02。
+
+**先看 `release.tsv` 的 status 列。** PASS 对应 `Cleandata/` 下的相对软链接。FAIL 只保留原因与工作文件，clean_fastq 为短横线。下游只读取放行清单里的 PASS 路径。若有样本被隔离，后续分析需考虑重复数变化。
+
+## 输入与使用
+
+在 `01-02/` 下执行 `cp -n library_profile.example.toml library_profile.toml` 和 `cp -n samples.example.tsv samples.tsv`。示例中的 A、B 是虚构组别。填写 `library_profile.toml` 中的 raw_dir 和 `samples.tsv`。文件名需唯一，每份为 gzip 压缩的四行单端 FASTQ，质量编码 Phred+33。每个样本、组内重复号和输入文件一一对应。
+
+| 样本表字段 | 用途 |
+|---|---|
+| sample、group、replicate、fastq | 必填。fastq 填原始数据目录内的 .fq.gz 或 .fastq.gz 文件名 |
+| library_mode、adapter_3p | 可选。空值使用项目默认值。未知时两项均为 auto |
+| batch | 可选。同一建库批次内比较接头和命中率，只作记录 |
+
+确认有双端各 4 个可舍弃碱基时指定 `fixed_adapter_4N`，仍须验证。明确已剪接头、无其他技术碱基时用 `adapter_removed`，adapter_3p 保持 auto。已知含 UMI 的文库填 `umi`，本版本会隔离。不能由长度或非零间隔单独判断 UMI。
+
+## 单步运行
+
+先在 `01-02/` 执行 `pixi install --locked -e mirna-qc`。各行分别提交，一项结束后再运行下一项。已有输出目录时停止。资源见脚本头部，分区由集群默认或提交时指定。
+
+| 步骤 | 命令 | 主要结果 |
+|---|---|---|
+| 01a 原始质控 | `sbatch 01a_raw_qc.slurm` | `01a_raw_qc/raw_qc_summary.tsv`、原始 MultiQC |
+| 01b A 预测 | `sbatch 01b.slurm A` | `01b_prediction/predictions.tsv`、`candidates.tsv`，双工具原值和有效候选来源 |
+| 01b B 选择 | `sbatch 01b.slurm B` | `01b_decision/decisions.tsv`，锁定唯一切点、接头与文库模式 |
+| 01b C 确认 | `sbatch 01b.slurm C` | `01b_validation/adapters.tsv`、`trial.tsv`，独立验证结果和试切统计 |
+| 02a 两轮清洗 | `sbatch 02a_clean.slurm` | `02a_clean/cleaning.tsv`，中间及最终工作文件 |
+| 02b 清洗后质控 | `sbatch 02b_clean_qc.slurm` | `02b_clean_qc/qc_summary.tsv`、清洗后 MultiQC |
+| 02c 核验与放行 | `sbatch 02c_retention.slurm` | `02c_retention/summary.tsv`、`release.tsv`、`Cleandata/` |
+
+运行中保持样本表和配置不变。若需旧版对照，先完成下表中的可选比较。首次生成离线报告使用 `pixi run --as-is -e mirna-qc python -B scripts/02_report.py`。打开 `02_report/index.html` 查看。放行表列全部样本，汇总只计入 PASS。各步骤均不启动下一步。
+
+## 关键规则
+
+- 01a 核对交付方 md5.txt（如有）、gzip、FASTQ 结构、Phred+33、SeqKit、FastQC 和样本计数。没有交付清单时不声称已验证交付一致性。
+- **A 提候选。** 每样本按测序来源分层抽取最多 100 万条，互斥分为 A、B、C。A 上运行 DNApi 和 FindAdapt。前者从 k-mer 拼接接头，后者从保守成熟序列推断接头和间隔。日志有递归上限时剔除该工具的输出，仍可用另一工具或声明提出候选。
+- **B 锁定方案。** 相同种子合并，错位候选分别检查 −2 至 +2 nt，只有唯一强支持的物理切点可用。确认起点后查公开库，锁定接头与结构。可信声明有冲突或测序来源有强相反证据时隔离。
+- **C 验证一次。** 只看已锁定的起点、固定序列和两端间隔，按原参数试切，不筛长度，不重选。普通文库要求 B、C 的参考匹配分别至少 90% 支持双端零间隔，每集至少 30 条、两种参考，且参考种类也须过半支持。参考稀少或特殊文库可能被隔离。[判定标准](判定标准.md) · [软件及参考来源](tools/README.md)
+- 02a 使用 Cutadapt 5.2。第一轮 `-O 8 -e 0.1 -n 1 --discard-untrimmed`，允许 indels。第二轮按需先去双端 4N，再用 `-m 18 -M 30 --max-n 0 --max-aer 0.005`。不做末端质量剪切或 PCR 去重。
+- 02b 运行 FastQC、SeqKit 和 MultiQC。02c 逐条核对原始、中间和最终序列、质量、顺序与去向，复算长度、N 与 AER。原始数须等于未命中、过短、过长、含 N、AER 超限和 clean 六类之和。工作目录 `02a_clean/cleandata` 可能含未通过验收的输出。
+- PASS 表示预处理通过。结果未评价生物学重复、物种污染或全部 RNA 的天然末端。
+
+## 可选诊断与回归
+
+| 需求 | 使用方式 |
+|---|---|
+| FastQC 的 Per tile 图 | 默认关闭。在新批次 01a 前设置 `per_tile = true`，同时作用于 02b。图表只进入 FastQC、MultiQC 和模块明细 |
+| 分 Run、Lane、Tile 和 Cycle 调查 | 01a 后单独运行 `sbatch optional/optional_tiles.slurm`，只写 `optional_tiles/` |
+| 额外关注某一位 | 首次提交 02c 时增加参数，例如 `sbatch 02c_retention.slurm --focus-cycle 17`。只影响统计 |
+| 与同格式基线对照 | 仅适用于两版均放行的同批普通固定接头样本。02c 后运行 `sbatch optional/compare.slurm ../baseline/01-02`，再首次生成报告时加 `--compare`。放行对照和新版新增字段见 `02_compare/decisions.tsv` 与 `differences.tsv` |
+
+测试前先复制上述配置模板，测试无需真实 FASTQ。单元测试用 `pixi run --as-is -e mirna-qc python -B -m unittest discover -s tests -t . -v`。在 6 核计算节点用同一环境运行 `python -B tests/check_mixed.py`，可验证合成异常样本的隔离和防覆盖行为。执行 `python -B tests/check_split.py` 可查看每个样本的分集数量与 ID 重复数。
+
+[返回总览](../README.md) · [输入与输出](../docs/inputs-outputs.md) · [Pixi 环境](../docs/pixi.md)

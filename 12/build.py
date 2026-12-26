@@ -1,0 +1,61 @@
+"""12b 离线 HTML。读取 12a 与已完成的上游表，不重跑统计。"""
+from pathlib import Path
+from collections import Counter
+import base64
+import csv
+import gzip
+import json
+import sys
+sys.path.insert(0,"../09")
+from tables import rows
+
+out = Path("report.html")
+if out.exists():
+    raise FileExistsError("report.html 已存在，未覆盖")
+
+
+def load(name,fields=""):
+    data=list(rows(name+".tsv"))
+    if fields:
+        return [{k:x[k] for k in fields.split()} for x in data]
+    return data
+
+
+d = dict(project={"title":"植物 miRNA","subtitle":"成熟序列、切割位点与靶基因的证据汇总"},
+         libs=load("../10/10e/summary"),obs=load("12a/observed_sites"),
+         ev=load("12a/degradome_evidence"),primary=load("12a/primary_pairs"),
+         pri=load("12a/validation_priority","priority comparison call sequence_id grade families gene_id tier symbol depth_check shrunk_log2FC padj evidence assignment candidates library raw U position transcript_id genomic_bond stable target_expression"),
+         net=load("12a/regulatory_network"),ora=load("12a/enrichment_results"),
+         drivers=load("12a/term_drivers"),coverage=load("../11/11b/summary"),de=load("../08/08c/summary"),
+         sample=load("../07/07c/summary"),guide=load("../09/09a/mirnas"),
+         layers=load("../09/09d/summary"),tools=load("../09/09c/guides"),
+         probs=load("../11/11c/summary"),profiles={},images={})
+selected_tx = {z["transcript_id"] for z in d["ev"]}
+d["txlen"]={x["transcript_id"]:int(x["length"]) for x in rows("../09/09a/transcripts.tsv")
+            if x["transcript_id"] in selected_tx}
+d["qc"]=load("../01-02/release","sample group raw clean yield_pct status") if Path("../01-02/release.tsv").is_file() else []
+d["catalog"] = dict(Counter(r["sequence_grade"] for r in rows("12a/miRNA_catalog.tsv")))
+d["sources"] = dict(Counter(r["duplex_tools"] for r in rows("../06/06c/duplex.tsv")))
+spectrum = Counter()
+for x in rows("12a/miRNA_catalog.tsv"):
+    if x["sequence_grade"] in ("S1","S2"):
+        spectrum[int(x["length"])]+=int(x["clean_total"])
+d["seq_lengths"] = sorted(spectrum.items())
+for m in d["libs"]:
+    m["lengths"]=load("../10/10d/"+m["library"]+"/lengths")
+# 转录本原始峰及其唯一支持峰供交互检查。基因组键读数另表，不在这里累加。
+with gzip.open("../10/10e/tplot.tsv.gz","rt") as f:
+    for x in csv.DictReader(f,delimiter="\t"):
+        d["profiles"].setdefault(x["transcript_id"],{}).setdefault(x["library"],[]).append(
+             [int(x["position"]),int(x["raw"]),int(x["U"]),round(float(x["W_compatible"]),4)])
+d["site_observations"]=[r for r in rows("12a/cleavage_sites.tsv") if int(r["n_records"])]
+for fig in ("pca","correlation","S1_volcano","S1_priority"):
+    f = Path(f"../08/08e/{fig}.png")
+    if f.is_file():
+        d["images"][fig]="data:image/png;base64,"+base64.b64encode(f.read_bytes()).decode()
+payload=json.dumps(d,ensure_ascii=False,separators=(",",":"),allow_nan=False).replace("<",r"\u003c")
+page=Path("report.in.html").read_text().replace("__STYLE__",Path("report.css").read_text())
+page=page.replace("__SCRIPT__",Path("report.js").read_text()).replace("__DATA__",payload)
+with out.open("x",encoding="utf-8") as f:
+    f.write(page)
+print(out, out.stat().st_size, "bytes")

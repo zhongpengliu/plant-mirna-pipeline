@@ -1,2 +1,0 @@
-sample	condition	srna_group	fastq	adapter_3p	umi
-pare_control	control	control	/填写降解组原始FASTQ绝对路径.fq.gz	AUTO	UNKNOWN

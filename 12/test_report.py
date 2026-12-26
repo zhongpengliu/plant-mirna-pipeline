@@ -1,0 +1,73 @@
+"""用最小合成表验证跨比较、共享切割键和空结果报告。无需真实数据。"""
+import gzip
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, "../09")
+from tables import rows, save
+
+
+class ReportTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.work = self.root/"12"
+        self.work.mkdir()
+        for f in ("summarize.py","build.py","report.in.html","report.js","report.css"):
+            (self.work/f).symlink_to(Path(f).resolve())
+        (self.root/"09").mkdir()
+        (self.root/"09/tables.py").symlink_to(Path("../09/tables.py").resolve())
+
+    def write(self, name, header="id", data=()):
+        path = self.root/(name+".tsv")
+        path.parent.mkdir(parents=True,exist_ok=True)
+        save(path,header,[dict(zip(header.split(),r,strict=True)) for r in data])
+
+    def run_step(self, script):
+        subprocess.run([sys.executable,"-B",script],cwd=self.work,check=True,capture_output=True)
+
+    def test_two_contrasts(self):
+        self.write("11/11c/S1_primary","sequence_id gene_id priority comparison symbol families call evidence assignment supported_bonds depth_check",
+            [("q","g",p,c,"gene","F","UP","E1","UNIQUE_QUERY","b","KEPT")
+             for p,c in [("P2","A_vs_B"),("P1","A_vs_C")]])
+        self.write("10/10e/degradome_evidence","library genomic_bond",[("x","b"),("x","b")])
+        self.write("10/10e/cleavage_sites","library genomic_bond n_records genes candidates assignment evidence U",
+                   [("x","b",2,"g","q;r","MULTIPLE","E1",3)])
+        self.write("10/10e/summary","library observed_bonds",[("x",1)])
+        self.fill_empty()
+        self.run_step("summarize.py")
+        pair, = rows(self.work/"12a/primary_pairs.tsv")
+        site, = rows(self.work/"12a/observed_sites.tsv")
+        self.assertEqual((pair["best_priority"],pair["best_comparison"]),("P1","A_vs_C"))
+        self.assertEqual((site["records"],site["U_by_library"]),("2","x=3"))
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.run_step("summarize.py")
+
+    def fill_empty(self):
+        for name in ("07/07a/mirna_sequences","07/07b/counts","08/08c/all","09/09c/pairs",
+                     "11/11a/target_annotation","10/10e/cleavage_candidates","11/11b/enrichment_results",
+                     "11/11c/regulatory_network","11/11c/validation_priority"):
+            self.write(name)
+
+    def test_empty_hits(self):
+        self.fill_empty()
+        for f in ("06/06c/duplex","07/07c/summary","08/08c/summary","09/09a/transcripts","09/09a/mirnas",
+                  "09/09c/guides","09/09d/summary","10/10e/degradome_evidence","10/10e/cleavage_sites",
+                  "10/10d/x/lengths","11/11b/summary","11/11c/summary","11/11c/S1_primary"):
+            self.write(f)
+        self.write("10/10e/summary","library observed_bonds",[("x",0)])
+        with gzip.open(self.root/"10/10e/tplot.tsv.gz","wt") as f:
+            f.write("transcript_id\tlibrary\n")
+        self.run_step("summarize.py")
+        self.run_step("build.py")
+        html = (self.work/"report.html").read_text()
+        payload = json.loads(html.split('id="payload" type="application/json">')[1].split("</script>")[0])
+        self.assertEqual((payload["primary"],payload["ev"],payload["ora"]),([],[],[]))
+        self.assertNotIn("__SCRIPT__",html)
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.run_step("build.py")

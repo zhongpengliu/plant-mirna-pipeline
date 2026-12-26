@@ -1,0 +1,26 @@
+--- miRDP2-v1.1.4_pipeline.bash
++++ miRDP2-v1.1.4_pipeline.bash
+@@ -100,5 +100,5 @@
+ if [ $tag = "q" ]; then
+ 	perl -e '$c=1; while(<>){if(/^@/){$seq=<>;chomp($seq); <>;<>; $hash{$seq}++}} foreach my $s(sort keys %hash){printf ">read%08d_x$hash{$s}\n$s\n",$c; $c++;}' $seq > $results_folder/${filename}/${filename}.ori.fa
+-	seq="$results_folder/${filename}.ori.fa"
++	seq="$results_folder/${filename}/${filename}.ori.fa"
+ fi
+ 
+@@ -156,5 +156,5 @@
+ 
+ if [ $bt2tag == "false" ]; then
+-	bowtie -a -v $var $large $bowtie_index -f $results_folder/${filename}/${filename}.fa > $results_folder/${filename}/${filename}.aln 2>> $results_folder/${filename}/script_err
++	bowtie -p 16 -a -v $var $large $bowtie_index -f $results_folder/${filename}/${filename}.fa > $results_folder/${filename}/${filename}.aln 2>> $results_folder/${filename}/script_err
+ 	perl $mirdp/convert_bowtie_to_blast.pl $results_folder/${filename}/${filename}.aln $results_folder/${filename}/${filename}.fa $genome > $results_folder/${filename}/${filename}.bst 2>>$results_folder/${filename}/${filename}_err
+ fi
+@@ -171,5 +171,8 @@
+ 	perl $mirdp/convert_SAM_to_blast.pl $results_folder/${filename}/${filename}_precursors.sam $results_folder/${filename}/${filename}_filtered.fa $results_folder/${filename}/${filename}_precursors.fa $var > $results_folder/${filename}/${filename}_precursors.bst 2>>$results_folder/${filename}/${filename}_err
+ fi
+-if [ $bt2tag == "false" ]; then
++if [ $bt2tag == "false" ] && [ ! -s "$results_folder/${filename}/${filename}_precursors.fa" ]; then
++	: > "$results_folder/${filename}/${filename}_precursors.aln"
++	: > "$results_folder/${filename}/${filename}_precursors.bst"
++elif [ $bt2tag == "false" ]; then
+ 	bowtie-build -f $results_folder/${filename}/${filename}_precursors.fa $results_folder/${filename}/index/${filename}_precursors >> $results_folder/${filename}/script_log 2>> $results_folder/${filename}/script_err
+ 	bowtie -a -v $var $results_folder/${filename}/index/${filename}_precursors -f $results_folder/${filename}/${filename}_filtered.fa > $results_folder/${filename}/${filename}_precursors.aln 2>> $results_folder/${filename}/script_err

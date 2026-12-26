@@ -1,0 +1,20 @@
+# 12　最终表格和离线报告
+
+在 12 目录运行 `pixi install --locked`。使用 Python 标准库。依赖同版 06c、07a–07c、08c、09a、09c、09d、10d、10e、11a–11c 的结果和 09 的 tables.py。若提供 01–02 的 release.tsv 和 08e 的图件，报告会一并嵌入。
+
+| 单独提交 | 目的与输出 |
+|---|---|
+| `sbatch 12a.slurm` | 生成 12a/ 下的正式结果表。检查 primary_pairs.tsv、observed_sites.tsv、term_drivers.tsv |
+| `sbatch 12b.slurm` | 12a 核查后生成自包含的 report.html。浏览器本地打开即可筛选、定位切割峰和导出 TSV 或 SVG |
+
+输出已存在会停止。报告不需要历史名单。`report.html` 内嵌本次研究数据，按本地结果管理，公开分享前应另做脱敏。用 `pixi run --as-is python -B -m unittest -v` 可检查去重、空结果与防覆盖。
+
+## 统计单位
+
+- miRNA_catalog 和 miRNA_counts 按完整成熟序列计数。miRNA_DE 的方向是前组相对于后组。一个成熟序列对应多个基因时，表达检验只有一份。
+- target_predictions 与 target_annotation 保存预测和功能。validation_priority 一行对应比较、成熟序列和基因。primary_pairs 仅收录差异 S1/T1，跨比较取最高等级一次，保留各比较原等级。若某一比较达标，其他比较仍须按自身证据解释。
+- degradome_evidence 为逐库逐转录本软件记录。cleavage_sites 为逐库切割键，cleavage_candidates 为切割键对应的 miRNA 候选。observed_sites 跨库去重且保留每个库的 U。峰图沿转录本正向显示，按库独立标尺。
+- regulatory_network 按比较、基因与切割键组织。enrichment_results 为所有可检验条目。term_drivers 列主分析显著条目的实际贡献序列、基因数及其他集合的校正 P。空白表示该集合未检验此项。
+- 优先级供实验排序。无峰无法排除其他方式的调控。有峰也不能单独确定因果、靶标表达方向、组间切割强弱或组织中绝对丰度。
+
+[返回总览](../README.md) · [输入与输出](../docs/inputs-outputs.md) · [Pixi 环境](../docs/pixi.md)

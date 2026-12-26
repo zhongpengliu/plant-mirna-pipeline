@@ -1,3 +1,0 @@
-# v2.3.6 release QA scope
-
-Forward-only early QC and later count-audit ownership; standard-entry frozen/version/allocation gates; configurable target-input identities and comparison IDs; portable report link/hash validation. Full recorded regression suites passed, with exact outcomes retained in the private acceptance bundle. Actual installed-tool synthetic fixtures were exercised. Historical failed attempts were preserved, not relabelled. No fresh biological end-to-end rerun or experimental validation is claimed. No automatic contamination filter, guessed 5prime trimming or molecular-UMI deduplication was added. Public source deliberately omits onsite project contracts, data, indexes and reports.

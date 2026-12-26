@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>重复家族与候选臂 ∙ 植物 small RNA</title>
+<style>
+:root{--ink:#152f38;--slate:#536973;--line:#d5e2e2;--soft:#f1f6f5;--green:#006354}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:15px/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--soft);font-variant-numeric:tabular-nums}
+main{width:min(1260px,100%);margin:auto;padding:24px 28px 50px}h1,h2,p{margin:0}h1{letter-spacing:-.04em;font-size:clamp(25px,3vw,35px);line-height:1.3;margin-bottom:8px}h2{font-size:18px}p{color:var(--slate)}a{color:var(--green);text-underline-offset:3px}
+header,.row,nav,.top,footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.top,header,footer{justify-content:space-between}.top{margin-bottom:24px}nav{gap:16px;font-size:13px}.eyebrow{color:var(--green);font-weight:700;letter-spacing:.08em;font-size:12px}
+section,dialog{background:white;border:1px solid var(--line);border-radius:15px;padding:21px;margin-top:18px}button,input,select{border-radius:7px;border:1px solid #c9d5d7;font:inherit;font-size:14px;color:inherit;background:white;padding:7px 11px}button{cursor:pointer}button:hover,a:hover{color:#007a60;background:#eaf5f1}button:disabled{opacity:.45;cursor:default}
+#scopes{gap:5px}#scopes button{font-weight:600}#scopes button[aria-pressed=true]{color:white;background:#164f50;border-color:#164f50}
+#scopes span{margin-left:7px;opacity:.82}.hint,small,footer{font-size:13px;color:var(--slate)}#subtitle{margin-top:12px}
+#bar{display:flex;height:14px;background:var(--soft);border-radius:6px;overflow:hidden;margin:14px 0}
+#legend{gap:8px 18px}#legend b{font-size:18px}i{display:inline-block;width:10px;height:10px;vertical-align:1px;border-radius:3px;background:var(--c);margin-right:6px}
+#legend button{padding:2px 3px;border:0;border-radius:3px}#legend button[aria-pressed=true]{outline:2px solid var(--c)}
+#tools{margin:14px 0}input{flex:1;min-width:180px}#filter{max-width:100%}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;white-space:nowrap}th{background:#f4f8f8;color:var(--slate);font-size:13px;font-weight:600}th,td{border-bottom:1px solid #e3ebec;padding:9px 11px}tbody tr:hover{background:#f6faf9}
+td small{display:block;max-width:235px;overflow:hidden;text-overflow:ellipsis}.link{color:var(--green);border:none;text-decoration:underline;text-underline-offset:3px;font-weight:700;padding:0;background:none}
+footer{padding-top:14px}#found{font-weight:650;color:var(--green)}#note{margin:12px 0 0}dialog{margin:auto;color:inherit;width:min(860px,96%);max-height:92vh}dialog::backdrop{background:#102b3577}
+#body p{margin:10px 0}#body table{white-space:normal;font-size:13px}#body td{overflow-wrap:anywhere}#body td small{white-space:nowrap}#body .path{overflow-wrap:anywhere}
+@media(max-width:680px){main{padding:16px 10px}section,dialog{padding:14px 11px}button,input,select{font-size:13px;padding:7px}#tools{gap:6px}#scopes{gap:6px}nav{gap:10px;font-size:12px}#bar{height:11px}#legend{gap:6px 10px}th,td{padding:8px}#body table{min-width:545px}#legend b{font-size:16px}}
+</style></head><body>
+<main>
+<div class="top"><div class="eyebrow">PLANT SMALL RNA　/　07D</div><nav>
+<a href="../07c/report.html">表达矩阵与分级</a><a href="duplex.tsv">双臂表</a><a href="arms.tsv">逐臂表</a><a href="hits.tsv">GFF 交集</a><a href="families.tsv">家族表</a></nav></div>
+<h1>重复家族与候选臂</h1>
+<p id="ref"></p>
+<section><header><div class="row" id="scopes"></div><span class="hint">按双臂组合计数</span></header>
+<p class="hint" id="subtitle"></p><div id="bar"></div><div id="legend" class="row"></div>
+<p class="hint" id="note">点选类别可筛选下表。同一对只计一次，任一臂涉及已分类转座子即归入该组。全部标签保留在明细中。区间重叠不能单独证明小 RNA 的来源。</p></section>
+<section><header><h2>双臂证据</h2><div id="found"></div></header>
+<div class="row" id="tools">
+<input id="q" type="search" aria-label="查找" placeholder="查找候选、位点、序列编号、家族或分类">
+<select id="filter" aria-label="重复类别"></select><select id="tier" aria-label="原始分级"><option value="">全部等级</option></select>
+<button id="reset">重置</button></div>
+<div class="scroll"><table><thead><tr><th>双臂 / 位点</th><th>等级 / 定位</th><th>家族分类</th><th>5p 序列</th><th>3p 序列</th><th>重复覆盖 nt<br>5p · 3p</th><th>已分类 TE 覆盖 nt<br>5p · 3p</th></tr></thead><tbody id="list"></tbody></table></div>
+<footer><span>点选双臂编号可查看具体位置和家族。S 编号链接到 07c。</span><div class="row"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div></footer>
+</section>
+<p class="hint" style="margin:15px 2px">覆盖按每条臂与区间交集的并集计数，不限注释链向。未分类表示家族标为 unknown 或 unclassified。缺少标签和无法识别的分类另记为待定。未提供 GFF 时显示未评估。</p>
+</main><dialog id="detail"><header><h2 id="title"></h2><button id="close">关闭</button></header><div id="body"></div></dialog>
+<script id="data" type="application/json">__REPEATS__</script><script>
+const el=id=>document.getElementById(id),{pairs,ref}=JSON.parse(el('data').textContent);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=x=>Number(x).toLocaleString('zh-CN'), dialogs=el('detail');
+const names={te_overlap:['涉及已分类 TE','#087563'],unknown_only:['仅未知家族','#ad651c'],simple_only:['仅简单重复','#7857a0'],other_only:['仅其他重复','#4f7aab'],mixed:['多类重叠，未检出已分类 TE','#a45474'],unresolved_only:['分类待定','#825840'],no_overlap:['无区间重叠','#98b5c1'],not_assessed:['未评估','#74858a']};
+const scopes={all:['全部候选',p=>true,'两臂分别核对。原分级、定位和定量均保持不变。'],local:['仅定位受限',p=>p.local_only===1,'原 Tier2 中仅定位证据不足的组合。多重匹配与重复区域覆盖是独立信息。'],long:['双臂全覆盖且含 24 nt',p=>p.te24==='1','两条臂均被重复区间完全覆盖，至少一条为 24 nt。沿用 06 的 te24 标记，未知家族也在此范围。']};
+const sid=(p,a)=>'<a href="../07c/report.html#'+encodeURIComponent(p[a+'_sequence_id'])+'">'+esc(p[a+'_sequence_id'])+'</a> · '+esc(p[a+'_sequence_grade']);
+el('ref').textContent=ref.has_gff?num(ref.gff_intervals)+' 个重复区间　·　'+num(ref.gff_families)+' 个家族 ID　·　'+(ref.library_families?num(ref.matched_families)+' 个与家族库同名':'未提供额外家族库'):'未提供重复区间，保留所有候选。';
+for(const [k,[label]] of Object.entries(names))el('filter').add(new Option(label,k));
+el('filter').add(new Option('全部重复类别',''),0);el('filter').value='';
+for(const t of [...new Set(pairs.map(p=>p.tier))].sort())el('tier').add(new Option(t,t));
+let group='all',page=0,base=[],size=12;
+function scope(k){
+ group=k; page=0; base=pairs.filter(scopes[k][1]);
+ el('scopes').innerHTML=Object.entries(scopes).map(([key,[name,fn]])=>'<button data-group="'+key+'" aria-pressed="'+(k===key)+'">'+name+'<span>'+pairs.filter(fn).length+'</span></button>').join('');
+ el('subtitle').textContent=scopes[k][2];
+ el('bar').innerHTML=''; el('legend').innerHTML='';
+ for(const [s,[name,color]] of Object.entries(names)){
+  const n=base.filter(p=>p.status===s).length;if(!n)continue;
+  el('bar').innerHTML+='<div style="background:'+color+';width:'+n/base.length*100+'%"></div>';
+  el('legend').innerHTML+='<button data-status="'+s+'" style="--c:'+color+'"><i></i>'+name+'　<b>'+n+'</b> '+(100*n/base.length).toFixed(1)+'%</button>';
+ }
+ el('q').value=el('filter').value=el('tier').value='';draw();
+}
+function draw(){
+ const q=el('q').value.trim().toLowerCase(),s=el('filter').value,t=el('tier').value;
+ const result=base.filter(p=>(!s||p.status===s)&&(!t||t===p.tier)&&(!q||[p.duplex_id,p.locus_id,p.chrom,p['5p_sequence_id'],p['3p_sequence_id'],p.families,p.classes,p.reasons].join(' ').toLowerCase().includes(q)));
+ const pages=Math.max(1,Math.ceil(result.length/size));
+ page=Math.min(pages-1,Math.max(0,page));
+ el('found').textContent=result.length+' / '+base.length+' 对';
+ el('page').textContent=(page+1)+' / '+pages;
+ el('next').disabled=page===pages-1;el('prev').disabled=!page;
+ for(const btn of el('legend').children)btn.setAttribute('aria-pressed',btn.dataset.status===s);
+ el('list').innerHTML=result.slice(page*size,(page+1)*size).map(p=>{
+  const [label,color]=names[p.status];
+  return '<tr><td><button class="link" data-id="'+esc(p.duplex_id)+'">'+esc(p.duplex_id)+'</button><small>'+esc(p.locus_id)+'</small></td><td>'+esc(p.tier)+' · '+esc(p.locus_grade)+'</td><td><i style="--c:'+color+'"></i>'+label+'<small>'+esc(p.classes||'—')+'</small></td><td>'+sid(p,'5p')+'</td><td>'+sid(p,'3p')+'</td><td>'+esc(p['5p_repeat_nt'])+' · '+esc(p['3p_repeat_nt'])+'</td><td>'+esc(p['5p_te_nt'])+' · '+esc(p['3p_te_nt'])+'</td></tr>';
+ }).join('')||'<tr><td colspan="7">此范围内没有符合条件的候选。</td></tr>';
+}
+function detail(){
+ const p=pairs.find(p=>p.duplex_id===location.hash.slice(1)); if(!p){dialogs.close();return}
+ el('title').textContent=p.duplex_id+'　'+p.locus_id+'　'+p.chrom+' ('+p.strand+')';
+ el('body').innerHTML='<p>'+esc(p.tier)+' · '+esc(p.locus_grade)+'　'+names[p.status][0]+'　miRScore '+esc(p.result)+'</p><div class="scroll"><table><thead><tr><th>臂 / 序列</th><th>起止坐标</th><th>重复 / TE (nt)</th><th>家族 ID</th><th>原始分类</th></tr></thead><tbody>'+['5p','3p'].map(a=>'<tr><td>'+a+'<br>'+sid(p,a)+'</td><td>'+esc(p[a+'_start'])+' – '+esc(p[a+'_end'])+'</td><td>'+esc(p[a+'_repeat_nt'])+' / '+esc(p[a+'_te_nt'])+'</td><td>'+esc(p[a+'_families']||'—')+'</td><td>'+esc(p[a+'_classes']||'—')+'</td></tr>').join('')+'</tbody></table></div><p>支持文库数　前体双臂 '+esc(p.exact_n)+'　局部双臂 '+esc(p.placed_n)+'　定位锚点 '+esc(p.anchored_n)+'</p><p class="path hint">06 分级依据　'+esc(p.reasons)+'</p><p class="hint">家族和分类按去重集合显示。逐区间及家族对应关系见 <a href="hits.tsv">hits.tsv</a>，按 '+esc(p.duplex_id)+' 查询。</p>';
+ if(!dialogs.open)dialogs.showModal();
+}
+el('scopes').onclick=e=>{const btn=e.target.closest('button');if(btn)scope(btn.dataset.group)};
+el('legend').onclick=e=>{const btn=e.target.closest('button');if(btn){el('filter').value=el('filter').value===btn.dataset.status?'':btn.dataset.status;page=0;draw()}};
+el('list').onclick=e=>{if(e.target.dataset.id)location.hash=e.target.dataset.id};
+el('prev').onclick=()=>{page--;draw()};el('next').onclick=()=>{page++;draw()};
+el('reset').onclick=()=>scope(group);
+for(const id of ['q','filter','tier'])el(id).oninput=()=>{page=0;draw()};
+el('close').onclick=()=>dialogs.close();
+dialogs.onclose=()=>{if(location.hash)history.replaceState(null,'',location.href.split('#')[0])};
+window.onhashchange=detail;scope('all');detail();
+</script></body></html>

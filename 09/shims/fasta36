@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# 仍运行同环境的官方 FASTA；只保留被 Java 调用层忽略的引擎错误。
+set -u
+"${SRNAMINER_ALIGNER:?缺少官方 fasta36 路径}" "$@" \
+    2>> "$SRNAMINER_LOG_DIR/aligner.stderr.log"
+code=$?
+if [[ $code -ne 0 ]]; then
+    echo "fasta36 exit=$code" >> "$SRNAMINER_FAILURE"
+fi
+exit "$code"

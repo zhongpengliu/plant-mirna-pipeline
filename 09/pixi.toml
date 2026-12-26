@@ -1,0 +1,27 @@
+[workspace]
+name = "plant-srna-targets"
+version = "2.14.0"
+channels = ["conda-forge", "bioconda"]
+platforms = ["linux-64"]
+
+[dependencies]
+python = "3.12.*"
+
+[feature.mirna-targetfinder.dependencies]
+targetfinder = "1.7.*"
+perl = "*"
+fasta3 = "36.3.8.*"
+
+[feature.mirna-psrobot.dependencies]
+gcc_linux-64 = "12.*"
+make = "*"
+libgomp = "*"
+
+[feature.mirna-srnaminer.dependencies]
+python = "3.10.*"
+srnaminer = "1.1.2.*"
+
+[environments]
+mirna-targetfinder = { features = ["mirna-targetfinder"], no-default-feature = true }
+mirna-psrobot = { features = ["mirna-psrobot"], no-default-feature = true }
+mirna-srnaminer = { features = ["mirna-srnaminer"], no-default-feature = true }

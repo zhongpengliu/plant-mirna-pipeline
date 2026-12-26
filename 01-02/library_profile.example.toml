@@ -1,0 +1,15 @@
+# 盲测时不填接头和结构。样本表可按行指定已知的 library_mode、adapter_3p、batch。
+raw_dir = "rawdata"
+# expected_read_length = 51  # 仅作原始质控提示，变长或未知读长可省略
+mature_panel = "references/plant_mature.fa"
+library_mode = "auto"
+adapter_3p = "auto"
+per_tile = false  # 仅控制 01a 和 02b 的 FastQC 图表，不参与放行
+
+# 沿用两轮 Cutadapt。重点长度只影响报告，不参与选接头和过滤。
+overlap = 8
+error_rate = 0.10
+min_length = 18
+max_length = 30
+max_aer = 0.005
+focus_lengths = [21, 22, 24]

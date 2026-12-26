@@ -1,9 +1,0 @@
-name: mirna-mirnatarget
-channels:
-  - conda-forge
-  - bioconda
-  - nodefaults
-dependencies:
-  # MiRNATarget 的两款脚本仅用标准库；ssearch36 由 FASTA36 提供。
-  - python=3.11
-  - fasta3=36.3.8

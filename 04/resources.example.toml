@@ -1,0 +1,4 @@
+# 替换为本物种的 miRBase 代码和相对于 04 的路径或绝对路径。rfam_index 为 Bowtie 1 索引前缀。
+species_code = "ath"
+mirador_source = "tools/miRador"
+rfam_index = "rfam_index/rfam_index"

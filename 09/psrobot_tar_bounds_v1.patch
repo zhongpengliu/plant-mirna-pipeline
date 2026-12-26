@@ -1,0 +1,24 @@
+--- a/psRobot_tar.c
++++ b/psRobot_tar.c
+@@ -153,3 +153,3 @@
+                  {
+-                      memset(chr_line, 0, sizeof(chr_line));
++                      chr_line[0] = '\0';
+                       char *chr_jd = fgets(chr_line,BUFFER,chr_file);
+@@ -157,3 +157,3 @@
+                       chr_line_len = strlen(chr_line)-1;
+-                      if (chr_line[chr_line_len] == '\n')
++                      if (chr_jd && chr_line_len >= 0 && chr_line[chr_line_len] == '\n')
+                       {
+@@ -205,4 +205,5 @@
+ 	  {
++            rna_line[0] = '\0';
+             char *rna_jd = fgets(rna_line,TAGLEN,rna_file);
+-            if (rna_line[strlen(rna_line)-1] == '\n')
++            if (rna_jd && rna_line[0] && rna_line[strlen(rna_line)-1] == '\n')
+             {
+@@ -244,3 +245,3 @@
+ 
+-      char ref_rev[strlen(ref)];
++      char ref_rev[strlen(ref) + 1];
+       strcpy(ref_rev, ref);

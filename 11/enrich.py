@@ -1,0 +1,48 @@
+"""11b 先逐比较关联降解证据，富集按去重基因计算。鉴定和历史名单均不受本步影响。"""
+from collections import defaultdict
+from associate import rows, save, joined, associate, Path
+from ora import panels, test_set
+
+out = Path("11b")
+out.mkdir()
+data = list(associate())
+save(out/"associations.tsv"," ".join(data[0]),data)
+fam = ["GO_BP","GO_MF","GO_CC","KEGG"]
+terms = {k:defaultdict(set) for k in fam}
+names = {}
+covered = defaultdict(set)
+for r in rows("11a/terms.tsv"):
+    f,t,g = r["family"],r["term_id"],r["gene_id"]
+    terms[f][t].add(g)
+    covered[f].add(g)
+    names[t] = r["term_name"]
+
+results, summary, sets = [],[],[]
+for comp in sorted({x["comparison"] for x in data}):
+    block = [x for x in data if x["comparison"]==comp]
+    for panel,base,selected,top in panels(block):
+        bg = {r["gene_id"] for r in base}
+        up = {r["gene_id"] for r in selected if r["call"]=="UP"}
+        down = {r["gene_id"] for r in selected if r["call"]=="DOWN"}
+        for direction,front in [("ALL",up|down),("UP",up),("DOWN",down)]:
+            if not front<=bg:
+                raise ValueError("前景超出预先限定的可检验背景")
+            for f in fam:
+                meta = dict(comparison=comp,panel=panel,direction=direction,family=f,removed_guide=top)
+                B,F = bg & covered[f],front & covered[f]
+                records = test_set(B,terms[f],F,names)
+                status = ("EMPTY_BACKGROUND" if not B else "EMPTY_FOREGROUND" if not F else "SATURATED" if B==F
+                          else "NO_ELIGIBLE_TERMS" if not records else "TESTED")
+                summary.append(dict(**meta,background=len(bg),foreground=len(front),N=len(B),n=len(F),
+                         missing_background=len(bg-B),missing_foreground=len(front-F),mixed=len(up&down&B),
+                         status=status,tests=len(records),significant=sum(r["padj"]<.05 for r in records)))
+                sets.append(dict(**meta,background=joined(B),foreground=joined(F),dropped=joined(front-F),
+                                 mixed_direction=joined(up&down&B)))
+                results.extend(dict(**meta,**r) for r in records)
+for name,group in [("summary",summary),("sets",sets)]:
+    save(out/f"{name}.tsv"," ".join(group[0]),group)
+cols = "comparison panel direction family removed_guide term_id term_name N n K k fold genes p padj"
+save(out/"enrichment_results.tsv",cols,results)
+save(out/"significant.tsv",cols,(r for r in results if r["padj"]<0.05))
+print("正式分析", [x for x in summary if x["panel"]=="MAIN" and x["direction"]=="ALL"])
+print("含空集的检验组数",len(summary),"总条目",len(results))

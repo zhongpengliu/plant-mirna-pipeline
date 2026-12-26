@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1150" width="1200" height="1150" role="img" aria-labelledby="title desc">
+<title id="title">植物 small RNA 分析路线，01 到 12</title>
+<desc id="desc">单端测序清洗与参考准备汇合，按序列注释来源，经过四个工具发现、整合、加工验证和非冗余定量，再做差异与预测。具备降解组和功能注释时，整合切割证据、富集网络和本地报告。跨类群诊断可选。</desc>
+<defs>
+  <marker id="end" markerWidth="8" markerHeight="8" refX="6.3" refY="3.5" orient="auto" markerUnits="userSpaceOnUse" viewBox="0 0 7 7">
+    <path d="M0 0L7 3.5 0 7Z" fill="#436e68"/>
+  </marker>
+</defs>
+<style>
+  text{font-family:Inter,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#143c38}
+  .title{font-weight:700;font-size:38px;fill:#fff}
+  .kicker{font-weight:600;letter-spacing:3px;font-size:15px;fill:#a4e3cd}
+  .version{font-weight:600;font-size:21px;fill:#dff3e8}
+  .group{font-size:19px;letter-spacing:1px;font-weight:600}
+  .item{font-size:23px;font-weight:650}
+  .id{font-family:Arial,sans-serif;font-size:19px;font-weight:700}
+  .note{font-size:18px;fill:#3e595a}
+  .caption{font-size:17px;font-weight:600;fill:#426660}
+  .link{stroke:#436e68;stroke-width:2;marker-end:url(#end);stroke-linejoin:round;fill:none}
+</style>
+<rect x="0" y="0" width="1200" height="1150" rx="20" fill="#f5f8f6" stroke="none" stroke-width="1.6"/>
+<rect x="0" y="0" width="1200" height="124" rx="20" fill="#103f3b" stroke="none" stroke-width="1.6"/>
+<rect x="0" y="89" width="1200" height="35" rx="0" fill="#103f3b" stroke="none" stroke-width="1.6"/>
+<text class="kicker" x="48" y="41">PLANT SMALL RNA    /    WORKFLOW</text>
+<text class="title" x="48" y="92">植物 small RNA 分析路线</text>
+<g stroke="#83c8ae" stroke-width="2" fill="none" stroke-linecap="round"><path d="M764 55Q819 19 880 58T982 61 M764 71Q819 35 880 74T982 77"/>
+<path d="M776 49v12"/>
+<path d="M794 43v12"/>
+<path d="M812 39v12"/>
+<path d="M830 41v12"/>
+<path d="M848 45v12"/>
+<path d="M866 52v12"/>
+<path d="M884 63v12"/>
+<path d="M902 72v12"/>
+<path d="M920 78v12"/>
+<path d="M938 79v12"/>
+<path d="M956 75v12"/>
+<path d="M974 68v12"/>
+</g>
+<text class="version" x="1036" y="72">v2.14.0</text>
+<text class="group" x="50" y="159" style="fill:#176454">样本  /  单端 FASTQ</text>
+<text class="group" x="618" y="159" style="fill:#215e92">参考  /  同一组装及注释</text>
+<rect x="50" y="177" width="248" height="120" rx="14" fill="#f4fbf8" stroke="#b2d7c6" stroke-width="1.6"/>
+<rect x="66" y="193" width="44" height="32" rx="8" fill="#116c55" stroke="none" stroke-width="1.6"/>
+<text class="id" x="88.0" y="216" text-anchor="middle" style="fill:white">01</text>
+<text class="item" x="120" y="218">文库质控</text>
+<text class="note" x="68" y="254">DNApi + FindAdapt</text>
+<text class="note" x="68" y="280">接头与结构独立验证</text>
+<rect x="334" y="177" width="248" height="120" rx="14" fill="#f4fbf8" stroke="#b2d7c6" stroke-width="1.6"/>
+<rect x="350" y="193" width="44" height="32" rx="8" fill="#116c55" stroke="none" stroke-width="1.6"/>
+<text class="id" x="372.0" y="216" text-anchor="middle" style="fill:white">02</text>
+<text class="item" x="404" y="218">清洗与放行</text>
+<text class="note" x="352" y="254">两轮 Cutadapt</text>
+<text class="note" x="352" y="280">PASS 放行 · FAIL 隔离</text>
+<rect x="618" y="177" width="248" height="120" rx="14" fill="#f3f8fd" stroke="#b3cfe5" stroke-width="1.6"/>
+<rect x="634" y="193" width="58" height="32" rx="8" fill="#215e92" stroke="none" stroke-width="1.6"/>
+<text class="id" x="663.0" y="216" text-anchor="middle" style="fill:white">03a</text>
+<text class="item" x="702" y="218">主参考</text>
+<text class="note" x="636" y="254">核基因组与 GFF3</text>
+<text class="note" x="636" y="280">完整转录本及索引</text>
+<rect x="902" y="177" width="248" height="120" rx="14" fill="#f3f8fd" stroke="#b3cfe5" stroke-width="1.6"/>
+<rect x="918" y="193" width="58" height="32" rx="8" fill="#215e92" stroke="none" stroke-width="1.6"/>
+<text class="id" x="947.0" y="216" text-anchor="middle" style="fill:white">03b</text>
+<text class="item" x="986" y="218">小 RNA 库</text>
+<text class="note" x="920" y="254">miRBase · PmiREN</text>
+<text class="note" x="920" y="280">Rfam · tRNA · rRNA</text>
+<path class="link" d="M298 237 H331"/>
+<path class="link" d="M866 237 H899"/>
+<path class="link" d="M1026 298 V325 H458 V353"/>
+<path stroke="#436e68" stroke-width="2" fill="none" d="M458 298 V325"/>
+<rect x="50" y="356" width="816" height="120" rx="14" fill="#ffffff" stroke="#cbded9" stroke-width="1.6"/>
+<rect x="66" y="372" width="58" height="32" rx="8" fill="#176454" stroke="none" stroke-width="1.6"/>
+<text class="id" x="95.0" y="395" text-anchor="middle" style="fill:white">03c</text>
+<text class="item" x="134" y="397">序列来源注释与全量计数</text>
+<text class="note" x="68" y="433">逐样本核对 PASS 读数，保留多重比对、重复区间和跨类别标签。</text>
+<text class="note" x="68" y="459">并列记录成熟 miRNA 与其他 ncRNA 的匹配，保留全部读数。</text>
+<rect x="902" y="356" width="248" height="120" rx="14" fill="#fff8ec" stroke="#c8994f" stroke-width="1.6" stroke-dasharray="7 5"/>
+<rect x="918" y="372" width="58" height="32" rx="8" fill="#915811" stroke="none" stroke-width="1.6"/>
+<text class="id" x="947.0" y="395" text-anchor="middle" style="fill:white">03d</text>
+<text class="item" x="986" y="397">可选诊断</text>
+<text class="note" x="920" y="433">跨类群与测序来源</text>
+<text class="note" x="920" y="459">不自动删除样本</text>
+<path class="link" stroke-dasharray="6 5" d="M866 416 H899"/>
+<path class="link" d="M458 477 V503 H174 V529"/>
+<text class="caption" x="1149" y="514"></text>
+<text class="caption" x="552" y="510">进入 05 前，用 04 的最后一步连接候选臂和 03c 的序列计数。</text>
+<rect x="50" y="532" width="248" height="120" rx="14" fill="#ffffff" stroke="#cbded9" stroke-width="1.6"/>
+<rect x="66" y="548" width="44" height="32" rx="8" fill="#176454" stroke="none" stroke-width="1.6"/>
+<text class="id" x="88.0" y="571" text-anchor="middle" style="fill:white">04</text>
+<text class="item" x="120" y="573">候选发现</text>
+<text class="note" x="68" y="609">四款预测软件</text>
+<text class="note" x="68" y="635">保留原生记录和来源</text>
+<rect x="334" y="532" width="248" height="120" rx="14" fill="#ffffff" stroke="#cbded9" stroke-width="1.6"/>
+<rect x="350" y="548" width="44" height="32" rx="8" fill="#176454" stroke="none" stroke-width="1.6"/>
+<text class="id" x="372.0" y="571" text-anchor="middle" style="fill:white">05</text>
+<text class="item" x="404" y="573">候选整合</text>
+<text class="note" x="352" y="609">位点与双臂去冗余</text>
+<text class="note" x="352" y="635">保留不同剪切边界</text>
+<rect x="618" y="532" width="248" height="120" rx="14" fill="#ffffff" stroke="#cbded9" stroke-width="1.6"/>
+<rect x="634" y="548" width="44" height="32" rx="8" fill="#176454" stroke="none" stroke-width="1.6"/>
+<text class="id" x="656.0" y="571" text-anchor="middle" style="fill:white">06</text>
+<text class="item" x="688" y="573">加工验证</text>
+<text class="note" x="636" y="609">miRScore + 逐库证据</text>
+<text class="note" x="636" y="635">区分加工与定位支持</text>
+<rect x="902" y="532" width="248" height="120" rx="14" fill="#ffffff" stroke="#cbded9" stroke-width="1.6"/>
+<rect x="918" y="548" width="44" height="32" rx="8" fill="#176454" stroke="none" stroke-width="1.6"/>
+<text class="id" x="940.0" y="571" text-anchor="middle" style="fill:white">07</text>
+<text class="item" x="972" y="573">非冗余定量</text>
+<text class="note" x="920" y="609">完整序列只计一次</text>
+<text class="note" x="920" y="635">重复家族注释可选</text>
+<path class="link" d="M298 592 h33"/>
+<path class="link" d="M582 592 h33"/>
+<path class="link" d="M866 592 h33"/>
+<path class="link" d="M1026 653 v28 H316 v26"/>
+<rect x="494.0" y="664" width="212" height="34" rx="4" fill="#f5f8f6" stroke="none" stroke-width="1.6"/>
+<text class="caption" x="600" y="687" text-anchor="middle">序列等级与整数计数</text>
+<rect x="50" y="710" width="532" height="120" rx="14" fill="#ffffff" stroke="#cbded9" stroke-width="1.6"/>
+<rect x="66" y="726" width="44" height="32" rx="8" fill="#176454" stroke="none" stroke-width="1.6"/>
+<text class="id" x="88.0" y="749" text-anchor="middle" style="fill:white">08</text>
+<text class="item" x="120" y="751">差异表达与稳定性</text>
+<text class="note" x="68" y="787">DESeq2 分层建模，S1 为主，S2 为补充。</text>
+<text class="note" x="68" y="813">评估 P1 时，先完成 08d、08f 和 08g。</text>
+<rect x="618" y="710" width="532" height="120" rx="14" fill="#ffffff" stroke="#cbded9" stroke-width="1.6"/>
+<rect x="634" y="726" width="44" height="32" rx="8" fill="#176454" stroke="none" stroke-width="1.6"/>
+<text class="id" x="656.0" y="749" text-anchor="middle" style="fill:white">09</text>
+<text class="item" x="688" y="751">靶基因与切割位点预测</text>
+<text class="note" x="636" y="787">检出的 S1 和 S2 全部进入三软件预测。</text>
+<text class="note" x="636" y="813">同一转录本、同一切点合票，标记共享候选。</text>
+<path class="link" d="M582 770 H615"/>
+<path class="link" d="M884 831 v28 H221 v26"/>
+<rect x="466.5" y="842" width="267" height="34" rx="4" fill="#f5f8f6" stroke="none" stroke-width="1.6"/>
+<text class="caption" x="600" y="865" text-anchor="middle">有降解组及功能注释时继续</text>
+<rect x="50" y="888" width="343" height="120" rx="14" fill="#f3f8fd" stroke="#b3cfe5" stroke-width="1.6"/>
+<rect x="66" y="904" width="44" height="32" rx="8" fill="#215e92" stroke="none" stroke-width="1.6"/>
+<text class="id" x="88.0" y="927" text-anchor="middle" style="fill:white">10</text>
+<text class="item" x="120" y="929">降解组证据</text>
+<text class="note" x="68" y="965">PAREsnip2 与标签定位</text>
+<text class="note" x="68" y="991">逐库核对唯一支持和共享峰</text>
+<rect x="428" y="888" width="344" height="120" rx="14" fill="#f3f8fd" stroke="#b3cfe5" stroke-width="1.6"/>
+<rect x="444" y="904" width="44" height="32" rx="8" fill="#215e92" stroke="none" stroke-width="1.6"/>
+<text class="id" x="466.0" y="927" text-anchor="middle" style="fill:white">11</text>
+<text class="item" x="498" y="929">富集与调控网络</text>
+<text class="note" x="446" y="965">按比较与去重基因确定背景</text>
+<text class="note" x="446" y="991">保留多候选，分列 P1–P4</text>
+<rect x="807" y="888" width="343" height="120" rx="14" fill="#134f45" stroke="#134f45" stroke-width="1.6"/>
+<rect x="823" y="904" width="44" height="32" rx="8" fill="#d5f5e4" stroke="none" stroke-width="1.6"/>
+<text class="id" x="845.0" y="927" text-anchor="middle" style="fill:#17483c">12</text>
+<text class="item" x="877" y="929" style="fill:white">结果交付</text>
+<text class="note" x="825" y="965" style="fill:#dcf2eb">跨比较去重的结果表</text>
+<text class="note" x="825" y="991" style="fill:#dcf2eb">离线报告与可导出的图表</text>
+<path class="link" d="M393 948 H425"/>
+<path class="link" d="M772 948 H804"/>
+<path d="M50 1043H1150" stroke="#c4d7d1" stroke-width="1.5"/>
+<text class="group" x="50" y="1080">按目标交付</text>
+<text class="caption" x="216" y="1080">02  清洗数据</text>
+<text class="caption" x="457" y="1080">07  表达矩阵</text>
+<text class="caption" x="698" y="1080">09  靶标预测</text>
+<text class="caption" x="939" y="1080">12  综合报告</text>
+<text class="note" x="50" y="1121">箭头表示数据依赖。各步均独立提交，完成后停止。优先级用于安排后续验证。</text>
+</svg>

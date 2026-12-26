@@ -1,0 +1,252 @@
+--- miRador.py
++++ miRador.py
+@@ -26,10 +26,9 @@
+ import filterPrecursors
+ import genome
+ import housekeeping
+-import library
+ import log
+-import mapSRNAsToIRs
+ import setupMiRBase
++from process_libraries import run_libraries
+ 
+ def createSummary(classificationCountsList, outputFolder, runTime):
+     """Create a summary file for this analysis to report how many miRNAs
+@@ -173,6 +172,7 @@
+     cleanupFlag = config.getint("General", "cleanupFlag", fallback = 1)
+     parallel = config.getint("General", "parallel")
+     nthreads = config.get("General", "nthreads")
++    libraryJobs = config.getint("General", "libraryJobs", fallback=1)
+     blastnPath = os.path.expanduser(config.get("General", "blastnPath"))
+     bowtiePath = os.path.expanduser(config.get("General", "bowtiePath"))
+     bowtieBuildPath = os.path.expanduser(config.get("General",
+@@ -203,7 +203,8 @@
+ 
+     # Set the number of cores, if parallel is on
+     if(parallel):
+-        nproc = int(round(int(multiprocessing.cpu_count()*.5),1))
++        nproc = 8
++        einverted_jobs = 24
+ 
+     # Create genome object
+     GenomeClass = genome.Genome(genomeFilename, bowtieBuildPath, samtoolsPath)
+@@ -221,13 +222,10 @@
+         IRAlignmentFilenamesList = []
+ 
+         # If parallel is set, run einverted using the parallel version
+-        if(parallel):
++        if(parallel and einverted_jobs > 1):
+             logger.info("Running einverted in parallel")
+ 
+-            if(len(GenomeClass.chrFilenamesList) < nproc):
+-                pool = multiprocessing.Pool(len(GenomeClass.chrFilenamesList))
+-            else:
+-                pool = multiprocessing.Pool(nproc)
++            pool = multiprocessing.Pool(min(len(GenomeClass.chrFilenamesList), einverted_jobs))
+ 
+             res = pool.starmap_async(genome.runEinverted,
+                 zip(repeat(einvertedPath), GenomeClass.chrFilenamesList,
+@@ -237,6 +235,7 @@
+             results = res.get()
+ 
+             pool.close()
++            pool.join()
+ 
+             # Loop through the results and add the inverted repeat filenames
+             # to their respective lists
+@@ -281,160 +280,11 @@
+     for chrName, chrIndex in GenomeClass.chrDict.items():
+         candidatesByLibDict[chrName] = {}
+ 
+-    # Initialize libCounter to help inform users how far along the run is
+-    libCounter = 1
+-
+-    for libraryFilename in libFilenamesList:
+-        libNameNoFolders = os.path.splitext(os.path.basename(
+-            libraryFilename))[0]
+-
+-        logger.info("Beginning to process %s, library %s of %s." % (
+-            libraryFilename, libCounter, len(libFilenamesList)))
+-        Lib = library.Library(libraryFilename, GenomeClass.chrDict)
+-
+-        filteredPrecursorsDict[libNameNoFolders] = {}
+-
+-        for chrName in sorted(GenomeClass.chrDict.keys()):
+-            filteredPrecursorsDict[libNameNoFolders][chrName] = {}
+-
+-        # Map small RNAs to the genome
+-        logger.info("Running bowtie on %s" % Lib.filename)
+-        funcStart = time.time()
+-
+-        logFilename = Lib.mapper(GenomeClass.indexFilename, bowtiePath,
+-            nthreads)
+-
+-        funcEnd = time.time()
+-        execTime = round(funcEnd - funcStart, 2)
+-        logger.info("Runtime of bowtie for %s: %s seconds" % \
+-            (Lib.mapFilename, execTime))
+-
+-        logger.info("Creating the mapped list for %s" % Lib.filename)
+-        funcStart = time.time()
+-
+-        # Create a dictionary with the sequence of all tags that
+-        # map to a position on every chromosome
+-        Lib.createMappedList(GenomeClass.chrDict)
+-
+-        # Normalize the reads in libDict
+-        Lib.normalizeReads(logFilename, normalizeBy)
+-
+-        funcEnd = time.time()
+-        execTime = round(funcEnd - funcStart, 2)
+-        logger.info("Time to create the mappedList: %s seconds" % (execTime))
+-    
+-        #######################################################################
+-
+-        ################# Map small RNAs to inverted repeats ##################
+-
+-        #######################################################################
+-
+-        logger.info("Mapping sRNAs to the inverted repeats")
+-
+-        funcStart = time.time()
+-
+-        mappedTagsToPrecursors = []
+-
+-        # Parallelization of this module has been removed as the overhead of
+-        # transferring mappedList to each proc is quite significant while
+-        # its runtime on one proc is extremely quick
+-#        if(parallel):
+-#            # Run mapSRNAsToIRs in parallel
+-#            pool = multiprocessing.Pool(nproc)
+-#
+-#            res = pool.starmap_async(mapSRNAsToIRs.mapSRNAsToIRs,
+-#                zip(GenomeClass.IRDictByChr, Lib.mappedList,
+-#                repeat(Lib.libDict)))
+-#
+-#            mappedTagsToPrecursors = res.get()
+-#
+-#            pool.close()
+-
+-        # Map the sRNAs for this library to the inverted repeats predicted
+-        # for this genome.
+-        # Note that the format of this where we run one chromosome at a
+-        # time is a holdover from the parallelization effort that was made
+-        # for this function. While this for loop can now be moved into the
+-        # function, I am keeping it outside quite simply because the tabbing
+-        # within this function became quite deep and I'd rather avoid going
+-        # another level deeper
+-        for i in range(len(GenomeClass.chrDict)):
+-            mappedTagsToPrecursors.append(mapSRNAsToIRs.mapSRNAsToIRs(
+-                GenomeClass.IRDictByChr[i], Lib.mappedList[i], Lib.libDict))
+-
+-        funcEnd = time.time()
+-        execTime = round(funcEnd - funcStart, 2)
+-        logger.info("Time to map sRNAs to inverted repeats: %s seconds" \
+-            % (execTime))
+-
+-        logger.info("Writing precursors to a file")
+-
+-        # Create a file for all precursors to be written to that have at least
+-        # one sRNA that maps to both strands
+-        unfilteredFilename = "%s/libs/%s_all_precursors.txt" % (outputFolder,
+-            libNameNoFolders)
+-
+-        mapSRNAsToIRs.writeUnfilteredPrecursors(unfilteredFilename,
+-            GenomeClass.chrDict, GenomeClass.IRDictByChr,
+-            mappedTagsToPrecursors)
+-
+-        #######################################################################
+-
+-        ################### Filter precursor candidates #######################
+-
+-        #######################################################################
+-
+-        logger.info("Filtering candidate precursors")
+-
+-        funcStart = time.time()
+-
+-        # Parallelization of this module has been removed as the overhead of
+-        # transferring mappedList to each proc is quite significant while
+-        # its runtime on one proc is extremely quick
+-#        if(parallel):
+-#            pool = multiprocessing.Pool(nproc)
+-#
+-#            res = pool.starmap_async(filterPrecursors.filterPrecursors,
+-#                zip(mappedTagsToPrecursors, GenomeClass.IRDictByChr,
+-#                repeat(overhang)))
+-#
+-#            results = res.get()
+-#
+-#            pool.close()
+-#
+-#            for chrName in sorted(GenomeClass.chrDict.keys()):
+-#                chrIndex = GenomeClass.chrDict[chrName]
+-#
+-#                # Get the index of chrDict[chrName]
+-#                filteredPrecursorsDict[libNameNoFolders][chrName] = \
+-#                    results[chrIndex][1]
+-
+-        # Filter the precursors, one chromosome at a time
+-        # Note that the format of this where we run one chromosome at a
+-        # time is a holdover from the parallelization effort that was made
+-        # for this function. While this for loop can now be moved into the
+-        # function, I am keeping it outside quite simply because the tabbing
+-        # within this function became quite deep and I'd rather avoid going
+-        # another level deeper
+-        for chrName in sorted(GenomeClass.chrDict.keys()):
+-            # Get the index of each chromosome that will be processed
+-            # sequentially
+-            chrIndex = GenomeClass.chrDict[chrName]
+-            precursorList = mappedTagsToPrecursors[chrIndex]
+-            IRDict = GenomeClass.IRDictByChr[chrIndex]
+-
+-            filteredPrecursorsDict[libNameNoFolders][chrName] = \
+-                filterPrecursors.filterPrecursors(precursorList, IRDict,
+-                Lib.libDict, overhang, RPMThreshold)
+-
+-        funcEnd = time.time()
+-        execTime = round(funcEnd - funcStart, 2)
+-        logger.info("Time to filter inverted repeats: %s seconds" % \
+-            (execTime))
+-
+-        ###
+-        # Prior to writing this library's results, add its miRNAs and
+-        # corresponding precursors to a dictionary
++    library_results = run_libraries(
++        libFilenamesList, GenomeClass, bowtiePath, nthreads, normalizeBy,
++        overhang, RPMThreshold, outputFolder, libraryJobs)
++    for libNameNoFolders, filtered in library_results:
++        filteredPrecursorsDict[libNameNoFolders] = filtered
+ 
+         # Loop through each chromosome of the final candidates dictionary
+         # for this library
+@@ -456,20 +306,6 @@
+                     candidatesByLibDict[chrName][precursorName]\
+                         [mirCandidate].append(libNameNoFolders)
+ 
+-    
+-        # Create a file for all precursors that have been identified as having
+-        # a valid miRNA:miRNA* duplex to be written to
+-        filteredFilename = "%s/libs/%s_candidate_precursors.txt" % (
+-            outputFolder, libNameNoFolders)
+-
+-        funcStart = time.time()
+-        filterPrecursors.writeFilteredPrecursors(filteredFilename,
+-            GenomeClass.chrDict, GenomeClass.IRDictByChr,
+-            filteredPrecursorsDict[libNameNoFolders])
+-
+-        # Increment the library counter
+-        libCounter += 1
+-
+     filterPrecursors.writeCandidates(outputFolder, candidatesByLibDict,
+         filteredPrecursorsDict, GenomeClass.IRDictByChr, libFilenamesList,
+         GenomeClass.chrDict, genomeFilename)
+@@ -494,7 +330,7 @@
+ 
+     similarityDict = {}
+ 
+-    if(parallel):
++    if(parallel and nproc > 1):
+         logger.info("Running sequence alignment in parallel")
+ 
+         pool = multiprocessing.Pool(nproc)

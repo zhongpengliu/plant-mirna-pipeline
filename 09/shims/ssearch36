@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# 仍运行已安装的官方 FASTA；只约束线程并保留被 TargetFinder 隐藏的引擎错误。
+set -u
+"${TARGETFINDER_ALIGNER:?缺少官方 ssearch36 路径}" -T 1 "$@" \
+    2>> "$TARGETFINDER_LOG_DIR/aligner.stderr.log"
+code=$?
+if [[ $code -ne 0 ]]; then
+    echo "ssearch36 exit=$code" >> "$TARGETFINDER_FAILURE"
+fi
+exit "$code"

@@ -1,0 +1,63 @@
+[workspace]
+name = "plant-srna-discovery"
+version = "2.14.0"
+channels = ["conda-forge", "bioconda"]
+platforms = ["linux-64"]
+
+# 各预测器单独求解，沿用旧版验证过的工具组合。
+[feature.mirna-core.dependencies]
+python = "3.12.*"
+samtools = "1.21.*"
+bedtools = ">=2.31.1"
+gffread = "*"
+seqkit = "2.10.1.*"
+csvtk = "*"
+pigz = "2.8.*"
+parallel = "*"
+git = "*"
+curl = "*"
+wget = "*"
+unzip = "*"
+
+[feature.mirna-shortstack.dependencies]
+shortstack = "4.1.0.*"
+
+[feature.mirna-mirador]
+channels = ["conda-forge", "bioconda", "https://repo.anaconda.com/pkgs/main"]
+channel-priority = "disabled"
+
+[feature.mirna-mirador.dependencies]
+python = "3.7.13.*"
+ghostscript = "9.54.0.*"
+perl = "5.32.1.*"
+pypdf2 = "2.11.1.*"
+typing_extensions = "4.5.0.*"
+biopython = "1.78.*"
+blast = "2.13.0.*"
+bowtie = "1.3.1.*"
+emboss = "6.6.0.*"
+samtools = "1.6.*"
+perl-io-string = "1.08.*"
+viennarna = "2.5.1.*"
+
+[feature.mirna-mirdp2.dependencies]
+mirdeep-p2 = "1.1.4.*"
+perl = "5.32.1.*"
+blast = ">=2.13.0"
+bowtie = "1.3.1.*"
+bowtie2 = "2.5.4.*"
+samtools = "1.21.*"
+viennarna = "2.6.4.*"
+randfold = "2.0.1.*"
+fastx_toolkit = "0.0.14.*"
+
+[feature.mirna-srnaminer.dependencies]
+python = "3.10.*"
+srnaminer = "1.1.2.*"
+
+[environments]
+mirna-core = { features = ["mirna-core"], no-default-feature = true }
+mirna-shortstack = { features = ["mirna-shortstack"], no-default-feature = true }
+mirna-mirador = { features = ["mirna-mirador"], no-default-feature = true }
+mirna-mirdp2 = { features = ["mirna-mirdp2"], no-default-feature = true }
+mirna-srnaminer = { features = ["mirna-srnaminer"], no-default-feature = true }

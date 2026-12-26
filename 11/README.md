@@ -1,0 +1,29 @@
+# 11　靶基因功能、优先级与网络
+
+在 11 目录运行 `pixi install --locked`。依赖 Python 3.12 和 SciPy。用 `pixi run --as-is python -B -m unittest -v` 检查跨组、跨等级误配和超几何检验的校正分母。
+
+## 输入与运行
+
+读取 09a 的序列和转录本、09c 的关系与位点、09d 的表达关联表、10e 的逐库证据。功能映射由项目提供，先确认物种、组装版本及转录本所属基因。跨版本迁移须另行核对相关 CDS 与注释，脚本的 ID 检查不能替代该步骤。
+
+- 按 [genes 示例](examples/genes.tsv) 整理 `source/genes.tsv`。每个可兼容的基因一行，保留代表转录本和可用的 symbol、KO、PFAM。
+- 按 [terms 示例](examples/terms.tsv) 整理 `source/terms.tsv`。每行含 family、term_id、gene_id、term_name。family 取 GO_BP、GO_MF、GO_CC 或 KEGG。相同功能与基因只统计一次。示例仅说明列名。
+- 可选 [matched_mrna 示例](examples/matched_mrna.tsv) 只在同材料、处理、时间及设计可比且证据来源明确时才填写为 `matched_mrna.tsv`。比较方向和组名须与 08 相同。每个比较每基因一行，call 为 UP、DOWN、NS 或 NA。没有匹配信息时用 NOT_ASSESSED。不以靶基因的表达方向改变优先级。
+
+| 独立提交 | 核查输出 |
+|---|---|
+| `sbatch 11a.slurm` | 11a/target_annotation.tsv、coverage.tsv。所有预测基因都保留，区分无兼容参考和无功能条目 |
+| `sbatch 11b.slurm` | 11b/associations.tsv、sets.tsv、summary.tsv、enrichment_results.tsv。先看有效背景、前景和缺失 |
+| `sbatch 11c.slurm` | 11c/validation_priority.tsv、S1_primary.tsv、S2_supplement.tsv、regulatory_network.tsv、nodes.tsv、edges.tsv |
+
+上一项成功后独立提交下一项。已有输出目录会停止。
+
+## 判定
+
+- 同一比较只用分子组或分母组的文库。切割记录必须匹配成熟序列、基因及相应预测层级。弱位点的峰不替强位点升级。代表记录在同一条证据内选取，优先考虑 E1、非共享、较优类别和较高 U。其他记录仍在 10e。
+- P1 依赖 [08 的稳定性核查](../08/08f.md) 在 09d 之前完成。P1 要求差异 S1/T1、E1、当前候选集合中只有一个解释，并在 08 中通过 Clean 总量和全部已定义的稳定性情景。未提供稳定性结果时不能升至 P1。P2 为其余有 E1/E2 的差异 S1/T1。P3 为缺明确切割支持的差异 S1/T1。P4 包含 S2 及其他非主分析层级。未达表达门槛的候选留在关联表。
+- 网络以切割键连接候选和基因。DE_with_site_support 表示同一比较内有定位支持，possible_competitor 表示其他兼容序列。导入 Cytoscape 可用 nodes 和 edges 的 id、source、target。每条边是关系，不能累加峰计数。
+- MAIN 用本比较可评价的 S1/T1 靶基因做背景，差异 S1/T1 的基因为前景，逐库别取有该功能注释的交集。按 miRNA 上调、下调、合并分别分析。每个比较、集合、方向和功能库单独做超几何上尾检验与 BH，背景中至少 3 个基因的条目全部入分母，包含零命中。空前景、空背景、饱和及无合格条目单列。
+- CLEAN_ROBUST 仅保留更换总量参照后仍同向过门槛的前景。CLEAVAGE 与 UNSHARED 分别限制背景和前景到可归属的切割支持或存在非共享 T1 的关系。S2、S1_S2 和 S2_MINUS_TOP 检查补充集及靶标最多的一条 S2 对结果的影响。各组检验结果有关联，不能合并解释为一次全局 FDR。相关 miRNA、同源靶标和注释覆盖影响富集解释。
+
+[返回总览](../README.md) · [输入与输出](../docs/inputs-outputs.md) · [Pixi 环境](../docs/pixi.md)

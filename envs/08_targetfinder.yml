@@ -1,9 +1,0 @@
-name: mirna-targetfinder
-channels:
-  - conda-forge
-  - bioconda
-  - nodefaults
-dependencies:
-  - targetfinder=1.7
-  - perl
-  - fasta3=36.3.8
