@@ -54,6 +54,10 @@
 
 ## 如何读比较表
 
+先看 `comparison/agreement.tsv` 的 `cohort=all`、`unit=duplex` 行。`union = one + two + three + four`，四列是互斥的支持数分组。**进入 05 的是并集**，`one` 也保留。`four` 是四者交集。`comparison/overlap.tsv` 同一范围的六个 `shared` 会重复包含多工具共同候选，不能相加。可对照[四对虚构候选的示意图](../docs/workflow.svg)。
+
+做过留一或历史对照时，`comparison/duplex.tsv` 还会出现只在其他组合出现的双臂。只取 `all` 列非空行与全样本 `union` 核对。05a 会从原生结果复核这组双臂及其支持软件，随后由 05c 生成评分窗口。
+
 - `counts.tsv` 列原生行数、软件主列的序列和位点数、完整双臂数以及两臂中出现的序列和位点数。miRador 的主列可包含两臂。不要把四种原始行数当作同一种计量单位。
 - `duplex.tsv` 用染色体、链和两臂各自的 1-based 闭区间及完整 DNA 序列作键，按基因组低坐标到高坐标排列。主臂互换不影响匹配。前体边界差异不参与计数。任何一条臂移 1 nt 即为不同组合。缺另一臂的记录不进入这张表，原记录保存在 calls.tsv。
 - `arm_sequence.tsv` 只看两臂中任一条的精确序列，统一 U 为 T。`arm_site.tsv` 同时要求位置一致。`first_sequence.tsv` 和 `first_site.tsv` 限于软件主列。多拷贝序列可能对应多个位点。Union 是集合并集，不能作为已确认 miRNA 名录。

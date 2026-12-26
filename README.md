@@ -1,17 +1,21 @@
 # Plant miRNA Pipeline · 植物 small RNA 分析流程
 
-**v2.14.2**　从单端 small RNA FASTQ 出发，获得通过质控的读段、非冗余 miRNA 表达矩阵、差异表达和候选靶标。有配套降解组和功能注释时，可进一步交付切割证据、富集结果、调控网络及离线报告。
+**v2.14.3**　从单端 small RNA FASTQ 出发，获得通过质控的读段、非冗余 miRNA 表达矩阵、差异表达和候选靶标。有配套降解组和功能注释时，可进一步交付切割证据、富集结果、调控网络及离线报告。
 
-[下载 v2.14.2 源码](https://github.com/zhongpengliu/plant-mirna-pipeline/archive/refs/tags/v2.14.2.tar.gz) · [新项目接入](docs/portability.md) · [输入与输出](docs/inputs-outputs.md) · [Pixi 环境](docs/pixi.md) · [测试范围](docs/validation.md) · [版本记录](CHANGELOG.md)
+[下载 v2.14.3 源码](https://github.com/zhongpengliu/plant-mirna-pipeline/archive/refs/tags/v2.14.3.tar.gz) · [新项目接入](docs/portability.md) · [输入与输出](docs/inputs-outputs.md) · [Pixi 环境](docs/pixi.md) · [测试范围](docs/validation.md) · [版本记录](CHANGELOG.md)
 
 ## 技术路线
 
 <picture>
   <source media="(max-width: 700px)" srcset="docs/overview-compact.svg">
-  <img src="docs/overview.png" alt="植物 small RNA 分析流程。02c 交付合格读段，07c 交付非冗余矩阵，09d 交付靶标预测。有降解组和功能注释时，继续到 12b 离线报告。">
+  <img src="docs/overview.png" alt="植物 small RNA 01–12。重复区间 GFF 与家族 FASTA 单列。四软件候选取并集，交集只作统计。按双臂整合后用 miRScore 逐窗口验证，再定量、分析差异和预测靶标。有配套证据时继续至离线报告。">
 </picture>
 
-[高清 PNG](docs/overview.png) · [矢量 SVG](docs/overview.svg) · [窄屏版](docs/overview-compact.svg) · [模块依赖与运行顺序](docs/route.md)
+[高清 PNG](docs/overview.png) · [矢量 SVG](docs/overview.svg) · [窄屏版](docs/overview-compact.svg) · [03–07 候选整合详图](docs/workflow.svg) · [模块依赖与运行顺序](docs/route.md)
+
+- **参考输入**　在 [03a 配置](03a/reference.example.toml) 中单列重复序列与转座子区间 GFF（`te`）和家族共识 FASTA（`repeat_families`）。GFF 提供坐标，可以单用。FASTA 需配套 GFF，供可选的 07d 按家族 ID 补充分类。两者均不参与预先删读段。
+- **候选发现**　ShortStack、miRador、miRDeep-P2 和 sRNAminer 独立预测。04 按精确双臂取**并集**，保留单软件候选。两两交集与四者交集只用于比较，详见 [04 统计表](04/README.md#如何读比较表)。
+- **验证与定量**　05 保留不同剪切边界，06 用 miRScore 对可提交的前体窗口逐一评分，结合逐库加工和定位证据分级。07 按完整序列计数，同一序列来自多个位点也只计一份。
 
 ## 从哪里开始
 
@@ -26,10 +30,10 @@
 
 ## 第一次使用
 
-每个项目使用一份空白副本。下载本页的 v2.14.2 源码包后，在 Linux 上进入压缩包所在目录，按实际文件名解压。若目录已存在或解压失败，立即停止。已有干净源码副本时，直接进入其中的 `01-02/`。
+每个项目使用一份空白副本。下载本页的 v2.14.3 源码包后，在 Linux 上进入压缩包所在目录，按实际文件名解压。若目录已存在或解压失败，立即停止。已有干净源码副本时，直接进入其中的 `01-02/`。
 
 ```bash
-mkdir plant-study && tar -xzf plant-mirna-pipeline-2.14.2.tar.gz --strip-components=1 -C plant-study
+mkdir plant-study && tar -xzf plant-mirna-pipeline-2.14.3.tar.gz --strip-components=1 -C plant-study
 cd plant-study/01-02
 pixi install --locked -e mirna-qc
 cp -n library_profile.example.toml library_profile.toml
@@ -47,13 +51,13 @@ cp -n samples.example.tsv samples.tsv
 | 模块 | 本步解决的问题 | 核心软件或方法 |
 |---|---|---|
 | [01–02 预处理](01-02/README.md) | 独立读段预测和验证接头、逐库清洗、PASS 放行和 FAIL 隔离 | FastQC、SeqKit、MultiQC、DNApi、FindAdapt、Cutadapt |
-| [03a 组装与 GFF3](03a/README.md) | 核对组装、外显子、转录本与 CDS，登记主参考 | SAMtools、Bowtie 1、gffread |
+| [03a 参考文件](03a/README.md) | 核对组装与基因 GFF3，另登记可选的重复区间和家族库 | SAMtools、Bowtie 1、gffread |
 | [03b 参考库](03b/README.md) | 整理 miRBase、PmiREN、[Rfam](docs/rfam.md) 与本物种 tRNA、rRNA | tRNAscan-SE、Infernal、Barrnap |
 | [03c 来源注释](03c/README.md) · [03d 可选诊断](03d/README.md) | 完整序列计数与多来源标注，按需核查跨类群信号 | Bowtie 1、Python、C++ |
-| [04 候选发现](04/README.md) | 四软件并行取证，保留单软件候选与原始记录 | ShortStack、miRador、miRDeep-P2、sRNAminer |
+| [04 候选发现](04/README.md) | 精确双臂取并集，交集只作统计 | ShortStack、miRador、miRDeep-P2、sRNAminer |
 | [05 候选整合](05/README.md) | 区分成熟体序列、精确双臂、位点和前体窗口 | 按链和坐标核对全序列 |
-| [06 加工验证](06/README.md) | 核查结构、边界、加工精确度和独立文库支持 | miRScore、ViennaRNA、pysam |
-| [07 定量](07/README.md) | 分开报告序列和位点证据，避免多拷贝重复计数 | 完整序列同向精确匹配 |
+| [06 加工验证](06/README.md) | 按前体窗口评分，按双臂整合逐库加工和定位证据 | miRScore、ViennaRNA、pysam |
+| [07 定量](07/README.md) | 分开报告序列与位点证据，07d 可选注释重复家族 | 完整序列同向精确匹配 |
 | [08 差异表达](08/README.md) · [稳定性](08/08f.md) | S1 为主，S2 分层补充。固定检验范围，比较参照与留出情景 | DESeq2、apeglm |
 | [09 靶标预测](09/README.md) | 检出的 S1、S2 全查询，精确切点合票，标记共享候选 | TargetFinder、psRobot、sRNAminer |
 | [10 降解组](10/README.md) | 逐库核对切割证据、标签多重比对和候选归属 | fastp、Bowtie 1、PAREsnip2 |
@@ -70,6 +74,6 @@ cp -n samples.example.tsv samples.tsv
 
 ## 版本与数据边界
 
-v2.14.2 在 [v2.14.0](https://github.com/zhongpengliu/plant-mirna-pipeline/tree/v2.14.0) 的基础上，包含 v2.14.1 的可选注释、组名、零命中和部分降解库修复，并改进共享文件系统上的 FastQC 运行与错误传递。旧版 `workflow.sh` 入口及其配置保留在 [v2.3.6 标签](https://github.com/zhongpengliu/plant-mirna-pipeline/tree/v2.3.6)。新旧运行目录不可混用。
+v2.14.3 沿用 [v2.14.2](https://github.com/zhongpengliu/plant-mirna-pipeline/tree/v2.14.2) 的分析代码、参数、输入格式及 Pixi 锁文件，仅修订技术路线图、文档和版本标识。旧版 `workflow.sh` 入口及其配置保留在 [v2.3.6 标签](https://github.com/zhongpengliu/plant-mirna-pipeline/tree/v2.3.6)。新旧运行目录不可混用。
 
 仓库仅含程序、配置示例、测试、文档、环境锁文件和注明来源的小型公共参考。FASTQ、基因组、真实样本表、计算结果和第三方安装目录均由使用者本地管理。离线 HTML 内嵌数据，分享时请按真实分析结果处理。第三方软件与材料保留各自的许可，见 [工具与参考来源](01-02/tools/README.md)。

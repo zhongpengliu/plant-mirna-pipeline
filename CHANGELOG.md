@@ -1,5 +1,11 @@
 # 版本记录
 
+## v2.14.3　参考输入、候选并集与验证路线
+
+- 更新[总览图](docs/overview.svg)、[窄屏图](docs/overview-compact.svg)和[03–07 详图](docs/workflow.svg)。区分基因 GFF3、重复与转座子区间 GFF、家族共识 FASTA，说明可选文件的配套要求。
+- 给出四款软件候选并集与交集统计的示例，以及从原生记录、精确双臂到 miRScore 评分窗口、逐库分级与非冗余计数的核对方法。
+- 与 v2.14.2 相比，仅修改文档、图和版本标识。分析代码、参数、依赖锁和表格格式保持不变。
+
 ## v2.14.2　质控兼容性与技术路线图
 
 - 新增 [01–12 技术路线总览](docs/overview.svg)、[窄屏版](docs/overview-compact.svg)与[高清 PNG](docs/overview.png)。首页标出四个交付位置，保留[模块依赖图](docs/route.md)供逐步操作时查阅。

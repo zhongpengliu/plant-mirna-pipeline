@@ -1,6 +1,6 @@
 [workspace]
 name = "plant-srna-quantification"
-version = "2.14.2"
+version = "2.14.3"
 channels = ["conda-forge"]
 platforms = ["linux-64"]
 

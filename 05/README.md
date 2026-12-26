@@ -2,6 +2,8 @@
 
 **一个候选位点可以有多套剪切边界。一条序列也可以出现在多个位点。** 05 保留两种对应关系。它不判断 miRNA 真伪，不删除 reads，不选择最高分或软件投票最多的版本。
 
+05a 核对 [04 全样本并集](../04/README.md#如何读比较表)，不按交集筛选。核查时，`05b/duplex.tsv` 的数据行数应等于 04 全样本精确双臂的 `union`。`05c/id_map.tsv` 按评分窗口计行，同一双臂可能对应多个窗口，也可能因窗口限制无法导出。
+
 ## 如何运行
 
 在 Linux x86-64 的 `05/` 下操作，分区按集群配置修改。每步只读取已完成的上一步结果，已有输出目录会报错。重做时使用新工作目录并保留原目录。
@@ -12,7 +14,7 @@
 
 | 阶段 | 单独命令 | 核对要点 |
 |---|---|---|
-| 05a 来源 | `sbatch 05a.slurm` | `05a/sources.tsv` 每行对应一条原生记录。缺第二臂时单列 `unpaired.tsv`，不捏造另一臂 |
+| 05a 来源 | `sbatch 05a.slurm` | `05a/sources.tsv` 每行对应一条双臂完整的原生记录。缺第二臂时单列 `unpaired.tsv`，不捏造另一臂 |
 | 05b 整合 | `sbatch 05b.slurm` | `05b/loci.tsv`、`duplex.tsv`、`sequences.tsv`、`relations.tsv`。核对工具支持、边界差异、同库检出及多位置序列 |
 | 05c 输入 | `sbatch 05c.slurm` | `05c/hairpin.fa` 每条对应 `mature.fa` 的两条臂。查看 `id_map.tsv` 和 `not_exported.tsv` 后停止 |
 
