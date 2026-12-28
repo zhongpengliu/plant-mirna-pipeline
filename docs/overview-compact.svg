@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="500" height="1824" viewBox="0 0 500 1824" role="img" aria-labelledby="title desc">
 <title id="title">植物 small RNA 分析技术路线</title>
-<desc id="desc">单端 small RNA 经 01–02 质控放行。03a 分开登记核基因组、基因 GFF3、可选的重复及转座子区间 GFF 和配套的家族共识 FASTA。04 四款软件的候选取并集，交集只作统计。05 保留双臂不同边界，06 对前体窗口做 miRScore 验证并逐库复核。07 生成整数矩阵，可选 07d 分类重复家族。08–09 检验差异、预测靶标。有降解组和功能注释时继续至 12 交付离线报告。</desc>
+<desc id="desc">单端 small RNA 经 01a 质控。01b 由 A 提名、B 锁定、C 验证，同查读段及参考种类的支持，02 分库放行或隔离。03a 分开登记核基因组、基因 GFF3、可选的重复及转座子区间 GFF 和配套的家族共识 FASTA。04 四款软件的候选取并集，交集只作统计。05 保留双臂不同边界，06 对前体窗口做 miRScore 验证并逐库复核。07 生成整数矩阵，可选 07d 分类重复家族。08–09 检验差异、预测靶标。有降解组和功能注释时继续至 12 交付离线报告。</desc>
 <style>
   text{font-family:Arial,"PingFang SC","Microsoft YaHei","Source Han Sans SC","Noto Sans CJK SC","WenQuanYi Micro Hei",sans-serif}
   .heading{font-weight:700;font-size:30px}
@@ -15,7 +15,7 @@
 </style>
 <rect width="500" height="1824" fill="#fff" rx="15"/>
 <path d="M0 111V15Q0 0 15 0H485Q500 0 500 15V111Z" fill="#ECF6F2"/>
-<text x="20" y="31" class="meta" text-anchor="start" fill="#086959">PLANT miRNA PIPELINE   /   v2.14.3</text>
+<text x="20" y="31" class="meta" text-anchor="start" fill="#086959">PLANT miRNA PIPELINE   /   v2.14.4</text>
 <text x="18" y="72" class="heading" text-anchor="start" fill="#142E39">植物 small RNA 分析技术路线</text>
 <text x="20" y="98" class="bio" text-anchor="start" fill="#3E5560">单端 FASTQ   →   miRNA 调控网络</text>
 <g transform="translate(109 -6) scale(.35)"><g id="leaf-and-rna">
@@ -41,15 +41,15 @@
 <path d="M43 178V213m-6 -7 6 7 6 -7" fill="none" stroke="#8199A3" stroke-width="2.5" stroke-linejoin="round"/>
 <circle cx="43" cy="157" r="22" fill="#086959"/>
 <text x="43" y="164" class="num" text-anchor="middle" fill="white">01</text>
-<text x="85" y="157" class="step" text-anchor="start" fill="#142E39">原始质控与接头识别</text>
-<text x="85" y="187" class="body" text-anchor="start" fill="#415561">DNApi、FindAdapt 预测，独立验证</text>
+<text x="85" y="157" class="step" text-anchor="start" fill="#142E39">原始质控与接头、结构判定</text>
+<text x="85" y="187" class="body" text-anchor="start" fill="#415561">A 提名，B 锁定，C 独立验证</text>
 </g>
 <g id="step-02">
 <path d="M43 264V360m-6 -7 6 7 6 -7" fill="none" stroke="#8199A3" stroke-width="2.5" stroke-linejoin="round"/>
 <circle cx="43" cy="243" r="22" fill="#086959"/>
 <text x="43" y="250" class="num" text-anchor="middle" fill="white">02</text>
 <text x="85" y="243" class="step" text-anchor="start" fill="#142E39">清洗与逐库验收</text>
-<text x="85" y="273" class="body" text-anchor="start" fill="#415561">Cutadapt 清洗，仅放行 PASS 文库</text>
+<text x="85" y="273" class="body" text-anchor="start" fill="#415561">Cutadapt 清洗，PASS 放行 · FAIL 隔离</text>
 <rect x="81" y="292" width="399" height="46" rx="9" fill="#EAF7F2"/><path d="M101 315h22m-7 -7 7 7 -7 7" fill="none" stroke="#086959" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="140" y="323" class="out" text-anchor="start" fill="#086959">02c　合格读段</text>
 </g>

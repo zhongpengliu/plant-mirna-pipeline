@@ -8,7 +8,7 @@
 
 | 目录 | 从示例复制到 | 如何填写 |
 |---|---|---|
-| 01-02 | [samples.example.tsv](../01-02/samples.example.tsv) → `samples.tsv` | `sample group replicate fastq` 四列，制表符分隔。每个生物文库一行，组内重复号唯一。fastq 仅写文件名，可另加 `batch library_mode adapter_3p` |
+| 01-02 | [samples.example.tsv](../01-02/samples.example.tsv) → `samples.tsv` | `sample group replicate fastq` 四列，制表符分隔。每个生物文库一行，组内重复号唯一。fastq 仅写文件名，可另加 `batch library_mode adapter_3p structure_source`。最后一列仅为已给出普通模式与接头的独立来源声明 |
 | 01-02 | [library_profile.example.toml](../01-02/library_profile.example.toml) → `library_profile.toml` | `raw_dir` 指向原始单端 FASTQ.gz。未知结构与接头用 `auto`。按行声明的配置优先 |
 | 03a | [reference.example.toml](../03a/reference.example.toml) → `reference.toml` | `genome` 填未压缩核基因组 FASTA，`[annotations]` 填至少一套同组装基因 GFF3。可选已核验的 Bowtie 1 索引 |
 | 03a | `reference.toml` 顶层 `te`，可选 | 单独的重复序列与转座子区间 GFF。未压缩、九列、1-based 闭区间，染色体 ID 与组装一致，不混入基因 GFF3 |
@@ -28,7 +28,7 @@
 
 | 模块 | 必要输入 | 主要输出 | 交接前核对 |
 |---|---|---|---|
-| [01 原始质控与接头](../01-02/README.md) | 样本表、配置、四行式 Phred+33 FASTQ.gz | `01a_raw_qc/raw_qc_summary.tsv`、`01b_prediction/predictions.tsv`、`01b_decision/decisions.tsv`、`01b_validation/adapters.tsv` | A 提名，B 确定切点及结构，C 独立验证。失败原因逐库记录 |
+| [01 原始质控与接头](../01-02/README.md) | 样本表、配置、四行式 Phred+33 FASTQ.gz | `01a_raw_qc/raw_qc_summary.tsv`、`01b_prediction/predictions.tsv`、`01b_decision/decisions.tsv`、`01b_validation/adapters.tsv` | A 提名，B 锁定切点，C 独立复核。两集的 `metrics.tsv` 分列读段、参考与留出证据。可选结构声明见 [01b](../01-02/判定标准.md)。`probe_only` 不进 02 |
 | [02 清洗与放行](../01-02/README.md) | 01a、01b 与原始文件 | `02a_clean/cleaning.tsv`、`02b_clean_qc/qc_summary.tsv`、`02c_retention/summary.tsv`、`release.tsv`、`Cleandata/` | raw 等于各互斥损失与 clean 之和。下游仅读 PASS 行的 `clean_fastq` |
 | [03a 组装与基因结构](../03a/README.md) | 核基因组、基因 GFF3，另可提供重复区间和配套家族库 | `01_genome/`（可包含 `TE.gff`、`repeat_families.fa`）、`02_compare/versions.tsv`、各版本 GFF3 与全转录本 FASTA | 基因、转录本、子特征的 ID/Parent 完整，染色体与链一致。记录主参考 |
 | [03b 小 RNA 参考库](../03b/README.md) | 03a 组装、数据库与模型 | `miRNA/`、`rfam/`、`tRNA/`、`rRNA/`、`check/databases.tsv`、`check/shared.tsv` | 库的版本、来源、去重及跨类重叠可追溯 |

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="1250" viewBox="0 0 1160 1250" role="img" aria-labelledby="title desc">
+<title id="title">植物 small RNA 预处理与文库判定</title>
+<desc id="desc">按单个样本检查 FASTQ 和结构声明。未知接头用 A 集预测，B 集锁定，C 集复核，两个集合分别检查读段与参考的多数。已去接头输入跳至过滤，UMI 或证据不足隔离。最后只放行逐条对账及质控通过的文库。</desc>
+<defs>
+<style>
+text{font-family:Arial,"PingFang SC","Microsoft YaHei","Source Han Sans SC","Noto Sans CJK SC",sans-serif;fill:#17363d}
+.title{font-size:38px;font-weight:700}.h{font-size:25px;font-weight:650}.b{font-size:21px}.k{font-size:18px;font-weight:600;letter-spacing:1.3px}.s{font-size:19px}.green{fill:#006859}.red{fill:#92432b}.meta{fill:#46606c}.white{fill:white}.mono{font-family:Consolas,"Liberation Mono",monospace;font-size:19px}
+.path{stroke:#207e70;stroke-width:3;fill:none;stroke-linejoin:round;marker-end:url(#arr)}.alt{stroke:#566a9e;stroke-width:3;fill:none;stroke-linejoin:round;marker-end:url(#tip)}.box{fill:#fff;stroke:#c5d8d7;stroke-width:1.8}
+</style>
+<marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 7 4 0 8Z" fill="#207e70"/></marker>
+<marker id="tip" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 7 4 0 8Z" fill="#566a9e"/></marker>
+</defs>
+<rect width="1160" height="1250" fill="#fff" rx="18"/>
+<path fill="#ecf6f2" d="M0 18Q0 0 18 0H1142Q1160 0 1160 18V123H0Z"/>
+<text x="42" y="40" class="k green">PLANT miRNA PIPELINE　 /　 01–02　 /　 v2.14.4</text>
+<text x="42" y="92" class="title">单端 small RNA 从原始读段到逐库放行</text>
+<text x="1116" y="91" class="b green" text-anchor="end">每份文库单独判定</text>
+<rect x="40" y="150" width="1080" height="100" rx="14" class="box"/>
+<text x="68" y="190" class="h">01a　核对原始 FASTQ 与建库声明</text>
+<text x="68" y="225" class="b meta">样本表、完整性、序列与质量、读长、计数　 ·　 FastQC　 SeqKit　 MultiQC</text>
+<path d="M379 250V294" class="path"/><path d="M955 250V294" class="alt"/>
+<rect x="40" y="300" width="690" height="394" rx="15" fill="#f5f9f8" stroke="#bfd8cf" stroke-width="2"/>
+<text x="67" y="341" class="h green">01b　原始文库的固定接头与间隔</text>
+<text x="67" y="376" class="b meta">同一文库内分为 A、B、C 三份互斥读段</text>
+<path d="M92 426V636" fill="none" stroke="#98c1b7" stroke-width="3"/>
+<g text-anchor="middle">
+<circle cx="92" cy="425" r="23" fill="#086959"/><text x="92" y="433" class="h white">A</text>
+<circle cx="92" cy="524" r="23" fill="#086959"/><text x="92" y="532" class="h white">B</text>
+<circle cx="92" cy="623" r="23" fill="#086959"/><text x="92" y="631" class="h white">C</text>
+</g>
+<text x="137" y="430" class="h">提出候选</text>
+<text x="137" y="463" class="b meta">DNApi、FindAdapt 和接头声明提供候选。</text>
+<text x="137" y="529" class="h">锁定唯一切点</text>
+<text x="137" y="562" class="b meta">比较起点偏移与来源证据，固定试切方案。</text>
+<text x="137" y="628" class="h">独立复核</text>
+<text x="137" y="661" class="b meta">试切固定接头，检验同一边界，不重选候选。</text>
+<rect x="764" y="300" width="356" height="180" rx="14" fill="#eef1fa"/>
+<text x="789" y="341" class="h" style="fill:#435685">已明确去接头</text>
+<text x="789" y="380" class="mono">adapter_removed</text>
+<text x="789" y="417" class="b">跳过预测与第一轮剪切。</text>
+<text x="789" y="450" class="s meta">仅凭读长不判断已去接头。</text>
+<path d="M1091 480V1029H1057" class="alt"/>
+<path d="M730 607h23" stroke="#ad563b" stroke-width="3"/><path d="M752 599l12 8-12 8Z" fill="#ad563b"/>
+<rect x="764" y="514" width="288" height="180" rx="14" fill="#fcf1ea"/>
+<text x="787" y="551" class="h red">单库隔离</text>
+<text x="787" y="589" class="b">原始文件损坏、已声明</text>
+<text x="787" y="620" class="b">UMI、证据不足或冲突</text>
+<text x="787" y="661" class="s red">记录原因，不进入清洗</text>
+<path d="M379 694V729" class="path"/>
+<rect x="40" y="735" width="1012" height="176" rx="14" fill="#eaf6f1"/>
+<text x="67" y="775" class="h green">B、C 分别确认结构</text>
+<text x="67" y="813" class="b">自动模式每集至少 30 条有效匹配、2 种参考。读段与参考种类均须严格过半支持。</text>
+<text x="67" y="847" class="b">普通文库支持 0/0。双端 4N 须有明确声明且支持 4/4。90% 仅标记零间隔强支持。</text>
+<text x="67" y="881" class="s meta">另查混合结构和去除最高丰度参考后的反证。参考稀疏时仅按已验证的外部声明规则处理。</text>
+<path d="M248 911V952" class="path"/>
+<rect x="40" y="958" width="416" height="134" rx="14" class="box"/>
+<text x="64" y="998" class="h">02a　第一轮 Cutadapt</text>
+<text x="64" y="1035" class="b">仅剪已验证的固定接头</text>
+<text x="64" y="1066" class="s meta">重叠 ≥ 8 nt，错误率 ≤ 0.10</text>
+<path d="M456 1029H510" class="path"/>
+<rect x="516" y="958" width="536" height="134" rx="14" class="box"/>
+<text x="542" y="998" class="h">第二轮 Cutadapt</text>
+<text x="542" y="1035" class="b">按需先去已确认的双端 4N，再过滤</text>
+<text x="542" y="1066" class="s meta">18–30 nt　 ·　 N = 0　 ·　 AER ≤ 0.005</text>
+<path d="M783 1092V1128" class="path"/>
+<rect x="40" y="1134" width="1080" height="90" rx="14" fill="#113e40"/>
+<text x="66" y="1172" class="h white">02b 质控 → 02c 逐条对账与验收</text>
+<text x="66" y="1203" class="s white">仅 PASS 提供 clean FASTQ 路径，FAIL 保留原因。模块到此停止。</text>
+<text x="1090" y="1186" text-anchor="end" class="mono white">release.tsv</text>
+</svg>

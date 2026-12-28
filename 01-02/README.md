@@ -14,9 +14,10 @@
 |---|---|
 | sample、group、replicate、fastq | 必填。fastq 填原始数据目录内的 .fq.gz 或 .fastq.gz 文件名 |
 | library_mode、adapter_3p | 可选。空值使用项目默认值。未知时两项均为 auto |
+| structure_source | 可选，平时留空。只限已指定普通模式与接头时填 `kit_manual` 或 `provider`，在参考稀少时提供独立结构依据，不能替代固定接头验证 |
 | batch | 可选。同一建库批次内比较接头和命中率，只作记录 |
 
-确认有双端各 4 个可舍弃碱基时指定 `fixed_adapter_4N`，仍须验证。明确已剪接头、无其他技术碱基时用 `adapter_removed`，adapter_3p 保持 auto。已知含 UMI 的文库填 `umi`，本版本会隔离。不能由长度或非零间隔单独判断 UMI。
+确认有双端各 4 个可舍弃碱基时指定 `fixed_adapter_4N`，仍须验证。明确已剪接头、无其他技术碱基时用 `adapter_removed`，adapter_3p 保持 auto。已知含 UMI 的文库填 `umi`，本版本会隔离。不能由长度或非零间隔单独判断 UMI。固定区之后未声明的 UMI 可能无法识别，普通剪切会丢失这些标识。
 
 ## 单步运行
 
@@ -26,7 +27,7 @@
 |---|---|---|
 | 01a 原始质控 | `sbatch 01a_raw_qc.slurm` | `01a_raw_qc/raw_qc_summary.tsv`、原始 MultiQC |
 | 01b A 预测 | `sbatch 01b.slurm A` | `01b_prediction/predictions.tsv`、`candidates.tsv`，双工具原值和有效候选来源 |
-| 01b B 选择 | `sbatch 01b.slurm B` | `01b_decision/decisions.tsv`，锁定唯一切点、接头与文库模式 |
+| 01b B 选择 | `sbatch 01b.slurm B` | `01b_decision/decisions.tsv`，锁定唯一切点、接头与试切模式 |
 | 01b C 确认 | `sbatch 01b.slurm C` | `01b_validation/adapters.tsv`、`trial.tsv`，独立验证结果和试切统计 |
 | 02a 两轮清洗 | `sbatch 02a_clean.slurm` | `02a_clean/cleaning.tsv`，中间及最终工作文件 |
 | 02b 清洗后质控 | `sbatch 02b_clean_qc.slurm` | `02b_clean_qc/qc_summary.tsv`、清洗后 MultiQC |
@@ -39,8 +40,8 @@
 - 01a 核对交付方 md5.txt（如有）、gzip、FASTQ 结构、Phred+33、SeqKit、FastQC 和样本计数。没有交付清单时不声称已验证交付一致性。
 - **A 提候选。** 每样本按测序来源分层抽取最多 100 万条，互斥分为 A、B、C。A 上运行 DNApi 和 FindAdapt。前者从 k-mer 拼接接头，后者从保守成熟序列推断接头和间隔。日志有递归上限时剔除该工具的输出，仍可用另一工具或声明提出候选。
 - **FindAdapt 重试达到上限。** `RECURSION_LIMIT` 表示该工具内部的参考子集重试未收敛。即使它返回成功并写出临时间隔，也不据此截短 RNA。保留原始 reads 和诊断日志，仍按同一套 B、C 标准判定。换物种要检查保守参考面板的覆盖，不能按样本名指定剪切量。
-- **B 锁定方案。** 相同种子合并，错位候选分别检查 −2 至 +2 nt，只有唯一强支持的物理切点可用。确认起点后查公开库，锁定接头与结构。可信声明有冲突或测序来源有强相反证据时隔离。
-- **C 验证一次。** 只看已锁定的起点、固定序列和两端间隔，按原参数试切，不筛长度，不重选。普通文库要求 B、C 的参考匹配分别至少 90% 支持双端零间隔，每集至少 30 条、两种参考，且参考种类也须过半支持。参考稀少或特殊文库可能被隔离。[判定标准](判定标准.md) · [软件及参考来源](tools/README.md)
+- **B 锁定方案。** 相同种子合并，错位候选分别检查 −2 至 +2 nt，只有唯一强支持的物理切点可用。确认起点后查公开库，锁定接头和试切方案。若固定区可信但结构未定，允许 C 只试切固定接头并继续取证。`probe_only` 不进入 02。
+- **C 验证一次。** 只看已锁定的起点、固定序列和两端间隔，按原参数试切，不筛长度，不重选。普通自动模式要求 B、C 各有至少 30 条匹配、两种参考。两集均须在匹配读段和参考种类两个分母上严格过半支持 0/0，90% 只标记强支持。混合结构、去掉最高丰度参考后两集都有同一反证、声明冲突等情况隔离。[判定标准](判定标准.md) · [软件及参考来源](tools/README.md)
 - 02a 使用 Cutadapt 5.2。第一轮 `-O 8 -e 0.1 -n 1 --discard-untrimmed`，允许 indels。第二轮按需先去双端 4N，再用 `-m 18 -M 30 --max-n 0 --max-aer 0.005`。不做末端质量剪切或 PCR 去重。
 - 02b 运行 FastQC、SeqKit 和 MultiQC。02c 逐条核对原始、中间和最终序列、质量、顺序与去向，复算长度、N 与 AER。原始数须等于未命中、过短、过长、含 N、AER 超限和 clean 六类之和。工作目录 `02a_clean/cleandata` 可能含未通过验收的输出。
 - PASS 表示预处理通过。结果未评价生物学重复、物种污染或全部 RNA 的天然末端。
@@ -54,6 +55,6 @@
 | 额外关注某一位 | 首次提交 02c 时增加参数，例如 `sbatch 02c_retention.slurm --focus-cycle 17`。只影响统计 |
 | 与同格式基线对照 | 仅适用于两版均放行的同批普通固定接头样本。02c 后运行 `sbatch optional/compare.slurm ../baseline/01-02`，再首次生成报告时加 `--compare`。放行对照和新版新增字段见 `02_compare/decisions.tsv` 与 `differences.tsv` |
 
-测试前先复制上述配置模板，测试无需真实 FASTQ。单元测试用 `pixi run --as-is -e mirna-qc python -B -m unittest discover -s tests -t . -v`。在 6 核计算节点用同一环境运行 `python -B tests/check_mixed.py`，可验证合成异常样本的隔离和防覆盖行为。执行 `python -B tests/check_split.py` 可查看每个样本的分集数量与 ID 重复数。
+测试前先复制上述配置模板，测试无需真实 FASTQ。单元测试用 `pixi run --as-is -e mirna-qc python -B -m unittest discover -s tests -t . -v`。在 6 核计算节点用同一环境运行 `python -B tests/check_mixed.py`，可验证合成异常样本的隔离和防覆盖行为。执行 `python -B tests/check_split.py` 可查看每个样本的分集数量与 ID 重复数。另见[合成文库和逐条真值核验](../docs/validation.md#合成文库和逐条真值核验)。跨版本比较时新增加的结构证据列需单独列出，旧工具的全表比较会将表头变化计作差异。若旧版未清洗，记作未评估，不能把缺失的 clean 当作零。
 
 [返回总览](../README.md) · [输入与输出](../docs/inputs-outputs.md) · [Pixi 环境](../docs/pixi.md)

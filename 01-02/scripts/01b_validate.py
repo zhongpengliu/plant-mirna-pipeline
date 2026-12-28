@@ -4,7 +4,7 @@ from collections import defaultdict
 from batch import run_samples
 from pathlib import Path
 
-from auto_decision import freeze
+from auto_decision import documented_fixed, freeze
 from boundary import choose, confirm, downstream, evaluate, locate, source_metrics
 from fastq_io import write_table
 from sampling import SOURCE, table
@@ -104,7 +104,7 @@ def decide(pred, candidates):
     return output
 
 
-def validate(pred, candidates, decision, b):
+def validate(pred, candidates, decision, b, documented=False):
     sample = pred["sample"]
     output = {}
     status, structure, note = "HOLD", "FAIL", decision["reason"]
@@ -121,7 +121,7 @@ def validate(pred, candidates, decision, b):
         output["metrics"] = [c]
         output["trial"] = [trial(sample, A/sample/"C.fq.gz", C, decision, sum(sizes.values()))]
         status, drift = confirm(b, c)
-        structure, note = structure_call(b, c, status)
+        structure, note = structure_call(b, c, status, documented)
         gap5, gap3 = c["gap5"], c["gap3"]
         if status != "HOLD":
             tract = c["prefix"] + c["extension"]
@@ -130,10 +130,18 @@ def validate(pred, candidates, decision, b):
                                         B_prefix=decision["prefix"], B_grade=decision["grade"],
                                         C_grade=output["metrics"][0]["grade"] if "metrics" in output else "NA",
                                         max_BC_pp=drift, adapter=status, observed_tract=tract, compatible=labels)]
+    # 只记录经两集验证、与声明相容的额外剪切方案。最终许可见 adapters.tsv。
+    extra = "NA"
+    if structure == "PASS":
+        if note == "ZERO_GAP" and decision["mode"] == "fixed_adapter":
+            extra = "NONE"
+        elif note == "FOUR_BASE_GAPS" and decision["mode"] == "fixed_adapter_4N":
+            extra = "4+4"
     output["library_structure"] = [dict(sample=sample,
                                         gap5_B=b["gap5"] if b else "NA", gap3_B=b["gap3"] if b else "NA",
                                         gap5_C=gap5, gap3_C=gap3, structure=structure, reason=note,
-                                        UMI="UNKNOWN", extra_trim="NONE")]
+                                        UMI="UNKNOWN", extra_trim=extra,
+                                        documented_fixed=int(documented))]
     return output
 
 
@@ -142,7 +150,8 @@ def decide_one(row):
 
 
 def validate_one(row):
-    return validate(row["pred"], row["candidates"], row["decision"], row["metrics"])
+    return validate(row["pred"], row["candidates"], row["decision"], row["metrics"],
+                    row["documented"])
 
 
 def main(part):
@@ -162,12 +171,17 @@ def main(part):
         selected = {r["sample"]: r for r in table(B/"metrics.tsv")}
         if set(selected) != {s for s, d in decisions.items() if d["grade"] != "HOLD"}:
             raise ValueError("B 集裁决记录不完整")
+        # 仅有外部声明时才需要额外来源。盲测不从预测结果推定试剂盒。
+        documented = set()
+        if any(p["requested_mode"] == "fixed_adapter" for p in predictions):
+            documented = {r["sample"] for r in table(Path("01a_raw_qc/raw_qc_summary.tsv"))
+                          if documented_fixed(r)}
         jobs = []
         for pred in predictions:
             s = pred["sample"]
             if s in decisions:
                 jobs.append(dict(sample=s, pred=pred, candidates=candidates[s],
-                                 decision=decisions[s], metrics=selected.get(s)))
+                                 decision=decisions[s], metrics=selected.get(s), documented=s in documented))
         worker, primary = validate_one, ["adapter_detection", "library_structure", "metrics", "trial"]
 
     tables = defaultdict(list)

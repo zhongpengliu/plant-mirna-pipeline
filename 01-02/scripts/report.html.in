@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>植物 small RNA · 01–02 清洗验收 | v2.14.3</title>
+<title>植物 small RNA · 01–02 清洗验收 | v2.14.4</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f7f3;color:#182f33;font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
 nav,main,footer{width:min(1160px,94%);margin:auto}nav{display:flex;align-items:center;padding:18px 0;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -26,7 +26,7 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;color:#086657}.li
 </style>
 </head>
 <body>
-<nav><b>PLANT small RNA　/　v2.14.3</b><div><a href="#release">放行</a><a href="#samples">样本</a><a href="#breakdown">读段去向</a><a href="#qc">质控</a><a id="compareLink" href="#compare">两版对照</a></div></nav>
+<nav><b>PLANT small RNA　/　v2.14.4</b><div><a href="#release">放行</a><a href="#samples">样本</a><a href="#breakdown">读段去向</a><a href="#qc">质控</a><a id="compareLink" href="#compare">两版对照</a></div></nav>
 <main>
 <header>
 <div class="eyebrow">01–02　/　RAW DATA → CLEAN DATA</div>
@@ -39,13 +39,13 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;color:#086657}.li
 <p class="sub" id="releaseNote"></p>
 <div id="releaseRows" class="wrap"></div>
 <details id="predict"><summary>查看双工具预测、采信依据与独立试切</summary>
-<p class="sub">两种工具使用同一份 A 集。B 集确定接头起点与建库模式，C 集只验证锁定的方案。表中间隔按 5′ / 3′ 排列，命中率按 C 集全部读段计算。</p>
+<p class="sub">两种工具使用同一份 A 集。B 集固定唯一接头起点，C 集独立复核。仅试切并不代表允许清洗。表中间隔按 5′ / 3′ 排列，命中率按 C 集全部读段计算。</p>
 <div class="wrap" id="predictRows"></div>
 <p id="predictionNote" class="note"></p>
 <div class="links"><a href="../01b_prediction/predictions.tsv">原始预测</a><a href="../01b_prediction/candidates.tsv">候选来源</a><a href="../01b_decision/decisions.tsv">B 集锁定方案</a><a href="../01b_validation/trial.tsv">C 集试切明细</a></div></details>
 <details id="evidence"><summary>查看每个样本的接头和两端间隔证据</summary>
 <div class="wrap" id="evidenceRows"></div>
-<p class="sub">分母为能唯一匹配保守成熟参考的读段。B、C 来自同一文库的两份独立抽样。0/0 表示两端均无额外间隔。支持率不能解释为逐条剪切准确率。</p></details>
+<p class="sub">B、C 为同一文库内互斥的两份读段。读段支持按可判定的参考匹配计，参考支持按在该参考内主间隔严格过半的种类计。自动模式两项均须过半。普通模式有明确接头和独立建库依据时可补足稀疏证据。0/0 的 90% 仅标记强支持。留出列为去掉最高丰度参考后的多数间隔。NA 表示无可用证据。</p></details>
 <div class="links"><a href="../release.tsv">放行清单</a><a href="../01b_validation/adapters.tsv">判定依据</a><a href="../01b_validation/summary.tsv">验证指标</a></div>
 </section>
 <section id="samples">
@@ -66,7 +66,7 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;color:#086657}.li
 <div class="links" id="qcLinks"></div>
 </section>
 <section id="compare" hidden>
-<div class="head"><h2>基线与 v2.14.3 对照</h2><span id="verdict"></span></div>
+<div class="head"><h2>基线与 v2.14.4 对照</h2><span id="verdict"></span></div>
 <p id="checkText" class="sub"></p><div class="wrap" id="delta"></div>
 <details><summary>逐项过滤数量</summary><div id="details" class="wrap"></div></details>
 <div class="links"><a href="../02_compare/decisions.tsv">逐样本决策来源</a><a href="../02_compare/fastq.tsv">FASTQ 全文对照</a><a href="../02_compare/counts.tsv">逐项计数</a><a href="../02_compare/tables.tsv">各表核对范围</a><a href="../02_compare/reports.tsv">软件报告</a><a href="../02_compare/differences.tsv">新版新增证据</a></div>
@@ -92,7 +92,7 @@ function table(id,head,body){
 const released=d.samples.length, failed=d.releases.length-released;
 const labels={SUSPECT_4N_OR_UMI:"检测到未声明的双端 4 nt 间隔",UNSUPPORTED_UMI:"暂不支持 UMI",
 DECLARED_ADAPTER_CONFLICT:"声明接头与观测不符",FROZEN_ADAPTER_CONFLICT:"未验证完整锁定接头",SOURCE_CONFLICT:"测序来源支持不同切点或结构",
-UNRESOLVED_ADAPTER:"无可靠固定接头",STRUCTURE_UNRESOLVED:"两端结构证据不足或不一致",
+BC_STRUCTURE_CONFLICT:"B、C 间隔冲突",MIXED_0_4_GAPS:"零间隔和双端 4N 同时出现",DOMINANT_REFERENCE_CONFLICT:"留出主要参考后两集均反转",INVALID_STRUCTURE_SOURCE:"结构来源声明不完整",DECLARED_STRUCTURE_CONFLICT:"实测间隔与声明不符",UNRESOLVED_ADAPTER:"无可靠固定接头",STRUCTURE_UNRESOLVED:"两端结构证据不足或不一致",
 CLEAN_BASE_QUALITY:"清洗后逐碱基质量未通过",CLEAN_ADAPTER_CONTENT:"清洗后接头含量未通过",
 INCOMPLETE_OR_INCONSISTENT:"文件或计数不一致",FOUR_N_CONFLICT:"4N 声明与数据不符",INSUFFICIENT_READ_LENGTH:"读长不足"};
 const modes={fixed_adapter:"固定接头",fixed_adapter_4N:"两端各 4N",adapter_removed:"已去接头",auto:"自动",umi:"UMI"};
@@ -111,11 +111,14 @@ table("predictRows",["样本","DNApi 前缀","FindAdapt 前缀","预测间隔","
 }));
 const excluded=d.predictions.filter(p=>p.log_flag!=="OK").map(p=>p.sample);
 $("predictionNote").textContent=(excluded.length?excluded.join("、")+" 的 FindAdapt 输出仅保留作记录。":"")+"两端间隔由 B、C 的成熟参考匹配验证。试切不筛长度，不依据植物长度峰挑选接头。";
-const verified=d.decisions.filter(r=>r.B_gap!=="NA");
+const verified=d.decisions.filter(r=>r.B_strength!=="NA"||r.C_strength!=="NA");
 $("evidence").hidden=!verified.length;
-table("evidenceRows",["样本","使用的 3′ 接头","B 间隔","B 支持","C 间隔","C 支持"],verified.map(r=>[
-  safe(r.sample),"<code>"+safe(r.adapter_3p)+"</code>",safe(r.B_gap),safe(r.B_support)+" · "+pct(r.B_pct),
-  safe(r.C_gap),safe(r.C_support)+" · "+pct(r.C_pct)]));
+const levels={STRONG_ZERO:"强零间隔",ZERO_GAP:"零间隔双多数",FOUR_BASE_GAPS:"双端 4 nt",SPARSE:"参考稀疏",STRUCTURE_UNRESOLVED:"未确认",NO_MAJORITY:"无多数"};
+const signal=x=>safe(levels[x]||x||"—");
+const support=(r,k)=>r[k+"_support"]==="NA"?"—":safe(r[k+"_gap"])+" · "+safe(r[k+"_support"])+" · "+pct(r[k+"_pct"]);
+table("evidenceRows",["样本","使用的 3′ 接头","B 间隔及读段支持","C 间隔及读段支持","B / C 参考多数","B / C 证据","B / C 留出"],verified.map(r=>[
+  safe(r.sample),"<code>"+safe(r.adapter_3p)+"</code>",support(r,"B"),support(r,"C"),safe(r.B_ref_majority)+" · "+safe(r.C_ref_majority),
+  signal(r.B_strength)+" · "+signal(r.C_strength),signal(r.B_drop_top)+" · "+signal(r.C_drop_top)]));
 const mode = {mixed:"多种模式",fixed_adapter:"固定 3′ 接头",fixed_adapter_4N:"已确认两端各 4N",adapter_removed:"已去接头输入"}[d.mode];
 const opts = d.mode==="adapter_removed"?"跳过接头剪切":"重叠 ≥ "+d.overlap+" nt，错误率 ≤ "+d.error+"，允许 indels";
 $("intro").textContent=title+" · "+mode+" · "+opts+" · "+d.low+"–"+d.high+" nt，N = 0，AER ≤ "+d.aer;
@@ -153,7 +156,7 @@ $("pick").onchange=()=>show(+$("pick").value);
 show(0);
 $("status").textContent="已核验 "+released+" 个放行样本";
 $("desc").textContent="逐条核对序列、质量值、顺序与过滤去向。接头前缀命中数仅作残留线索。";
-const decisions={auto_fixed_bc:"仅剪固定接头",confirmed_4N:"剪接头和双端 4N",adapter_removed:"仅过滤"};
+const decisions={auto_fixed_bc:"仅剪固定接头",documented_fixed_bc:"已声明普通模式，参考稀疏",confirmed_4N:"剪接头和双端 4N",adapter_removed:"仅过滤"};
 table("qcRows",["样本","实际处理","长度范围","N 碱基数","Q30","接头前缀命中数","逐条核验"],d.samples.map((r,i)=>[
   safe(r.sample),safe(decisions[r.decision]||r.decision),fmt(r.min_len)+"–"+fmt(r.max_len)+" nt",fmt(r.n_bases),pct(rows[i].Q30_pct),fmt(rows[i].probe_hits),flag("PASS")]));
 $("flags").textContent="放行表示预处理通过。重复间的一致性和生物学差异需在后续分析中评估。";
@@ -181,9 +184,9 @@ if(d.compare){
     const state=stage=>flag(fq.find(t=>t.stage===stage)?.status||"FAIL");
     return [safe(r.sample),fmt(c.old),fmt(c.new),fmt(c.delta),flag(list.every(t=>t.status==="PASS")?"PASS":"FAIL"),state("adapter"),state("clean")];
   });
-  table("delta",["样本","基线 Clean","v2.14.3 Clean","差值","去向计数","中间 FASTQ","最终 FASTQ"],delta);
+  table("delta",["样本","基线 Clean","v2.14.4 Clean","差值","去向计数","中间 FASTQ","最终 FASTQ"],delta);
   const fields={raw:"原始",untrimmed:"未命中接头",adapter_reads:"命中接头",too_short:"过短",too_long:"过长",eligible:"长度合格",fail_N:"含 N",fail_AER:"AER 超限",clean:"最终保留"};
-  table("details",["样本","指标","基线","v2.14.3","差值"],counts.map(t=>[safe(t.sample),fields[t.metric],fmt(t.old),fmt(t.new),fmt(t.delta)]));
+  table("details",["样本","指标","基线","v2.14.4","差值"],counts.map(t=>[safe(t.sample),fields[t.metric],fmt(t.old),fmt(t.new),fmt(t.delta)]));
 }else $("compareLink").hidden=true;
 </script>
 </body>
