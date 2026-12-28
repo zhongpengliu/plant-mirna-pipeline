@@ -68,20 +68,45 @@ class Genome:
                 raise ValueError(("基因组序列不符", call, a, found))
 
 
+def fasta(path):
+    """按 FASTA 记录读前体或臂。标题首字段作键，序列可换行。"""
+    records = {}
+    name = None
+    with path.open() as data:
+        for line in data:
+            if line.startswith(">"):
+                fields = line[1:].split()
+                if not fields or fields[0] in records:
+                    raise ValueError(("FASTA 编号为空或重复", path, fields[:1]))
+                name = fields[0]
+                records[name] = ""
+            elif line.strip():
+                if name is None or not re.fullmatch("[ACGTRYSWKMBDHVN]+", dna(line)):
+                    raise ValueError(("FASTA 序列行无效", path, name))
+                records[name] += dna(line)
+    if any(not seq for seq in records.values()):
+        raise ValueError(("FASTA 记录缺失序列", path))
+    return records
+
+
 def shortstack(run):
     # 只读 ShortStack 报为 Y 的发夹。核对其成熟臂和另一臂在原 FASTA 中的坐标。
-    ids = {r["Name"] for r in table(run/"Results.txt") if r["MIRNA"] == "Y"}
+    names = [r["Name"] for r in table(run/"Results.txt") if r["MIRNA"] == "Y"]
+    ids = set(names)
+    if len(ids) != len(names) or not all(ids):
+        raise ValueError(("ShortStack Y 簇编号为空或重复", run))
     if not ids and not (run/"mir.fasta").exists():
         return
     arms = {}
-    pattern = re.compile(r">(.+)::(.+):(\d+)-(\d+)\(([+-])\)")
-    with (run/"mir.fasta").open() as f:
-        for title in f:
-            label, chrom, left, right, strand = pattern.fullmatch(title.strip()).groups()
-            seq = dna(next(f))
-            if label in arms or len(seq) != int(right)-int(left)+1:
-                raise ValueError(title)
-            arms[label] = (chrom, strand, Arm(int(left), int(right), seq))
+    pattern = re.compile(r"(.+)::(.+):(\d+)-(\d+)\(([+-])\)")
+    for title, seq in fasta(run/"mir.fasta").items():
+        match = pattern.fullmatch(title)
+        if not match:
+            raise ValueError(("ShortStack FASTA 标题无效", title))
+        label, chrom, left, right, strand = match.groups()
+        if label in arms or int(left) < 1 or len(seq) != int(right)-int(left)+1:
+            raise ValueError(("ShortStack 编号重复或区间长度不符", title))
+        arms[label] = (chrom, strand, Arm(int(left), int(right), seq))
     if set(arms) != {i+s for i in ids for s in ("", ".mature", ".star")}:
         raise ValueError(f"ShortStack 簇编号和 FASTA 不同。{run}")
     for name in sorted(ids):

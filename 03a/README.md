@@ -4,6 +4,8 @@
 
 ## 准备
 
+**向下游交付两组文件。** 03b、03c、04 需要 `01_genome/` 下的组装和各自需要的索引。09a 还需要 `main_reference.tsv` 及其中选定的 `genes.gff3` 和同目录 `transcripts.fa`。即使只有一套注释，也要完成第二项核对并填写选择表。重复区间 GFF 和家族共识 FASTA 另按[可选参考组合](../docs/route.md#03a-的两份可选参考)登记。
+
 - Linux x86-64，Pixi 和 Slurm。执行 `pixi install --locked`。两份 Slurm 文件头部列明资源申请，按集群选择分区。
 - 从 [reference.example.toml](reference.example.toml) 复制为 `reference.toml`，填写一份原始基因组和至少一份 GFF3。输入为未压缩的本地文件。旧项目的 TE、索引前缀、同组装 FASTA、已有剪接转录本及代表转录本表均可选。
 - 在计算节点用 `pixi run --as-is python -B -m unittest -v` 验证小型数据。程序中的比较不依赖目标物种或样本数量。
@@ -30,7 +32,7 @@
 
 ## 2　注释和序列
 
-确认上一作业成功后，单独提交 `sbatch 02_compare.slurm`。仅一套 GFF3 时仍执行结构与序列核对，多套则做全部两两比较。各版本的转录本 FASTA 是核验用的中间文件。
+确认上一作业成功后，单独提交 `sbatch 02_compare.slurm`。仅一套 GFF3 时仍执行结构与序列核对，多套则做全部两两比较。保留每版的转录本 FASTA，主参考的完整转录本还供 09a 核对。
 
 | 结果文件，均在 02_compare/ | 解释 |
 |---|---|

@@ -6,6 +6,8 @@
 
 读取 09a 的序列和转录本、09c 的关系与位点、09d 的表达关联表、10e 的逐库证据。功能映射由项目提供，先确认物种、组装版本及转录本所属基因。跨版本迁移须另行核对相关 CDS 与注释，脚本的 ID 检查不能替代该步骤。
 
+**何时可开始**　09a 的 `transcripts.tsv` 和 09c 的 `pairs.tsv` 就绪后，可先准备 11a。首次在 `11/` 下运行 `mkdir source` 并填入下列两份必需的 TSV。若目录已存在，先确认来源和版本。11b 等待 11a、09d 和 10e 完成，11c 还要读取 `11b/associations.tsv`。
+
 - 按 [genes 示例](examples/genes.tsv) 整理 `source/genes.tsv`。每个可兼容的基因一行，保留代表转录本和可用的 symbol、KO、PFAM。
 - 按 [terms 示例](examples/terms.tsv) 整理 `source/terms.tsv`。每行含 family、term_id、gene_id、term_name。family 取 GO_BP、GO_MF、GO_CC 或 KEGG。相同功能与基因只统计一次。示例仅说明列名。
 - 可选 [matched_mrna 示例](examples/matched_mrna.tsv) 只在同材料、处理、时间及设计可比且证据来源明确时才填写为 `matched_mrna.tsv`。比较方向和组名须与 08 相同。每个比较每基因一行，call 为 UP、DOWN、NS 或 NA。没有匹配信息时用 NOT_ASSESSED。不以靶基因的表达方向改变优先级。

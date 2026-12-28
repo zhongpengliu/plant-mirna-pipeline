@@ -1,7 +1,25 @@
 #!/usr/bin/env bash
-# 仍运行同环境的官方 FASTA；只保留被 Java 调用层忽略的引擎错误。
+# 只调用 09 的固定种子版本，保留被 Java 调用层忽略的引擎错误。
 set -u
-"${SRNAMINER_ALIGNER:?缺少官方 fasta36 路径}" "$@" \
+# 保留 sRNAminer 的查询分批。仅将它传给 FASTA36 的 -T 16 改成 -T 1。
+# 上游调用格式改变时终止，防止回退到不确定的多线程调度。
+args=("$@")
+seen=0
+for i in "${!args[@]}"; do
+    if [[ ${args[i]} == -T ]]; then
+        if [[ ${args[i+1]:-} != 16 || $seen != 0 ]]; then
+            echo "unexpected fasta36 -T" >> "$SRNAMINER_FAILURE"
+            exit 2
+        fi
+        args[i+1]=1
+        seen=1
+    fi
+done
+if [[ $seen == 0 ]]; then
+    echo "missing fasta36 -T" >> "$SRNAMINER_FAILURE"
+    exit 2
+fi
+"${SRNAMINER_ALIGNER:?缺少固定种子的 fasta36 路径}" "${args[@]}" \
     2>> "$SRNAMINER_LOG_DIR/aligner.stderr.log"
 code=$?
 if [[ $code -ne 0 ]]; then

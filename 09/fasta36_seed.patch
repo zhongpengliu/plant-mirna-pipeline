@@ -1,0 +1,16 @@
+--- a/src/comp_lib9.c
++++ b/src/comp_lib9.c
+@@ -88 +88 @@
+-void *my_srand();
++void *my_srand(int);
+@@ -570 +570 @@
+-  rand_state = my_srand();
++  rand_state = my_srand(1);
+--- a/src/work_thr2.c
++++ b/src/work_thr2.c
+@@ -77 +77 @@
+-extern void *my_srand();
++extern void *my_srand(int);
+@@ -148 +148 @@
+-  my_rand_state=my_srand();
++  my_rand_state=my_srand(2 + work_info->worker);

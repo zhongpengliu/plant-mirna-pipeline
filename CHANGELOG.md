@@ -1,5 +1,12 @@
 # 版本记录
 
+## v2.14.5　输入兼容与重复运行（冻结）
+
+- 03b 用同一个 Pixi 环境的 Perl 启动 tRNA 高置信筛选。04 支持 ShortStack 多行 FASTA。05a 在内存中唯一对应 miRador 的原始与最终编号，另存 `mirador_ids.tsv`。
+- miRDeep-P2 1.1.4 仅在排序主键相同时按现有 read ID 定序。09b 的 sRNAminer 使用与锁定包同源的 FASTA 36.3.8g，显式传入固定种子并以单工作线程计算。新增一次性构建命令见 [09](09/README.md)。
+- 不改变清洗、候选打分、定量、差异检验、靶标与降解组筛选规则。全部工作区和报告的版本标识统一为 v2.14.5。所有 Pixi 锁文件保持原样。旧运行中并列序列的选择及边缘分值仍可能不同，应按实体比较。
+- 框架保持单步运行。新增 [08–12 证据路线图](docs/evidence.svg)，补全[输入输出](docs/inputs-outputs.md)、[各环境的锁定版本和外部依赖](docs/pixi.md)及[复现核查方法](docs/validation.md)。复跑需固定查询集合和顺序。表格的行序和记录编号可变，跨运行按序列和坐标匹配。
+
 ## v2.14.4　01b 固定接头与建库结构（冻结）
 
 - 更新 [01–12 总览](docs/overview.svg)、[窄屏路线](docs/overview-compact.svg)和[01–02 详图](docs/adapter.svg)。补充文库模式、复跑原则及第三方文件兼容要求。

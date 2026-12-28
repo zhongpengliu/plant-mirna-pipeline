@@ -7,6 +7,7 @@
 !/docs/*.md
 !/docs/workflow.svg
 !/docs/adapter.svg
+!/docs/evidence.svg
 !/docs/overview.svg
 !/docs/overview-compact.svg
 !/docs/overview.png
@@ -58,6 +59,8 @@
 !/07/*.html.in
 !/08/08f.md
 !/09/build_psrobot.sh
+!/09/build_fasta36.sh
+!/09/fasta36_seed.patch
 !/09/handoff.md
 !/09/psrobot_tar_bounds_v1.patch
 !/09/shims/

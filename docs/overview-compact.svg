@@ -15,7 +15,7 @@
 </style>
 <rect width="500" height="1824" fill="#fff" rx="15"/>
 <path d="M0 111V15Q0 0 15 0H485Q500 0 500 15V111Z" fill="#ECF6F2"/>
-<text x="20" y="31" class="meta" text-anchor="start" fill="#086959">PLANT miRNA PIPELINE   /   v2.14.4</text>
+<text x="20" y="31" class="meta" text-anchor="start" fill="#086959">PLANT miRNA PIPELINE   /   v2.14.5</text>
 <text x="18" y="72" class="heading" text-anchor="start" fill="#142E39">植物 small RNA 分析技术路线</text>
 <text x="20" y="98" class="bio" text-anchor="start" fill="#3E5560">单端 FASTQ   →   miRNA 调控网络</text>
 <g transform="translate(109 -6) scale(.35)"><g id="leaf-and-rna">
@@ -82,7 +82,7 @@
 <path d="M43 847V882m-6 -7 6 7 6 -7" fill="none" stroke="#8199A3" stroke-width="2.5" stroke-linejoin="round"/>
 <circle cx="43" cy="826" r="22" fill="#175BA0"/>
 <text x="43" y="833" class="num" text-anchor="middle" fill="white">05</text>
-<text x="85" y="826" class="step" text-anchor="start" fill="#142E39">按位点与双臂整合</text>
+<text x="85" y="826" class="step" text-anchor="start" fill="#142E39">核对来源，按精确双臂整合</text>
 <text x="85" y="856" class="body" text-anchor="start" fill="#415561">相差 1 nt 的双臂分开准备前体窗口</text>
 </g>
 <g id="step-06">
@@ -107,14 +107,14 @@
 <circle cx="43" cy="1193" r="22" fill="#63409B"/>
 <text x="43" y="1200" class="num" text-anchor="middle" fill="white">08</text>
 <text x="85" y="1193" class="step" text-anchor="start" fill="#142E39">差异表达与稳定性</text>
-<text x="85" y="1223" class="body" text-anchor="start" fill="#415561">DESeq2 分层检验，S1 为主，S2 补充</text>
+<text x="85" y="1223" class="body" text-anchor="start" fill="#415561">S1 主检验，S2 补充。P1 需 08g</text>
 </g>
 <g id="step-09">
 <path d="M43 1300V1464m-6 -7 6 7 6 -7" fill="none" stroke="#A0421B" stroke-width="2.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
 <circle cx="43" cy="1279" r="22" fill="#63409B"/>
 <text x="43" y="1286" class="num" text-anchor="middle" fill="white">09</text>
 <text x="85" y="1279" class="step" text-anchor="start" fill="#142E39">靶基因与切点预测</text>
-<text x="85" y="1309" class="body" text-anchor="start" fill="#415561">查询检出的全部 S1、S2 后关联差异</text>
+<text x="85" y="1309" class="body" text-anchor="start" fill="#415561">检出的 S1、S2 全查，按切点合票</text>
 <rect x="81" y="1328" width="399" height="46" rx="9" fill="#F4F0FB"/><path d="M101 1351h22m-7 -7 7 7 -7 7" fill="none" stroke="#63409B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="140" y="1359" class="out" text-anchor="start" fill="#63409B">09d　靶基因预测表</text>
 <text x="85" y="1406" class="cap" text-anchor="start" fill="#A0421B">没有降解组可在 09d 结束。</text>
@@ -126,14 +126,14 @@
 <circle cx="43" cy="1494" r="22" fill="#A0421B"/>
 <text x="43" y="1501" class="num" text-anchor="middle" fill="white">10</text>
 <text x="85" y="1494" class="step" text-anchor="start" fill="#142E39">核对降解组证据</text>
-<text x="85" y="1524" class="body" text-anchor="start" fill="#415561">逐库核对切割峰与标签归属</text>
+<text x="85" y="1524" class="body" text-anchor="start" fill="#415561">每库每键计一次，保留共享解释</text>
 </g>
 <g id="step-11">
 <path d="M43 1601V1636m-6 -7 6 7 6 -7" fill="none" stroke="#8199A3" stroke-width="2.5" stroke-linejoin="round"/>
 <circle cx="43" cy="1580" r="22" fill="#A0421B"/>
 <text x="43" y="1587" class="num" text-anchor="middle" fill="white">11</text>
 <text x="85" y="1580" class="step" text-anchor="start" fill="#142E39">功能富集与调控网络</text>
-<text x="85" y="1610" class="body" text-anchor="start" fill="#415561">结合功能注释与切割证据分级</text>
+<text x="85" y="1610" class="body" text-anchor="start" fill="#415561">逐比较核对背景与证据，分 P1–P4</text>
 </g>
 <g id="step-12">
 <circle cx="43" cy="1666" r="22" fill="#A0421B"/>

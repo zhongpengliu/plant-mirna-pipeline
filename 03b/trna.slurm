@@ -20,6 +20,7 @@ pixi run --as-is samtools faidx -n 60 -r contigs.txt \
 pixi run --as-is tRNAscan-SE -E -H --detail --thread 12 \
     -o scan.out -f scan.ss -a scan.fa -m scan.stats -j scan.gff3 genome.fa
 test -s scan.ss
-pixi run --as-is EukHighConfidenceFilter \
+# 某些 Linux 节点无法解析「env perl -w」的脚本首行。由同一 Pixi 环境显式启动。
+pixi run --as-is bash -ec 'exec perl -w "$(command -v EukHighConfidenceFilter)" "$@"' _ \
     -i scan.out -s scan.ss -o . -p nuclear
 grep -q 'high confidence set' nuclear.out

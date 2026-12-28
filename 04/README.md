@@ -19,7 +19,7 @@
 
 | 输入条件 | 独立命令 | 完成后查看 |
 |---|---|---|
-| 00 完成 | `sbatch --array="1-${n}%3" 01_mirdp2.slurm` | miRDeep-P2 逐库的 `mirdp2/<样本>/*_trimmed/*_filter_P_prediction` 和 progress_log |
+| 00_prepare 完成，`resources.toml` 的 `rfam_index` 已就绪 | `sbatch --array="1-${n}%3" 01_mirdp2.slurm` | miRDeep-P2 逐库的 `mirdp2/<样本>/*_trimmed/*_filter_P_prediction` 和 progress_log |
 | 00 完成 | `sbatch --array="1-${n}%3" 02_collapse.slurm` | sRNAminer 使用的 `collapsed/<样本>/<样本>.fa`，总丰度须与 Clean 相等 |
 | 00 完成 | `sbatch --array="1-${n}%3" 03_align.slurm` | ShortStack 的 `shortstack/aligned/<样本>/`，各库 BAM、CSI 和比对统计 |
 | 00 完成 | `sbatch 04_mirador.slurm` | `mirador/all/run/finalAnnotatedCandidates.csv`、summary.txt 及 libs/ |
@@ -40,6 +40,8 @@
 例如分别留出 X、Y、Z 并完成旧版核对后，运行 `sbatch 08_compare.slurm --omit X Y Z --legacy`。没有旧版时省去 `--legacy`。没有留一时省去 `--omit` 及其后样本名。
 
 **进入 05 前必须执行 09_evidence。** 候选臂和 03c 的 `annotation/sources.tsv.gz` 按完整序列匹配。可用 `--panel 文件.tsv` 附加预先固定的关注序列，要求含唯一的 sequence 列和任意标签列，使用大写 DNA。用 `--markers ../03d/counts/markers.tsv` 追加已有的跨类群标签。查看 `evidence/sequence_reads.tsv`、`lost_support.tsv` 和可选的 `panel.tsv`。这一步不调用定量模型。
+
+**交给 05 前**　逐库数组核对每一项的退出码。保留四款工具的完整目录、`comparison/duplex.tsv` 和 `evidence/sequence_reads.tsv`。核对 `all` 列非空的精确双臂并集，单工具支持的组合也进入 05。每家工具都必须成功解析，未完成的任务不能记作零候选。
 
 ## 固定的分析口径
 
@@ -65,3 +67,9 @@
 - `lost_support.tsv` 将某工具或工具并集留一后未再报告的臂序列，与被省略样本、其他样本、同组其余样本的 03c 完整序列 reads 数并列。无匹配可来自切剪长度范围、异构体或仅由结构推断的另一臂。多重比对时全长同序 reads 不能唯一归到某一前体。
 
 [返回总览](../README.md) · [输入与输出](../docs/inputs-outputs.md) · [Pixi 环境](../docs/pixi.md)
+
+### 重复运行与格式检查
+
+读取 ShortStack 的 `mir.fasta` 时只拼接同一标题下的行。核对 Y 簇、前体、成熟臂与另一臂的编号、方向和区间。拒绝缺臂、重复或长度不符的记录。原始 FASTA 原样保留。
+
+`compat/miRDP2_order.patch` 只应用于各文库的独立脚本副本。成熟体仍按丰度降序选择，发夹上的读段仍按起点升序排列。完全并列时按原始 read ID 字典序排列。此 ID 来自按序列排序的折叠记录，不能把定序当作某个候选更可信的证据。补丁应用失败时检查软件版本，停止本库。

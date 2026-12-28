@@ -1,25 +1,61 @@
 """05a 仅用 04 的 all 组。恢复原始前体，核实两臂，给精确组合编号。"""
+import csv
 from collections import defaultdict
 from pathlib import Path
 import re
 
 from records import DISCOVERY, REFERENCE, PAIR_FIELDS, Genome, arm, dna, pair, table, write
-from readers import p2coords
+from readers import fasta, p2coords
 
 
-def fasta(path):
-    """04 锁定版本的两种前体 FASTA，标题第一列作键。"""
+def mirador_names(path, shared=None):
+    """以注释前所有非名称列做精确键。末尾新增的分类说明可含逗号。"""
     records = {}
-    with path.open() as data:
-        for line in data:
-            if line.startswith(">"):
-                name = line[1:].split()[0]
-                if name in records:
-                    raise ValueError(("前体名称重复", name))
-                records[name] = ""
-            elif line.strip():
-                records[name] += dna(line)
-    return records
+    with path.open(newline="") as data:
+        rows = csv.reader(data, strict=True)
+        header = next(rows, [])
+        if shared is None:
+            shared = header
+        required = {"Chr", "Strand", "miR Position", "miR Sequence", "Star Position", "Star Sequence"}
+        if (header[:len(shared)] != shared or shared[:1] != ["miR Name"]
+                or not required.issubset(shared) or len(set(shared)) != len(shared)):
+            raise ValueError(("miRador 公共表头不符", path))
+        for row in rows:
+            if len(row) < len(header) or (len(header) == len(shared) and len(row) != len(header)):
+                raise ValueError(("miRador 列数异常", path, rows.line_num))
+            name, key = row[0], tuple(row[1:len(shared)])
+            if not re.fullmatch(r"\S+", name) or key in records:
+                raise ValueError(("miRador 编号无效或记录不能唯一对应", path, name))
+            records[key] = name
+    if len(set(records.values())) != len(records):
+        raise ValueError(("miRador 编号重复", path))
+    return shared, records
+
+
+def mirador_precursors(folder, names):
+    """返回 04 最终编号对应的原始前体和追溯表，不修改作者文件。"""
+    raw = fasta(folder/"precursors.fa")
+    before = folder/"preAnnotatedCandidates.csv"
+    if len(names) != len(set(names)):
+        raise ValueError("04 的 miRador 编号重复")
+    if before.exists() or before.is_symlink():
+        columns, initial = mirador_names(before)
+        _, final = mirador_names(folder/"finalAnnotatedCandidates.csv", columns)
+        if (set(raw) != set(initial.values()) or set(final.values()) != set(names)
+                or not final.keys() <= initial.keys()):
+            raise ValueError("miRador 的前体、注释前后表和 04 记录不能一一对应")
+        original = {name: initial[key] for key, name in final.items()}
+        basis = "shared_fields"
+    else:
+        # 兼容只有原始同名 FASTA 的旧输入，不按家族名或相似序列猜测。
+        if not set(names) <= set(raw):
+            raise ValueError("miRador 已更名但缺少 preAnnotatedCandidates.csv")
+        original = {name: name for name in names}
+        basis = "exact_id"
+    if any(name in raw and name != old for name, old in original.items()):
+        raise ValueError("miRador 新编号与另一原始前体冲突")
+    mapping = [(name, old, basis) for name, old in sorted(original.items())]
+    return {name: raw[old] for name, old in original.items()}, mapping
 
 
 def raw_precursors(libraries):
@@ -97,7 +133,8 @@ def main():
     samples = [r["sample"] for r in table(folder/"libraries.tsv")]
     rows = list(table(folder/"calls.tsv"))
     raw = raw_precursors(samples)
-    mirador = fasta(DISCOVERY/"mirador/all/run/precursors.fa")
+    mirador, links = mirador_precursors(DISCOVERY/"mirador/all/run",
+                                       [r["id"] for r in rows if r["tool"] == "miRador"])
     genome = Genome(REFERENCE/"genome.fa")
     groups, unpaired = defaultdict(list), []
     for r in rows:
@@ -126,6 +163,7 @@ def main():
         for record in sorted(groups[p]):
             result.append([f"R{len(result)+1:06d}", f"D{n:05d}", *p.fields(), *record])
     out.mkdir()
+    write(out/"mirador_ids.tsv", "final_id precursor_id basis", links)
     write(out/"sources.tsv", "source_id duplex_id "+PAIR_FIELDS+
           " tool library original_id primary_arm pre_start pre_end pre_seq coordinate_basis", result)
     if unpaired:

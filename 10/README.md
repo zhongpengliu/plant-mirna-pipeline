@@ -13,19 +13,21 @@
 
 ## 独立作业
 
-以下 A1 为文库名示例，替换为登记表中的实际库名。每次只提交一项，等待完成再核对。无需将多条命令写在一个脚本里。
+`A1` 是示例，请用 `libraries.tsv` 的 `library` 列替换。标注库名的步骤对每个登记文库各提交一次。每轮逐库核对文库名、分组、日志和退出状态。索引、MultiQC 和 10e 为全批任务，各提交一次。
 
 | 提交命令 | 前提 | 完成后检查 |
 |---|---|---|
 | `sbatch 10a.slurm A1` | 每库原始 FASTQ | 10a/A1 的原始与清洗 FastQC、fastp、summary.tsv |
 | `sbatch 10a_multiqc.slurm` | 所有库完成 10a | 10a_qc/multiqc_report.html，每库应有两份 FastQC |
-| `sbatch 10b_index.slurm` | 同版转录本，只建一次 | 10b_index 的 Bowtie 索引 |
+| `sbatch 10b_index.slurm` | 09a 的 `transcripts.fa`，可与 10a 分开准备 | 10b_index 的 Bowtie 索引 |
 | `sbatch 10b.slurm A1` | 本库 10a 和索引 | 10b/A1 的长度、标签、全部比对及日志 |
-| `sbatch 10c.slurm A1` | 本库 10b | 10c/A1/official 的 CSV 和 align、引擎日志与配置 |
-| `sbatch 10d.slurm A1` | 所有库完成 10c，再逐库提交 | 10d/A1 的 mapping、endpoints、tag_hits 和 profiles |
+| `sbatch 10c.slurm A1` | 本库 10b、09a 全部查询及 Workbench | 10c/A1/official 的 CSV 和 align、引擎日志与配置 |
+| `sbatch 10d.slurm A1` | 所有库完成 10c，且 09c 的 `sites.tsv` 齐备，再逐库提交 | 10d/A1 的 mapping、endpoints、tag_hits 和 profiles |
 | `sbatch 10e.slurm` | 所有库完成 10d | 10e/summary.tsv、degradome_evidence.tsv、cleavage_sites.tsv、cleavage_candidates.tsv |
 
 脚本发现已有输出会停止。10c 额外核对 Java 内部错误、有效输入数与记录结构。10d 双向比对全部标签位置和丰度，需要保留 10b 的 hits.bwt 和 10c 的 align 至核验结束。Bowtie 输出第七列只用于诊断，定位数由全部实际命中计算。默认需 GNU sort 及可用临时空间。
+
+**交给 11–12**　以 `10e/cleavage_sites.tsv` 的 `library` 和 `genomic_bond` 查峰，以 `10e/cleavage_candidates.tsv` 查可解释该峰的候选，以 `10e/degradome_evidence.tsv` 查软件记录。保留 10d 各库的峰数据供 12 展示。`record_id` 仅在本次输出内追溯，跨运行需按文库、成熟序列、转录本和切点对齐。
 
 ## 固定口径
 

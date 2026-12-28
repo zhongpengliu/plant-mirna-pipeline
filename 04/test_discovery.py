@@ -60,6 +60,28 @@ class TestDiscovery(unittest.TestCase):
         self.genome().verify(call)
         self.assertEqual(call.first.seq, "AAA")
 
+    def test_shortstack_wrapped(self):
+        write(self.d/"Results.txt", "Name MIRNA", [["other", "N"], ["Z9", "Y"]])
+        path = self.d/"mir.fasta"
+        text = (">Z9.star::ct:1-3(-)\nU\nUU\n>Z9::ct:1-12(-)\nAA\nGACCG\nGUUUU\n"
+                ">Z9.mature::ct:10-12(-)\nAA\nG\n")
+        path.write_text(text)
+        call, = shortstack(self.d)
+        self.genome().verify(call)
+        for bad in (text + text, text[:-2], text.split(">Z9.mature")[0],
+                    "A\n"+text, text.replace("(-)", "(.)"), text.replace("GACCG", "GAC?G"),
+                    text.replace(">Z9.star", ">X.star"), text.replace("U\nUU", "")):
+            path.write_text(bad)
+            with self.subTest(text=bad), self.assertRaises(ValueError):
+                list(shortstack(self.d))
+
+    def test_shortstack_empty(self):
+        write(self.d/"Results.txt", "Name MIRNA", [["Q", "N"]])
+        self.assertEqual(list(shortstack(self.d)), [])
+        (self.d/"mir.fasta").write_text(">Q::ct:1-3(+)\nAAA\n")
+        with self.assertRaises(ValueError):
+            list(shortstack(self.d))
+
     def test_mirador_reciprocal(self):
         (self.d/"summary.txt").write_text("Total miRNAs predicted: 2\n")
         (self.d/"finalAnnotatedCandidates.csv").write_text(

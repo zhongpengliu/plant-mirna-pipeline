@@ -19,6 +19,8 @@ engine=miRDP2-v1.1.4_pipeline.bash
 bin=$root/.pixi/envs/mirna-mirdp2/bin
 patch -s -F 0 -o "$engine" "$bin/$engine" "$root/compat/miRDP2.patch"
 cp -R "$bin/scripts" .
+# 只在位置或丰度完全并列时按原 read ID 排序，避免由 Perl 哈希顺序决定。
+patch -s -F 0 --forward scripts/mod-miRDP.pl "$root/compat/miRDP2_order.patch"
 rfam=$("$root/.pixi/envs/mirna-core/bin/python" -B -c \
     'import tomllib; from pathlib import Path
 p = Path("../../resources.toml").resolve()

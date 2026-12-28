@@ -19,8 +19,12 @@ pixi run --as-is env PREFIX="$PWD/.pixi/envs/default" installBiocDataPackage.sh 
 | 08c 分层差异检验 | `sbatch 08c.slurm` | `08c/all.tsv`、`summary.tsv`、各层的 `*_priority.tsv`、`*_cooks.tsv` 和 R 模型 |
 | 08d 敏感性 | `sbatch 08d.slurm` | 替换文库大小参照。需逐一留出时，在提交命令末尾传入要核查的组名。查看 `08d/summary.tsv` 和 `all.tsv` |
 | 08e 汇总及绘图 | `sbatch 08e.slurm` | `08e/stability.tsv`、`summary.tsv` 和 PNG 图 |
-| 08f 扩展敏感性 | 按 [参照与留出核查](08f.md) 分开生成方案和运行两项作业 | `08f_samples/all.tsv`、`08f_references/all.tsv` |
+| 08f 参照方案 | 08b 后单独运行 `pixi run --as-is Rscript --vanilla reference_sets.R` | `reference_sets.tsv`，在看显著性前预设需补充的方案 |
+| 08f 逐库留出 | 08c 后运行 `sbatch 08f.slurm samples` | `08f_samples/all.tsv`，默认仅遍历有至少三个生物学重复的组 |
+| 08f 更换参照 | 08c 和方案表齐备后运行 `sbatch 08f.slurm references reference_sets.tsv` | `08f_references/all.tsv`，与逐库留出独立 |
 | 08g 逐比较汇总 | `sbatch 08g.slurm` | `normalization/stability.tsv`。为 11 的 P1 提供稳定性证据 |
+
+两项 08f 各自完成后，按[参照与留出核查](08f.md)确认每组留出后仍有至少两个生物学重复，每种方案中每库都有至少两条可用参照。已提交情景缺失或报错时，先查日志并保留失败记录。
 
 **需要 P1 时，在 09d 之前完成 08d、08f 和 08g。** `08e/stability.tsv` 是绘图用的基础检查。09d 只读取 08g 的跨情景汇总。缺少充分重复或参照时可省略 08f–08g，保留主分析与可用的 P2–P4 证据。
 

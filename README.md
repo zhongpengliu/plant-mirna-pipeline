@@ -1,51 +1,59 @@
 # Plant miRNA Pipeline · 植物 small RNA 分析流程
 
-**[v2.14.4 · 冻结版](https://github.com/zhongpengliu/plant-mirna-pipeline/tree/v2.14.4)**　从单端 small RNA FASTQ 出发，获得通过质控的读段、非冗余 miRNA 表达矩阵、差异表达和候选靶标。有配套降解组和功能注释时，可进一步交付切割证据、富集结果、调控网络及离线报告。
+**v2.14.5 已冻结**　从单端 FASTQ 到非冗余 miRNA 表达矩阵、差异表达和候选靶标。提供配套降解组和功能注释后，可继续核查切割证据，构建调控网络并导出离线报告。
 
-[下载 v2.14.4 源码](https://github.com/zhongpengliu/plant-mirna-pipeline/archive/refs/tags/v2.14.4.tar.gz) · [01–02 接头与建库判断](01-02/判定标准.md) · [新项目接入](docs/portability.md) · [输入与输出](docs/inputs-outputs.md) · [Pixi 环境](docs/pixi.md) · [测试范围](docs/validation.md) · [版本记录](CHANGELOG.md)
+[下载冻结源码](https://github.com/zhongpengliu/plant-mirna-pipeline/archive/refs/tags/v2.14.5.tar.gz) · [技术路线](docs/route.md) · [输入与输出](docs/inputs-outputs.md) · [Pixi 与外部工具](docs/pixi.md) · [换物种与批次](docs/portability.md) · [验证方法](docs/validation.md) · [版本记录](CHANGELOG.md)
+
+## 选定交付范围
+
+| 目标 | 从哪里开始 | 最后验收 | 先打开 |
+|---|---|---|---|
+| 获得 Clean reads | [01–02](01-02/README.md) 样本表和建库配置 | 02c | `01-02/release.tsv` 的 PASS 行和 `clean_fastq` |
+| 获得 miRNA 目录和表达矩阵 | 另备 [03a](03a/README.md) 组装与 GFF3、[03b](03b/README.md) 参考库、[04](04/README.md) 工具资源 | 07c | `07/07b/counts.tsv`、`07/07c/report.html` |
+| 分析差异及预测靶标 | 确定 [08](08/README.md) 生物学重复和比较方向，选定 03a 主参考 | 09d | `08/08c/all.tsv`、`09/09c/sites.tsv`、`09/09d/pairs_by_contrast.tsv` |
+| 验证切割、做富集和网络 | 另备 [10](10/README.md) 降解文库及 [11](11/README.md) 同版功能映射 | 12b | `12/12a/primary_pairs.tsv`、`12/report.html` |
+
+适用 Linux x86-64、单端植物 small RNA 和 Slurm。08 支持单因素独立组设计，每组至少两个生物学重复。技术重复在录入前合并。配对、区组、多因素设计需另建模型。流程以 miRNA 为主，保留其他 small RNA 的来源线索，未覆盖完整 siRNA 分类或 UMI 定量。
+
+> **先确认 UMI。** 若分子标识位于固定接头之后，普通剪切可能保留正确 RNA 却同时丢掉 UMI。使用带 UMI 的试剂盒时请先按说明提取并保存分子标识。已声明 UMI 的文库在本流程中隔离，自动检测无法排除未声明的 UMI。
 
 ## 技术路线
 
 <picture>
   <source media="(max-width: 700px)" srcset="docs/overview-compact.svg">
-  <img src="docs/overview.png" alt="植物 small RNA 01–12。A 提名固定接头，B 锁定切点，C 独立核验。逐库放行或隔离。重复区间 GFF 与家族 FASTA 单列。四软件候选取并集，交集只作统计。按双臂整合后用 miRScore 逐窗口验证，再定量、分析差异和预测靶标。有配套证据时继续至离线报告。">
+  <img src="docs/overview.png" alt="01 至 12 的依赖和四个交付节点。独立读段验证接头，逐库验收。单列重复区间 GFF 与家族 FASTA。四款软件取候选并集，统计交集，miRScore 逐窗口验证，按完整序列计数。差异检验和靶标全查询分别汇合，再用降解组核验切点并汇总优先级。">
 </picture>
 
-[高清 PNG](docs/overview.png) · [矢量 SVG](docs/overview.svg) · [窄屏版](docs/overview-compact.svg) · [01–02 接头与结构详图](docs/adapter.svg) · [03–07 候选整合详图](docs/workflow.svg) · [模块依赖与运行顺序](docs/route.md)
+[高清 PNG](docs/overview.png) · [矢量图](docs/overview.svg) · [窄屏版](docs/overview-compact.svg) · [01–02 接头与结构](docs/adapter.svg) · [03–07 候选与定量](docs/workflow.svg) · [08–12 证据与优先级](docs/evidence.svg)
 
-- **接头与结构**　原始文库的 A、B、C 集按记录互斥。A 提名，B 锁定唯一切点，C 只验证。自动普通模式要求 B、C 各自在有效读段和匹配参考种类中都有过半数支持双端零间隔。90% 仅标记强支持。混合结构和高丰度参考反证另查。详见[预处理路线](docs/route.md#接头与结构)。
-- **参考输入**　在 [03a 配置](03a/reference.example.toml) 中单列重复序列与转座子区间 GFF（`te`）和家族共识 FASTA（`repeat_families`）。GFF 提供坐标，可以单用。FASTA 需配套 GFF，供可选的 07d 按家族 ID 补充分类。两者均不参与预先删读段。
-- **候选发现**　ShortStack、miRador、miRDeep-P2 和 sRNAminer 独立预测。04 按精确双臂取**并集**，保留单软件候选。两两交集与四者交集只用于比较，详见 [04 统计表](04/README.md#如何读比较表)。
-- **验证与定量**　05 保留不同剪切边界，06 用 miRScore 对可提交的前体窗口逐一评分，结合逐库加工和定位证据分级。07 按完整序列计数，同一序列来自多个位点也只计一份。
+## 首次运行
 
-## 从哪里开始
+每个项目使用新的工作目录。各模块单独安装环境、提交和验收，连线只表示数据依赖。无需预装全部软件。
 
-| 想获得的结果 | 做到哪一步 | 先打开 |
-|---|---|---|
-| 通过技术质控的 Clean reads | 02c | `01-02/release.tsv` |
-| 候选 miRNA 和整数计数矩阵 | 07c | `07/07c/report.html`、`07/07b/counts.tsv` |
-| 差异表达和预测靶标 | 09d | `08/08c/all.tsv`、`09/09c/sites.tsv`、`09/09d/pairs_by_contrast.tsv` |
-| 降解组、功能富集和调控网络 | 12b | `12/report.html`、`12/12a/primary_pairs.tsv` |
-
-适用 **Linux x86-64、单端植物 small RNA**。清洗可独立使用。候选发现需要核基因组，完整路线还需同版 GFF3 与参考库。08 适用于单因素独立组设计，每组至少两个生物学重复。技术重复先按文库处理。配对、区组、多因素设计需要另建模型。流程以 miRNA 为主，保留其他 small RNA 的来源线索，不做完整的 siRNA 分类。
-
-## 第一次使用
-
-每个项目使用一份空白副本。取得 v2.14.4 源码包后，在 Linux 上进入压缩包所在目录，按实际文件名解压。若目录已存在或解压失败，立即停止。已有干净源码副本时，直接进入其中的 `01-02/`。
+**1　取得指定版本。** 下例创建 `plant-study`。目标已存在时换新目录。若已下载上方归档，可在归档所在目录执行 `mkdir plant-study && tar -xkzf plant-mirna-pipeline-2.14.5.tar.gz --strip-components=1 -C plant-study`，然后从第 2 步继续。
 
 ```bash
-mkdir plant-study && tar -xzf plant-mirna-pipeline-2.14.4.tar.gz --strip-components=1 -C plant-study
-cd plant-study/01-02
-pixi install --locked -e mirna-qc
-cp -n library_profile.example.toml library_profile.toml
-cp -n samples.example.tsv samples.tsv
+git clone --branch v2.14.5 --single-branch https://github.com/zhongpengliu/plant-mirna-pipeline.git plant-study
 ```
 
-1. 填写 `samples.tsv`，每份生物文库一行。将压缩 FASTQ 放入 `01-02/rawdata/`，或在 `library_profile.toml` 改 `raw_dir`。未知接头与结构可用 `auto`。已确认的双端随机碱基、UMI 或已去接头数据须按[文库模式](01-02/README.md#输入与使用)声明。固定接头之后的 UMI 可能无法从序列自动识别。降解组文库使用独立样本表与接头。
-2. 在 `01-02/` 单独提交 `sbatch 01a_raw_qc.slurm`。任务结束后查看 `logs/` 与 `01a_raw_qc/raw_qc_summary.tsv`。随后按 [01–02 单步说明](01-02/README.md) 进行接头预测、验证和清洗。
-3. 在每个模块目录安装该模块的锁定环境，再单独提交需要的步骤。每步做完即停。已有输出时请改用新的运行目录，保留旧文件。Slurm 分区按集群配置，资源需求见脚本头部。
+**2　准备预处理。** 以下从新克隆目录的上一级运行。先按 [Pixi 说明](docs/pixi.md) 确认登录和计算节点都能使用 Pixi。每行成功后再执行下一行。
 
-**正式计算前请看 [Pixi 和外部依赖](docs/pixi.md)。** 04、09、10 各有额外资源。08 应实际加载 DESeq2 和 apeglm。若只需清洗，不必预装后续环境。
+```bash
+cd plant-study/01-02
+pixi install --locked -e mirna-qc
+cp -n samples.example.tsv samples.tsv
+cp -n library_profile.example.toml library_profile.toml
+```
+
+**3　填写真实输入。** 将 [samples.tsv 示例](01-02/samples.example.tsv) 全部替换为本批文库，每行一份生物文库，制表符分隔。`fastq` 只填文件名。在 [library_profile.toml](01-02/library_profile.example.toml) 中填写 `raw_dir`。接头和结构未知时保留 `auto`。已去接头、4N 和 UMI 需据实声明，见[判定规则](01-02/判定标准.md)。
+
+**4　只提交 01a。** 单次提交后查看调度器状态、退出码、`logs/` 和 `01a_raw_qc/raw_qc_summary.tsv`。确认文库覆盖与输入一致，再按 [01–02 命令表](01-02/README.md) 逐步运行。
+
+```bash
+sbatch 01a_raw_qc.slurm
+```
+
+后续从各自模块目录提交。保留相邻目录、锁文件、日志和全部上游输入。作业失败时先定位原因，保留现场，在新目录修正后重做。已有输出不得直接覆盖。环境故障、文库未通过和已评估的零命中分别处理。
 
 ## 模块手册
 
@@ -65,21 +73,26 @@ cp -n samples.example.tsv samples.tsv
 | [11 富集与网络](11/README.md) | 界定可评价背景、按基因去重、输出分级关系和网络 | SciPy、超几何检验、BH 校正 |
 | [12 汇总](12/README.md) | 保留逐比较证据和跨比较去重结果，离线查看峰图 | Python、HTML、JavaScript |
 
-## 复跑与文件兼容
+## 关键分支和验收
 
-- 同批复跑请分设项目目录，使用相同的原始输入、参考版本和工具依赖。重新构建索引，按序列、坐标及切割键核对两次运行，勿只比较行数或依赖流水编号。参见[验证说明](docs/validation.md)。
-- 03a 要求 GFF3 的 CDS 阅读框和外显子区间符合格式。04 汇总时 ShortStack 的 FASTA 每条记录需用单行序列。05a 解析 miRador 时，前体名称须与最终候选名一致。如需适配，请保留原始文件，另存符合要求的输入，核对每条记录及名称映射后再使用。无法唯一对应时停止。见[输入检查](docs/route.md#外部输入兼容性)。
+- **01–02 文库放行**　A 提名接头，B 选定切点，C 用另一组读段验证。已去接头的声明路径跳过相应的预测与第一轮剪切。只有通过 02c 的文库进入后续分析，隔离后重新检查各组生物学重复数。
+- **03–07 候选与定量**　[03a 配置](03a/reference.example.toml) 独立登记重复区间 GFF 和家族共识 FASTA，后者必须配套前者。04 按精确双臂取四款软件的**并集**，单软件候选保留，交集只用于统计。05 保留不同边界，06 用 miRScore 按窗口验证。07 同一完整序列在每库只计一份丰度。
+- **08–09 两种范围**　08 以 S1 为正式检验集，S2 分开拟合。09a 查询所有实际检出的 S1 与 S2，包括未达差异检验丰度下限的序列。09d 才关联各比较的表达结果。首次运行 09 要[单独构建两个程序](09/README.md)。
+- **10–12 切割与归属**　无降解组可在 09d 交付。10c 要求全部成熟体查询为 19–24 nt，清洗仍保留 18–30 nt。多转录本共享同一切割键时核对唯一支持量，多个成熟体可解释同一峰时保留竞争关系。仅在文库和注释齐备时继续到完整报告。
 
-## 怎样解读优先级
+## 如何读优先级
 
-- **P1** 要求同一比较下的差异 S1、精确 T1、强切割证据 E1、当前查询范围内唯一候选，以及完整的标准化与样本留出稳定性。需要在 09d 之前完成 08d、08f 和 08g。
-- **P2** 是其他有 E1 或 E2 支持的差异 S1/T1 关系。共享切点和稳定性不足均可能使关系停留在这一层。
-- **P3** 保留缺少明确切割支持的差异 S1/T1。**P4** 单列 S2 或其他非主层差异关系。预测、降解峰与富集结果只能支持候选排序，不能确立因果。
+| 级别 | 同一比较内的证据 |
+|---|---|
+| P1 | 重点差异 S1、精确 T1、强切割证据 E1、当前查询集合中的唯一解释，同时通过完整稳定性检查 |
+| P2 | 其余获 E1 或 E2 支持的重点差异 S1/T1 关系，需结合共享切点与稳定性说明 |
+| P3 | 缺少合格切割支持的重点差异 S1/T1 关系 |
+| P4 | S2 或其他非主层重点差异关系，单独展示 |
 
-没有降解组可以在 09 停止。10c 限定成熟体查询为 19–24 nt，超出时停止。常规清洗的 18–30 nt 保留范围不受影响。已知 UMI 文库需按试剂盒单独处理。
+评估 P1 须在 09d 前完成 08d、两项 08f 和 08g。重复数或参照不足时保留可评估范围。先读 [11 的逐比较表](11/README.md)，再看 [12 的跨比较汇总](12/README.md)。优先级用于安排后续验证，不能证明因果。
 
-## 版本与数据边界
+## 版本与使用边界
 
-v2.14.4 基于 [v2.14.3](https://github.com/zhongpengliu/plant-mirna-pipeline/tree/v2.14.3) 更新 01b 的建库结构判定及对应说明。固定接头与额外技术碱基分开验证。默认自动模式用两份互斥读段分别核实匹配读段和参考种类的多数，并检查混合结构与高丰度参考的影响。固定接头切点门槛、02 清洗与放行参数、环境锁和 03–12 均不变。旧版 `workflow.sh` 入口及其配置保留在 [v2.3.6 标签](https://github.com/zhongpengliu/plant-mirna-pipeline/tree/v2.3.6)。新旧运行目录不可混用。
+v2.14.5 基于 [v2.14.4](https://github.com/zhongpengliu/plant-mirna-pipeline/tree/v2.14.4)，修订 03b 的 Perl 启动方式、04 的多行 FASTA 读取、05a 的 miRador 编号对应及 miRDeep-P2 和 sRNAminer 的复现设置。沿用生物学评分、统计标准和 Pixi 锁文件。09b 保留原查询分批，使用固定种子的单工作线程 FASTA36。运行时间会增加，改变查询集合或排列仍可能影响临界匹配。按[复跑方法](docs/validation.md)分开核对实体和软件流水号。
 
-仓库仅含程序、配置示例、测试、文档、环境锁文件和注明来源的小型公共参考。FASTQ、基因组、真实样本表、计算结果和第三方安装目录均由使用者本地管理。离线 HTML 内嵌数据，分享时请按真实分析结果处理。第三方软件与材料保留各自的许可，见 [工具与参考来源](01-02/tools/README.md)。
+仓库仅提供通用代码、模板、锁文件、说明、合成测试及[注明来源的工具与公共参考](01-02/tools/README.md)。原始数据、大型参考、真实配置、结果和运行环境由项目自行管理。离线 HTML 嵌入分析结果。旧版单入口见 [v2.3.6](https://github.com/zhongpengliu/plant-mirna-pipeline/tree/v2.3.6)，切勿混合不同版本的工作目录。

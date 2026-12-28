@@ -22,6 +22,8 @@
 - 05b 的 `duplex.tsv`、`loci.tsv`、`sequences.tsv`，05c 的 `hairpin.fa`、`mature.fa`、`id_map.tsv`、`not_exported.tsv`。所有位置与注释来自同一组装。TE 可缺省，未检查时写 not_assessed。
 - 结果目录的完整路径只用英文、数字、点、下划线、连字符与目录分隔符。miRScore 0.3.7 内部会拼接 shell 命令，输入使用简短别名和相对路径。
 
+**交接给 07**　保留 `06a/inputs/libraries.tsv` 与 06b、06c 全部证据表。重新核查定位还需 04 的逐库 BAM 与索引。用 `mirscore_id` 对照 05c 的窗口，按 `duplex_id` 回查精确双臂。先读 `06c/boundaries.tsv` 的边界冲突，再看 `06c/duplex.tsv` 的分级。一个窗口的官方 Pass 不能直接充当整条序列的 S1 结论。
+
 ## 评分和分母
 
 **06a**　沿用官方 miRScore 0.3.7、Bowtie 1.3.1、SAMtools 1.24、ViennaRNA 2.8.0、strucVis 1.0.1 和 Ghostscript。命令指定 `-kingdom plant -threads 12`。保持 05c 的窗口和双臂，不使用额外剪切、错配或 rescue。提交的 5p 在前，3p 在后。输出汇总会按丰度交换 m 与 ms，逐库表保留提交顺序。06b 用序列与前体坐标核对两臂，不按列名直接推断功能。

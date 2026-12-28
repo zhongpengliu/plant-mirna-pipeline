@@ -9,6 +9,13 @@
 
 输出已存在会停止。报告不需要历史名单。`report.html` 内嵌本次研究数据，按本地结果管理，公开分享前应另做脱敏。用 `pixi run --as-is python -B -m unittest -v` 可检查去重、空结果与防覆盖。
 
+## 交付前核对
+
+1. 从 `12a/primary_pairs.tsv` 的 `best_priority` 和 `best_comparison` 出发，回查 `12a/validation_priority.tsv` 的同一比较、序列和基因。跨比较汇总没有保留每个方向的全部细节。
+2. 对有切割证据的关系，先在 `12a/observed_sites.tsv` 按 `genomic_bond` 查看 `U_by_library`，再到 `12a/cleavage_sites.tsv` 核对各库原始支持。共享同一峰的多条关系只贡献一次该峰的读数。区分已评估未检出 E0 与无适用文库 NA。
+3. 从 `12a/enrichment_results.tsv` 找到对应比较、方向和功能条目，在 `12a/term_drivers.tsv` 查驱动基因。保留背景和校正范围。
+4. 仅在本地打开 `report.html`。交付完整研究结果时同时保留 `12a/` 正式表。公开源码时排除报告、分析表、运行日志和实际配置。
+
 ## 统计单位
 
 - miRNA_catalog 和 miRNA_counts 按完整成熟序列计数。miRNA_DE 的方向是前组相对于后组。一个成熟序列对应多个基因时，表达检验只有一份。

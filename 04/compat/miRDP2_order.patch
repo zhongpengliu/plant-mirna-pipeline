@@ -1,0 +1,8 @@
+--- mod-miRDP.pl
++++ mod-miRDP.pl
+@@ -416 +416 @@
+-    my @queries=sort {$hash_query{$a}{"subject_beg"} <=> $hash_query{$b}{"subject_beg"}} keys %hash_query;
++    my @queries=sort {$hash_query{$a}{"subject_beg"} <=> $hash_query{$b}{"subject_beg"} || $a cmp $b} keys %hash_query;
+@@ -1058 +1058 @@
+-    my @queries=sort {$hash_query{$b}{"freq"} <=> $hash_query{$a}{"freq"}} keys %hash_query;
++    my @queries=sort {$hash_query{$b}{"freq"} <=> $hash_query{$a}{"freq"} || $a cmp $b} keys %hash_query;

@@ -6,20 +6,34 @@
 
 Linux x86-64、Slurm、Pixi、GNU patch、tar 和 sha256sum。按集群选择分区并核对 CPU、内存和时限。使用新目录，保留空的 `logs/`。运行 `pixi install --locked --all`。默认环境用于整理，三款软件各用独立环境。
 
+若按下面的相对路径放置源码归档，先在 `09/` 中执行 `mkdir tools`。已有该目录时先核实文件，避免覆盖。两份压缩包均保留原始内容。
+
 另备作者的 [psRobot v1.2 源码包](https://omicslab.genetics.ac.cn/psRobot/program/WebServer/psRobot_v1.2.tar.gz)。在 09 内单独运行 `pixi run --as-is -e mirna-psrobot bash build_psrobot.sh tools/psRobot_v1.2.tar.gz`，替换实际路径。保留旧版指定的源码校验与内存边界补丁，防止把补丁用于其他版本。只构建靶标程序，无需全局安装。执行 `pixi run --as-is python -B -m unittest -v` 检查示例。
+
+还需 [FASTA 36.3.8g 原始源码包](https://github.com/wrpearson/fasta36/archive/refs/tags/fasta-v36.3.8g.tar.gz)。放在本地 `tools/` 下，单独在 09 执行一次。
+
+```bash
+pixi run --as-is -e mirna-psrobot bash build_fasta36.sh tools/fasta-v36.3.8g.tar.gz
+```
+
+构建沿用锁定的编译环境和 Bioconda 同源归档。脚本校验归档、应用 `fasta36_seed.patch` 并生成 `fasta36/bin/fasta36`，结尾检查版本。输出目录已存在时停止。此程序仅供 09b 的 sRNAminer 调用，不替换已安装的工具。若构建或运行失败，保留日志，不能以未固定的 PATH 版本代替。
+
+FASTA36 的[统计采样](https://github.com/wrpearson/fasta36/blob/fasta-v36.3.8g/src/comp_lib9.c)调用[随机初始化](https://github.com/wrpearson/fasta36/blob/fasta-v36.3.8g/src/mrandom.c)。补丁为主程序传入 1，工作线程传入 2 加内部 worker 编号。Java 保留原设置 `--maxThreadNum 16`，它还控制查询序列怎样分批。`shims/fasta36` 只将每次引擎调用的 `-T 16` 改为 `-T 1`，避免工作线程返回顺序影响采样。传参格式不符即停止。直接把 Java 参数设成 1 会改变分批，可能使临界命中进出结果。保留统计估计方法、配对规则、阈值和十列原始结果。此步骤会比多线程耗时更长，大转录组需预留时间。重复运行须同时比较识别键、配对分、E 值及比特分数。
 
 ## 分步运行
 
 | 单独提交 | 输入和用途 | 结束后核对 |
 |---|---|---|
-| `sbatch 09a.slurm` | 03a 主参考、07a 非冗余序列和 08a 检验范围 | `09a/summary.tsv`、`mirnas.tsv`、`transcripts.tsv` |
+| `sbatch 09a.slurm` | 03a 主参考、07a 非冗余序列和 08a 检验范围 | `09a/summary.tsv`、`mirnas.tsv`、`mature.fa`、`transcripts.tsv`、`transcripts.fa` |
 | `sbatch 09b_targetfinder.slurm` | TargetFinder 1.7，罚分上限 4，table，正向转录本 | `09b_targetfinder/targets.raw.tsv` |
 | `sbatch 09b_psrobot.slurm` | psRobot v1.2，-ts 2.5，其他配对规则沿用原版 | `09b_psrobot/targets.raw.gTP` |
 | `sbatch 09b_srnaminer.slurm` | sRNAminer 1.1.2 官方 Java 靶标引擎，score 5，maxMisM 6，evalue 10000，不分片、不查反链 | `09b_srnaminer/targets.raw.tsv` |
 | `sbatch 09c.slurm` | 待三项 09b 全部成功，统一方向，查回输入，整合位点及基因 | `09c/guides.tsv`、`unresolved.tsv`、`sites.tsv`、`shared.tsv`、`pairs.tsv` |
-| `sbatch 09d.slurm` | 09c 和 08c 完成后关联表达与配对。若评估 P1，需先完成 08d 和 08g | `09d/summary.tsv`、`priority.tsv`，到此停止 |
+| `sbatch 09d.slurm` | 09c 和 08c 完成后关联表达与配对。若评估 P1，需先完成 08d 和 08g | `09d/guides_by_contrast.tsv`、`pairs_by_contrast.tsv`、`summary.tsv`、`priority.tsv`，到此停止 |
 
 三项 09b 可分别提交。各自读相同的短编号 FASTA，保留对应关系。sRNAminer 会写索引，使用私有副本。TargetFinder 和 Java 入口可能忽略底层程序失败，故保留 `shims/`、子任务检查和错误日志。psRobot 也会检查输出及日志。程序完成且检查通过后才会出现正式原始文件。零命中和作业失败分开处理。
+
+**顺序与交接**　先核对 09a 两份 FASTA 和各自的编号表。三款 09b 程序可独立提交，全部读取同一批查询。保留 09a 文件的原始顺序及分批，改变查询集合或排列可能改变临界命中。10b 建索引使用此处的转录本，10d 还需要 09c 的切点。11 按 09d 的全查询表核对每个比较，零靶标查询也保留。详见[交接说明](handoff.md)。
 
 ## 输入约定
 

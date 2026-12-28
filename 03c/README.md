@@ -14,6 +14,8 @@
 
 ## 常规作业
 
+先核对 `counts/samples.tsv` 的 `sample` 与 `clean` 是否对应 `../01-02/release.tsv` 的全部 PASS 文库。计数与建索引可独立提交。基因组比对依赖计数和 03a 索引，ncRNA 比对依赖计数和本模块参考索引。两路汇总齐备后才能进行来源注释。保留 `counts/counts.tsv`、`annotation/` 和对应 ID 表，供 04 的读数核查与 07 的整数计数使用。
+
 | 次序 | 在 03c 目录单独提交 | 查看结果 |
 |---|---|---|
 | 1 | `sbatch 01_counts.slurm` | counts/samples.tsv 逐样本总量及不同序列数。counts/counts.tsv 和 reads.fa 使用同一个数字 ID |

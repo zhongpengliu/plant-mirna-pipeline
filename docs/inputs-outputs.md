@@ -30,26 +30,36 @@
 |---|---|---|---|
 | [01 原始质控与接头](../01-02/README.md) | 样本表、配置、四行式 Phred+33 FASTQ.gz | `01a_raw_qc/raw_qc_summary.tsv`、`01b_prediction/predictions.tsv`、`01b_decision/decisions.tsv`、`01b_validation/adapters.tsv` | A 提名，B 锁定切点，C 独立复核。两集的 `metrics.tsv` 分列读段、参考与留出证据。可选结构声明见 [01b](../01-02/判定标准.md)。`probe_only` 不进 02 |
 | [02 清洗与放行](../01-02/README.md) | 01a、01b 与原始文件 | `02a_clean/cleaning.tsv`、`02b_clean_qc/qc_summary.tsv`、`02c_retention/summary.tsv`、`release.tsv`、`Cleandata/` | raw 等于各互斥损失与 clean 之和。下游仅读 PASS 行的 `clean_fastq` |
-| [03a 组装与基因结构](../03a/README.md) | 核基因组、基因 GFF3，另可提供重复区间和配套家族库 | `01_genome/`（可包含 `TE.gff`、`repeat_families.fa`）、`02_compare/versions.tsv`、各版本 GFF3 与全转录本 FASTA | 基因、转录本、子特征的 ID/Parent 完整，染色体与链一致。记录主参考 |
+| [03a 组装与基因结构](../03a/README.md) | 核基因组、基因 GFF3，另可提供重复区间和配套家族库 | `01_genome/`（可包含 `TE.gff`、`repeat_families.fa`）、`02_compare/versions.tsv`、`02_compare/版本名/genes.gff3` 与同目录的 `transcripts.fa` | 基因、转录本、子特征的 ID/Parent 完整，染色体与链一致。记录主参考 |
 | [03b 小 RNA 参考库](../03b/README.md) | 03a 组装、数据库与模型 | `miRNA/`、`rfam/`、`tRNA/`、`rRNA/`、`check/databases.tsv`、`check/shared.tsv` | 库的版本、来源、去重及跨类重叠可追溯 |
-| [03c 序列来源](../03c/README.md) | PASS 文库、03a 索引和 03b 参考 | `counts/counts.tsv`、`counts/samples.tsv`、`annotation/sources.tsv.gz` 和 `summary.tsv` | 全序列逐库对账。多来源标签并存，不扣除命中 reads |
-| [03d 跨类群诊断，可选](../03d/README.md) | PASS 文库、03b 完整 miRBase、03c | `counts/markers.tsv`、`comparison/rates.tsv`、`profiles.tsv` | 类群信号只作诊断。03d 不改变放行、候选或计数 |
-| [04 四软件候选发现](../04/README.md) | 02、03a、工具资源。末步还需 03c | `inputs/samples.tsv`、`predictions/all/calls.tsv`、`comparison/duplex.tsv`、`agreement.tsv`、`overlap.tsv`、`evidence/sequence_reads.tsv` | 保留原生结果。内部 07–09 完成后，全样本候选并集进入 05，交集仅用于统计 |
-| [05 候选整合](../05/README.md) | 03a、04 原生输出及证据 | `05a/sources.tsv`、`05b/duplex.tsv`、`loci.tsv`、`sequences.tsv`、`05c/hairpin.fa`、`mature.fa`、`id_map.tsv` | 双臂、位点、序列、评分窗口分开。检查未导出原因 |
-| [06 加工证据](../06/README.md) | 03a、03b、04 文库与候选、05b–c | `06a/mirscore/`、`06b/libraries.tsv`、`genomic.tsv`、`06c/duplex.tsv`、`boundaries.tsv`、`te24.tsv` | 区分官方评分、逐库加工证据与定位支持。核对长产物及边界冲突 |
-| [07 非冗余定量](../07/README.md) | 02 放行表、03c 全量计数、05 和 06 | `07a/mirna_sequences.tsv`、`mirna_loci.tsv`、`07b/counts.tsv`、`07c/summary.tsv`、`report.html` | 每条完整序列仅计一次。S1 + S2 + S3 + 其他等于该库 Clean |
+| [03c 序列来源](../03c/README.md) | PASS 文库、03a 索引和 03b 参考 | `counts/counts.tsv`、`counts/samples.tsv`、`annotation/sources.tsv.gz` 和 `annotation/summary.tsv` | 全序列逐库对账。多来源标签并存，不扣除命中 reads |
+| [03d 跨类群诊断，可选](../03d/README.md) | PASS 文库、03b 完整 miRBase、03c | `counts/markers.tsv`、`comparison/rates.tsv`、`comparison/profiles.tsv` | 类群信号只作诊断。03d 不改变放行、候选或计数 |
+| [04 四软件候选发现](../04/README.md) | 02、03a、工具资源。末步还需 03c | `inputs/samples.tsv`、`predictions/all/calls.tsv`、`comparison/duplex.tsv`、`comparison/agreement.tsv`、`comparison/overlap.tsv`、`evidence/sequence_reads.tsv` | 保留原生结果。内部 07–09 完成后，全样本候选并集进入 05，交集仅用于统计 |
+| [05 候选整合](../05/README.md) | 03a、04 原生输出及证据 | `05a/sources.tsv`、`05a/mirador_ids.tsv`、`05b/duplex.tsv`、`05b/loci.tsv`、`05b/sequences.tsv`、`05c/hairpin.fa`、`05c/mature.fa`、`05c/id_map.tsv` | 双臂、位点、序列、评分窗口分开。检查未导出原因 |
+| [06 加工证据](../06/README.md) | 03a、03b、04 文库与候选、05b–c | `06a/mirscore/`、`06b/libraries.tsv`、`06b/genomic.tsv`、`06c/duplex.tsv`、`06c/boundaries.tsv`、`06c/te24.tsv` | 区分官方评分、逐库加工证据与定位支持。核对长产物及边界冲突 |
+| [07 非冗余定量](../07/README.md) | 02 放行表、03c 全量计数、05 和 06 | `07a/mirna_sequences.tsv`、`07a/mirna_loci.tsv`、`07b/counts.tsv`、`07c/summary.tsv`、`07c/report.html` | 每条完整序列仅计一次。S1 + S2 + S3 + 其他等于该库 Clean |
 | [07d 重复家族](../07/README.md)，可选 | 03a 组装和可选重复参考、05b、06c、07a | `07d/reference.tsv`、`07d/families.tsv`、`07d/arms.tsv`、`07d/duplex.tsv`、`07d/report.html` | 分开统计全部重复和已分类 TE 覆盖。缺 GFF 记未评估。分级及整数矩阵不变 |
-| [08 表达与敏感性](../08/README.md) | 07 序列、整数矩阵与样本表 | `08a/eligibility.tsv`、`08b/size_factors.tsv`、`08c/all.tsv`、`08d/all.tsv`、`08e/`、可选 `normalization/stability.tsv` | 主分析使用 S1，S2 单独拟合。需要 P1 时先做 08d 和两项 08f，再做 08g |
-| [09 靶标预测](../09/README.md) | 03a 主参考、07a、08a、08c 和可用稳定性 | `09a/` 查询和转录本、`09c/sites.tsv`、`pairs.tsv`、`shared.tsv`、`09d/pairs_by_contrast.tsv` | 查询包括检出的 S1 和 S2，按精确切点合票。没有降解组可在此交付 |
-| [10 降解组](../10/README.md) | 单端 PARE 文库、09a 全查询及转录本、09c 位点 | `10d/文库名/mapping.tsv`、`10e/degradome_evidence.tsv`、`cleavage_sites.tsv`、`cleavage_candidates.tsv` | 10c 要求查询全在 19–24 nt。每库独立，唯一标签、加权读数和候选共享分开 |
-| [11 富集与网络](../11/README.md) | 同版功能注释、09a/c/d、10e | `11a/coverage.tsv`、`11b/enrichment_results.tsv`、`11c/validation_priority.tsv`、`nodes.tsv`、`edges.tsv` | 前景属于有效背景。只用本比较对应组的切割证据。mRNA 缺失保留未评估 |
-| [12 结果与报告](../12/README.md) | 06–11 正式表、10d 峰数据。01–02 放行表和 08e 图可选 | `12a/primary_pairs.tsv`、`observed_sites.tsv`、`term_drivers.tsv`、`report.html` | 核对比较、关系、切割键和基因四类统计单位，报告只在本地打开 |
+| [08 表达与敏感性](../08/README.md) | 07a 序列目录、07b 整数矩阵、07c 汇总表，选用 07d 时还需其 `arms.tsv` | `08a/eligibility.tsv`、`08b/size_factors.tsv`、`08c/all.tsv`、`08d/all.tsv`、`08e/`、可选 `normalization/stability.tsv` | 主分析使用 S1，S2 单独拟合。需要 P1 时先做 08d 和两项 08f，再做 08g |
+| [09 靶标预测](../09/README.md) | 03a 主参考、07a、08a、08c、可用稳定性和 09 内单独构建的两个程序 | `09a/mature.fa`、`09a/transcripts.fa`、`09c/sites.tsv`、`09c/pairs.tsv`、`09c/shared.tsv`、`09d/guides_by_contrast.tsv`、`09d/pairs_by_contrast.tsv` | 查询包括检出的 S1 和 S2，按精确切点合票。没有降解组可在此交付 |
+| [10 降解组](../10/README.md) | 单端 PARE 文库、09a 全查询及转录本、09c 位点 | `10a/文库名/summary.tsv`、`10d/文库名/mapping.tsv`、`10e/degradome_evidence.tsv`、`10e/cleavage_sites.tsv`、`10e/cleavage_candidates.tsv` | 10c 要求查询全在 19–24 nt。每库独立，唯一标签、加权读数和候选共享分开 |
+| [11 富集与网络](../11/README.md) | 同版功能注释、09a/c/d、10e | `11a/coverage.tsv`、`11b/enrichment_results.tsv`、`11c/validation_priority.tsv`、`11c/nodes.tsv`、`11c/edges.tsv` | 前景属于有效背景。只用本比较对应组的切割证据。mRNA 缺失保留未评估 |
+| [12 结果与报告](../12/README.md) | 06–11 正式表、10d 峰数据。01–02 放行表和 08e 图可选 | `12a/primary_pairs.tsv`、`12a/observed_sites.tsv`、`12a/term_drivers.tsv`、`report.html` | 核对比较、关系、切割键和基因四类统计单位，报告只在本地打开 |
 
-## 最容易混淆的连接键
+## 跨模块如何对表
 
-- **表达**按完整序列分配 `sequence_id`。跨批次用序列本身核对。多个前体共用一行整数计数，不能把位点表按行相加。
-- **预测**先按同一成熟序列、转录本、精确切点合票。跨转录本使用同一组装的染色体、链和切割键两侧坐标。相邻 1 nt 单列。
-- **降解**按文库和基因组切割键核算。多个候选可以共享一份证据，不能重复计算峰高，也不能据此指定唯一调控者。
-- **优先级**先按比较、序列、基因确定。`12a/primary_pairs.tsv` 跨比较取最高等级，回看 `validation_priority.tsv` 才能确定具体比较和方向。富集统计的是去重基因数。
+下表列出核验所需的关键字段。路径从项目根目录算起，输入文件保留全部原列。列名区分大小写。
+
+| 交接 | 对照字段或对象 | 应满足的关系 |
+|---|---|---|
+| 02c → 03c、04 | `01-02/release.tsv` 的 `sample`、`status`、`clean`、`clean_fastq` | 仅 PASS 有可交付文件。样本集合一致，每库记录数等于 clean，按样本名对照 |
+| 04 → 05 | `04/comparison/duplex.tsv` 的 `all` 非空行 | 同一染色体、链、双臂边界与序列只计一对。精确并集与 `05/05b/duplex.tsv` 对应。交集不作为入选条件 |
+| 05 → 06 | `05/05c/id_map.tsv` 里的 `mirscore_id`、`duplex_id`、`locus_id` | 逐窗口回查双臂和位点，允许一对多窗口。未导出原因见 `05/05c/not_exported.tsv` |
+| 06 → 07 → 08 | `sequence_id`、`sequence`、`sequence_grade`、`clean_total` | 07a 序列与 07b 矩阵行一一对应，行和等于 clean_total。列名与 07c 的 `sample` 集合相同。跨运行用完整序列对齐 |
+| 08 → 09d | `sequence_id`、`comparison`、`numerator`、`denominator` | 方向一致。仅有表达记录的查询才有相应检验值。未检验保留原因，不能补零 |
+| 09c → 10 | `sequence_id`、`transcript_id`、`anchor`、`genomic_bond` | 先按成熟体、转录本、精确切点合票。跨转录本用同一组装的染色体、链和切割键两侧坐标。相邻 1 nt 单列 |
+| 10e → 11 | `library`、`group`、`genomic_bond`、`U`、`W_allocated` | 每库每键核算一次。多个候选共享证据时不累加峰高。保留所有候选解释，按比较对应组取证 |
+| 11 → 12 | `comparison`、`sequence_id`、`gene_id`、`priority` | 逐比较核定等级。`12/12a/primary_pairs.tsv` 跨比较取 `best_priority`，按 `best_comparison` 回查。富集以前景和背景中的去重基因为单位 |
+
+已完成检验的零命中、缺少适用证据和任务失败分别处理。例子见[新批次验收](portability.md)。输入缺失、ID 冲突或统计对账未通过时，保留目录与日志，修正输入后换独立目录重做受影响的步骤。
 
 [技术路线](route.md) · [Pixi 环境](pixi.md) · [返回首页](../README.md)

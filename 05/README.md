@@ -14,17 +14,20 @@
 
 | 阶段 | 单独命令 | 核对要点 |
 |---|---|---|
-| 05a 来源 | `sbatch 05a.slurm` | `05a/sources.tsv` 每行对应一条双臂完整的原生记录。缺第二臂时单列 `unpaired.tsv`，不捏造另一臂 |
+| 05a 来源 | `sbatch 05a.slurm` | `05a/sources.tsv` 每行对应一条双臂完整的原生记录。按 `05a/mirador_ids.tsv` 的 `final_id`、`precursor_id` 和 `basis` 追溯名称映射。缺第二臂时单列 `05a/unpaired.tsv`，不捏造另一臂 |
 | 05b 整合 | `sbatch 05b.slurm` | `05b/loci.tsv`、`duplex.tsv`、`sequences.tsv`、`relations.tsv`。核对工具支持、边界差异、同库检出及多位置序列 |
 | 05c 输入 | `sbatch 05c.slurm` | `05c/hairpin.fa` 每条对应 `mature.fa` 的两条臂。查看 `id_map.tsv` 和 `not_exported.tsv` 后停止 |
 
 三步均只使用 Python 标准库。无 Slurm 时在相同目录、相同 Pixi 环境下分别执行对应 slurm 文件最后一行即可。
+
+**跨运行核对**　05b 按完整序列排序后分配序列编号。候选集合变化时，数字编号可能随之改变。用完整序列核对 07 的表达，用同一参考上的双臂坐标及序列核对 06 的候选，用 `05c/id_map.tsv` 追溯各评分窗口。
 
 ## 数据与规则
 
 **05a**　主清单为 `../04/predictions/all/calls.tsv` 和同目录的 `libraries.tsv`，用 `../04/comparison/duplex.tsv` 中 all 非空的精确双臂及工具集合核对。坐标为参考正链 1-based 闭区间。序列为转录方向的大写 DNA。5p 在负链上位于高坐标侧。保留软件原编号、文库及主列所对应的臂。联合预测的 library 留空。
 
 - ShortStack 用 `shortstack/all/run/mir.fasta` 的原始簇记录。
+- `05a/mirador_ids.tsv` 每条最终记录一行。列为最终名称 `final_id`、原始 FASTA 名称 `precursor_id`、依据 `basis`。有注释前表时，检查前后表共有的全部非名称列，要求双向唯一，允许部分原始候选未入选。新增的分类说明不作匹配依据。无前表时只接受原始编号完全相同的记录。歧义、冲突和错配均停止。
 - miRador 从 `mirador/all/run/precursors.fa` 读取基因组正向前体。按链转换后由两臂共同定位，须唯一匹配参考。互指的两条记录各自保留，但支持工具只计一次。
 - miRDeep-P2 用 `mirdp2/<样本>/<样本>_trimmed/*_filter_P_prediction` 的原前体。只有原生前体位置按 04 的 1.1.4 规则换算。已校正的臂不再平移。另一臂为结构推断。
 - sRNAminer 用 `srnaminer/all/run/miRNA_identification/miRNA.gff3` 中的 miRNA_primary_transcript。若版本、格式、坐标或参考不符，先检查输入，不能通过平移或截短强行匹配。

@@ -2,7 +2,11 @@
 
 本模块只处理参考文件。每次从 03b 目录单独提交一个作业，查看输出后再选择下一项。不会处理样本、修改 Cleandata、删除 reads 或运行下游分析。
 
+`trna.slurm` 在同一 Pixi 环境查找 `EukHighConfidenceFilter` 并显式调用 `perl -w`，避免部分 Linux 节点把脚本首行的解释器与参数当成一个文件名。保留扫描与分级参数，须检查 `trna_scan/nuclear.out` 后再建表。
+
 ## 准备
+
+**作业依赖**　核对 `database.toml` 与 03a 的 `01_genome/` 后，miRNA、Rfam、tRNA 扫描和两种 rRNA 扫描可以分别提交。tRNA 构建等本类扫描完成，rRNA 构建等两项结果齐全。最后用 `check/databases.tsv` 查各库，用 `check/shared.tsv` 查跨类重叠。保留各库原始对应表，移交 03c 时不按重叠名单删序列。
 
 - Linux x86-64 和 Slurm。在 03b 目录执行 `pixi install --locked`。用 `pixi run --as-is python -B -m unittest -v` 运行小型测试。较大计算只在计算节点运行。脚本头部给出 CPU、内存和时限。
 - 核基因组和配套索引来自 `../03a/01_genome/genome.fa`、`genome.fa.fai`，适用于同一套未压缩的核基因组。先核实 GFF3 的第三列及生物类型字段，并检查是否另有同组装的非编码 RNA 注释。已有可靠参考时可以对照或复用，缺失时使用下面的预测分支。不要把不同物种或组装的坐标移植到这里。

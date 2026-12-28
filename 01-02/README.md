@@ -21,6 +21,8 @@
 
 ## 单步运行
 
+下表按作业顺序排列。即使部分样本声明已去接头，也按表完成整批 01b 的记录和验收。该模式按声明处理，跳过该库的接头试切和第一轮剪切。`predictions.tsv` 和 `decisions.tsv` 仅覆盖进入预测的文库。按 `sample` 回查 `01b_validation/adapters.tsv` 和 `release.tsv` 的全批去向。仅在 02c 成功后交付。交接时核对 `release.tsv` 的 `sample`、`group`、`replicate` 和 `clean`，读取 `clean_fastq` 指向的文件。单独复制 `Cleandata/` 时需同时保留链接目标或导出实际 FASTQ。
+
 先在 `01-02/` 执行 `pixi install --locked -e mirna-qc`。各行分别提交，一项结束后再运行下一项。已有输出目录时停止。资源见脚本头部，分区由集群默认或提交时指定。
 
 | 步骤 | 命令 | 主要结果 |

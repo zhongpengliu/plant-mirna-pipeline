@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1586" viewBox="0 0 1200 1586" role="img" aria-labelledby="title desc">
+<title id="title">植物 miRNA 的表达、靶标、切割证据与验证优先级</title>
+<desc id="desc">08 分层检验，09 查询检出的全部 S1 和 S2，再按比较关联。10 每库每个切割键只计一次。11 用对应分组的证据划分优先级，12 先按序列和基因去重，保留逐比较结果。连接线表示依赖，每步单独提交。</desc>
+<style>
+text{font-family:Arial,"PingFang SC","Microsoft YaHei","Source Han Sans SC","Noto Sans CJK SC","WenQuanYi Micro Hei",sans-serif}
+.code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+</style>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#577884"/></marker></defs>
+<rect x="0" y="0" width="1200" height="1586" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="1200" height="146" rx="0" fill="#EAF6F2" stroke="none" stroke-width="1.5"/>
+<text x="40" y="38" fill="#086959" font-size="19" font-weight="700" text-anchor="start">PLANT miRNA PIPELINE     /     08–12</text>
+<text x="1160" y="38" fill="#086959" font-size="20" font-weight="700" text-anchor="end">v2.14.5</text>
+<text x="40" y="91" fill="#142F3D" font-size="42" font-weight="700" text-anchor="start">从表达与靶标预测到验证优先级</text>
+<text x="42" y="126" fill="#405866" font-size="22" font-weight="400" text-anchor="start">把差异检验、靶标预测和降解证据分开核对，再按同一比较汇总。</text>
+<path d="M886 117 v-36" fill="none" stroke="#7BB9AF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M935 117 v-59" fill="none" stroke="#086959" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M984 117 v-23" fill="none" stroke="#7BB9AF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1033 117 v-43" fill="none" stroke="#7BB9AF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1082 117 v-15" fill="none" stroke="#7BB9AF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1131 117 v-27" fill="none" stroke="#7BB9AF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M859 122 H1158" fill="none" stroke="#086959" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="40" y="173" width="1120" height="64" rx="14" fill="#F0F6FC" stroke="#C4DCEF" stroke-width="1.5"/>
+<text x="66" y="214" fill="#185484" font-size="25" font-weight="700" text-anchor="start">07　非冗余目录与原始整数计数</text>
+<text x="1133" y="212" fill="#185484" font-size="21" font-weight="500" text-anchor="end">每条完整成熟序列一行，多拷贝不重复计数</text>
+<path d="M309 237V268" fill="none" stroke="#577884" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M891 237V268" fill="none" stroke="#577884" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="40" y="271" width="541" height="264" rx="14" fill="#F6F2FC" stroke="#D7C8E9" stroke-width="1.5"/>
+<rect x="619" y="271" width="541" height="264" rx="14" fill="#F1F7FD" stroke="#C1D9F0" stroke-width="1.5"/>
+<text x="65" y="313" fill="#5D3990" font-size="27" font-weight="700" text-anchor="start">08　哪些序列有差异表达？</text>
+<text x="65" y="355" fill="#405866" font-size="22" font-weight="400" text-anchor="start">08a 固定检验范围，08b 估计标准化因子</text>
+<text x="65" y="390" fill="#405866" font-size="22" font-weight="400" text-anchor="start">08c 按比较和层级检验，分别做 BH 校正</text>
+<text x="65" y="425" fill="#405866" font-size="22" font-weight="400" text-anchor="start">S1 为正式分析，S2 同尺度单独拟合</text>
+<path d="M65 451H556" fill="none" stroke="#D8C7E9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="65" y="485" fill="#5D3990" font-size="22" font-weight="650" text-anchor="start">评估 P1 需要 08d 和两项 08f</text>
+<text x="65" y="516" fill="#5D3990" font-size="21" font-weight="400" text-anchor="start">留出文库、更换参照，08g 汇总稳定性</text>
+<text x="644" y="313" fill="#185484" font-size="27" font-weight="700" text-anchor="start">09　哪些序列可能调控靶标？</text>
+<text x="644" y="355" fill="#405866" font-size="22" font-weight="400" text-anchor="start">09a 检出的 S1 和 S2 全查，标注检验资格</text>
+<text x="644" y="390" fill="#405866" font-size="22" font-weight="400" text-anchor="start">与 03a 完整转录本配对，09b 三工具预测</text>
+<text x="644" y="425" fill="#405866" font-size="22" font-weight="400" text-anchor="start">09c 同序列、同转录本、同切点才合票</text>
+<path d="M644 451H1135" fill="none" stroke="#C4DCEF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="644" y="485" fill="#185484" font-size="22" font-weight="650" text-anchor="start">T1 至少两款支持，T2 一款支持</text>
+<text x="644" y="516" fill="#185484" font-size="21" font-weight="400" text-anchor="start">相邻 1 nt 分列，T3 区间只作探索</text>
+<path d="M309 535V563" fill="none" stroke="#577884" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M891 535V563" fill="none" stroke="#577884" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="40" y="566" width="1120" height="92" rx="14" fill="#173D53" stroke="none" stroke-width="1.5"/>
+<text x="66" y="604" fill="#FFFFFF" font-size="26" font-weight="700" text-anchor="start">09d　按比较关联表达和预测关系</text>
+<text x="66" y="637" fill="#E5F2FA" font-size="22" font-weight="400" text-anchor="start">全查询表保留零命中。关系表逐基因记录，表达统计量不重复检验。</text>
+<text x="1131" y="605" fill="#DCEFF7" font-size="21" font-weight="550" text-anchor="end">无降解组可在此交付</text>
+<rect x="40" y="692" width="65" height="40" rx="10" fill="#A94515" stroke="none" stroke-width="1.5"/>
+<text x="72.5" y="721" fill="white" font-size="22" font-weight="700" text-anchor="middle">10</text>
+<text x="123" y="722" fill="#142F3D" font-size="29" font-weight="700" text-anchor="start">降解组支持哪一个切割位置？</text>
+<text x="1160" y="722" fill="#405866" font-size="20" font-weight="500" text-anchor="end">输入为 PARE 文库、09a 查询与转录本、09c 位点</text>
+<rect x="40" y="748" width="1120" height="68" rx="14" fill="#FFF4EB" stroke="#F5D6BD" stroke-width="1.5"/>
+<text x="600" y="790" fill="#A94515" font-size="23" font-weight="650" text-anchor="middle">10a 逐库清洗　→　10b 全位置比对　→　10c PAREsnip2　→　10d 定位　→　10e 汇总</text>
+<text x="44" y="853" fill="#405866" font-size="21" font-weight="400" text-anchor="start">10c 要求全部成熟体查询均为 19–24 nt。所有文库完成搜索后，逐库回查峰与标签。</text>
+<rect x="40" y="877" width="541" height="160" rx="14" fill="#FAFBFC" stroke="#D5E0E6" stroke-width="1.5"/>
+<rect x="619" y="877" width="541" height="160" rx="14" fill="#FAFBFC" stroke="#D5E0E6" stroke-width="1.5"/>
+<text x="65" y="914" fill="#142F3D" font-size="25" font-weight="650" text-anchor="start">标签能否唯一定位？</text>
+<text x="65" y="951" fill="#405866" font-size="22" font-weight="400" text-anchor="start">所有比对指向同一基因与同一切割键</text>
+<text x="65" y="984" fill="#405866" font-size="21" font-weight="400" text-anchor="start">才计入唯一支持 U。多个异构体只计一次。</text>
+<text x="65" y="1016" fill="#A94515" font-size="21" font-weight="550" text-anchor="start">加权量 W 仅用于检查多重比对。</text>
+<text x="644" y="914" fill="#142F3D" font-size="25" font-weight="650" text-anchor="start">一个峰能否确定调控者？</text>
+<text x="644" y="951" fill="#405866" font-size="22" font-weight="400" text-anchor="start">每个文库的同一切割键只核算一次。</text>
+<text x="644" y="984" fill="#405866" font-size="21" font-weight="400" text-anchor="start">多条成熟体能解释时，保留全部候选。</text>
+<text x="644" y="1016" fill="#A94515" font-size="21" font-weight="550" text-anchor="start">标签定位唯一，仍可能有多个调控者。</text>
+<rect x="40" y="1072" width="65" height="40" rx="10" fill="#086959" stroke="none" stroke-width="1.5"/>
+<text x="72.5" y="1101" fill="white" font-size="22" font-weight="700" text-anchor="middle">11</text>
+<text x="123" y="1102" fill="#142F3D" font-size="29" font-weight="700" text-anchor="start">逐比较核对证据，安排验证顺序</text>
+<text x="1160" y="1102" fill="#405866" font-size="20" font-weight="500" text-anchor="end">11a 功能映射　·　11b 去重基因富集　·　11c 网络</text>
+<text x="41" y="1143" fill="#405866" font-size="22" font-weight="400" text-anchor="start">只用当前比较两组的切割证据。先筛选重点差异关系，再按序列等级、预测层级和证据分级。</text>
+<rect x="40" y="1164" width="1120" height="49" rx="9" fill="#E9F6F1" stroke="none" stroke-width="1.5"/>
+<rect x="40" y="1164" width="81" height="49" rx="9" fill="#086959" stroke="none" stroke-width="1.5"/>
+<text x="80" y="1197" fill="white" font-size="23" font-weight="700" text-anchor="middle">P1</text>
+<text x="142" y="1197" fill="#142F3D" font-size="22" font-weight="500" text-anchor="start">差异 S1 / T1，E1 强证据，当前查询中解释唯一，且通过完整稳定性核查。</text>
+<rect x="40" y="1220" width="1120" height="49" rx="9" fill="#EDF5FC" stroke="none" stroke-width="1.5"/>
+<rect x="40" y="1220" width="81" height="49" rx="9" fill="#185484" stroke="none" stroke-width="1.5"/>
+<text x="80" y="1253" fill="white" font-size="23" font-weight="700" text-anchor="middle">P2</text>
+<text x="142" y="1253" fill="#142F3D" font-size="22" font-weight="500" text-anchor="start">其余获 E1 或 E2 支持的差异 S1 / T1。回查切点共享和标准化敏感性。</text>
+<rect x="40" y="1276" width="1120" height="49" rx="9" fill="#FEF6E7" stroke="none" stroke-width="1.5"/>
+<rect x="40" y="1276" width="81" height="49" rx="9" fill="#85501F" stroke="none" stroke-width="1.5"/>
+<text x="80" y="1309" fill="white" font-size="23" font-weight="700" text-anchor="middle">P3</text>
+<text x="142" y="1309" fill="#142F3D" font-size="22" font-weight="500" text-anchor="start">缺少 E1 或 E2 支持的差异 S1 / T1。区分弱证据、未检出和无可用文库。</text>
+<rect x="40" y="1332" width="1120" height="49" rx="9" fill="#F0F3F8" stroke="none" stroke-width="1.5"/>
+<rect x="40" y="1332" width="81" height="49" rx="9" fill="#555E73" stroke="none" stroke-width="1.5"/>
+<text x="80" y="1365" fill="white" font-size="23" font-weight="700" text-anchor="middle">P4</text>
+<text x="142" y="1365" fill="#142F3D" font-size="22" font-weight="500" text-anchor="start">S2 或其他非主分析层级的重点差异关系。单列补充证据。</text>
+<rect x="40" y="1412" width="65" height="40" rx="10" fill="#086959" stroke="none" stroke-width="1.5"/>
+<text x="72.5" y="1441" fill="white" font-size="22" font-weight="700" text-anchor="middle">12</text>
+<text x="123" y="1442" fill="#142F3D" font-size="29" font-weight="700" text-anchor="start">按序列与基因去重，保留逐比较证据</text>
+<text x="1160" y="1442" fill="#405866" font-size="20" font-weight="500" text-anchor="end">12a 正式表　·　12b 离线报告</text>
+<text x="42" y="1484" fill="#086959" font-size="21" font-weight="700" text-anchor="start" class="code">primary_pairs.tsv</text>
+<text x="299" y="1484" fill="#142F3D" font-size="21" font-weight="500" text-anchor="start">跨比较最高等级</text>
+<text x="589" y="1484" fill="#086959" font-size="21" font-weight="700" text-anchor="start" class="code">validation_priority.tsv</text>
+<text x="910" y="1484" fill="#142F3D" font-size="21" font-weight="500" text-anchor="start">逐比较等级与方向</text>
+<path d="M40 1516H1160" fill="none" stroke="#CFDDDF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="41" y="1555" fill="#405866" font-size="20" font-weight="400" text-anchor="start">优先级用于安排后续实验。共享峰和计算预测均不能单独证明调控关系。</text>
+<text x="1160" y="1555" fill="#086959" font-size="19" font-weight="650" text-anchor="end">各步骤独立运行</text>
+</svg>

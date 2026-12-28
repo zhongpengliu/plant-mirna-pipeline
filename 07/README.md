@@ -15,6 +15,8 @@
 | 07c　核验与展示 | `sbatch 07c.slurm` | 07a、07b 和 05b、06b 逐条证据 | `07c/summary.tsv`、`07c/report.html`，另看 `logs/` 对应的作业日志 |
 | 07d　重复家族注释，可选 | `sbatch 07d.slurm` | 03a 参考和可选重复文件、05b、06c、07a | `07d/report.html` 与 `07d/duplex.tsv` |
 
+**交给 08 的三张表**　`07a/mirna_sequences.tsv` 给出 `sequence_id` 和 `sequence_grade`，`07b/counts.tsv` 给出该 ID 的逐库整数，`07c/summary.tsv` 按 `sample` 提供分组和 Clean 总数。矩阵每行之和应等于目录中的 `clean_total`。RPM 只用于描述。若提供 07d，保留与当批序列对应的 `07d/arms.tsv`。
+
 ## 计数范围
 
 - 使用 05b 提名的全部完整臂序列，包括未检出、另一臂和未通过结构检查的记录。以完整序列跨版本匹配，S、D、L 编号仅在本批有效。未提名的小 RNA 仍在 03c 中。
