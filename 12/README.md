@@ -17,7 +17,7 @@
 
 ## 交付前核对
 
-1. 从 `12a/primary_pairs.tsv` 的 `best_priority` 和 `best_comparison` 出发，回查 `12a/validation_priority.tsv` 的同一比较、序列和基因。跨比较汇总没有保留每个方向的全部细节。
+1. 首页的“导出 P1 表”逐比较列出，同一序列和基因可出现多行。“优先关系”中的“导出去重名单”按序列和基因合并。若要核对两者，从 `12a/primary_pairs.tsv` 的 `best_priority` 和 `best_comparison` 出发，回查 `12a/validation_priority.tsv` 的同一比较、序列和基因。跨比较汇总没有保留每个方向的全部细节。
 2. 对有切割证据的关系，先在 `12a/observed_sites.tsv` 按 `genomic_bond` 查看 `U_by_library`，再到 `12a/cleavage_sites.tsv` 核对各库原始支持。共享同一峰的多条关系只贡献一次该峰的读数。区分已评估未检出 E0 与无适用文库 NA。
 3. 从 `12a/enrichment_results.tsv` 找到对应比较、方向和功能条目，在 `12a/term_drivers.tsv` 查驱动基因。保留背景和校正范围。
 4. 仅在本地打开 `report.html`。交付完整研究结果时同时保留 `12a/` 正式表。公开源码时排除报告、分析表、运行日志和实际配置。
