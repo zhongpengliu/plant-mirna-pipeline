@@ -19,9 +19,14 @@ def libraries():
         if x["adapter"] != "REMOVED" and not re.fullmatch("[ACGT]{8,}", x["adapter"]):
             raise ValueError(f"{name} 请提供已核实的 3′ 接头或 REMOVED")
         path = Path(x["fastq"]).resolve()
-        if path in paths:
+        # 不同名称的硬链接仍属于同一个原始文库。汇总时允许原始文件已离线。
+        identity = path
+        if path.is_file():
+            stat = path.stat()
+            identity = stat.st_dev, stat.st_ino
+        if identity in paths:
             raise ValueError(f"文库输入重复 {path}")
-        paths.add(path)
+        paths.add(identity)
     if not libs:
         raise ValueError("无文库")
     return libs

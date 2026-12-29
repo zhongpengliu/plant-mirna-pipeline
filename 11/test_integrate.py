@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
-from associate import associate, rank, checked_comparisons, DE, PAIRS
+from associate import associate, rank, checked_comparisons, check_associations, DE, PAIRS
 from checks import check_design, checked_cleavage, read_mrna, rows as original_rows
 import ora
 
@@ -11,7 +11,8 @@ import ora
 class Integrate(unittest.TestCase):
     def test_empty_vs_missing(self):
         key = dict.fromkeys((DE+" "+PAIRS).split(),"")
-        key.update(comparison="X_vs_Y",sequence_id="m",gene_id="g",tier="T2")
+        key.update(comparison="X_vs_Y",sequence_id="m",gene_id="g",tier="T2",
+                   grade="S1",call="UP",status="OK",role="S1_SINGLE",background="0")
         empty = dict(key,T1="0",T2="0",T3="0")
         one = dict(empty,T2="1")
         with patch("associate.rows",return_value=[]):
@@ -19,10 +20,41 @@ class Integrate(unittest.TestCase):
         with patch("associate.rows",return_value=[key]):
             self.assertEqual(checked_comparisons([key], [one]), ["X_vs_Y"])
             for actual,expected in [([], [one]), ([key], [empty]), ([], []), ([], [empty,empty]),
-                                    ([dict(key,tier="T1")],[one]),([dict(key,call="UP")],[one]),
+                                    ([dict(key,tier="T1")],[one]),([dict(key,call="DOWN")],[one]),
                                     ([dict(key,gene_id="wrong")],[one])]:
                 with self.assertRaises(ValueError):
                     checked_comparisons(actual, expected)
+
+    def test_role_background_and_duplicate_prediction(self):
+        pair = dict.fromkeys((DE+" "+PAIRS).split(),"")
+        pair.update(comparison="X_vs_Z",sequence_id="mi",gene_id="gene",tier="T1",
+                    grade="S1",call="NS",status="OK",role="CATALOG",background="1")
+        guide = dict(pair,T1="1",T2="0",T3="0")
+        with patch("associate.rows",return_value=[pair]):
+            checked_comparisons([pair],[guide])
+            for bad in (dict(pair,role="S1_PRIMARY"),dict(pair,background="0")):
+                with self.assertRaisesRegex(ValueError,"分层或背景"):
+                    checked_comparisons([bad],[guide])
+        with patch("associate.rows",return_value=[pair,pair]), self.assertRaisesRegex(ValueError,"09c"):
+            checked_comparisons([pair],[guide])
+
+    def test_association_replay(self):
+        shared = dict(sequence_id="m",gene_id="g",tier="T1",all_scales="0",depth_check="KEPT")
+        pairs = [dict(shared,comparison=a+"_vs_"+b,numerator=a,denominator=b)
+                 for a,b in (("A","B"),("B","C"),("C","D"))]
+        hit = dict(sequence_id="m",gene_id="g",match="T1",group="A",evidence="E1",category="0",
+                   assignment="UNIQUE_QUERY",genomic_bond="b",transcript_id="t",position="5",record_id="1")
+        peaks = [dict(hit,library="first",U="9"),dict(hit,library="second",U="4")]
+        with patch("associate.rows",return_value=pairs):
+            expected = list(associate(peaks,{"A","B"},set()))
+            other = next(associate(peaks[1:],{"A","B"},set()))
+        first, no_peak, no_library = [{k:str(v) for k,v in r.items()} for r in expected]
+        check_associations([no_library,first,no_peak],expected)
+        for bad in (dict(first,stable="1"),dict(no_peak,evidence="NA"),dict(no_library,evidence="E0"),
+                    {k:str(v) for k,v in other.items()}):
+            data = [bad if x["comparison"]==bad["comparison"] else x for x in (first,no_peak,no_library)]
+            with self.assertRaises(ValueError):
+                check_associations(data,expected)
 
     def test_scope(self):
         pair = dict(sequence_id="mi",gene_id="g",numerator="A",denominator="B",

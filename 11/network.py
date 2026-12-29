@@ -1,6 +1,7 @@
 """11c 排序与网络导出。一个切割键单独成节点，标签数只见 10e，网络边不携带 read 权重。"""
 from collections import defaultdict, Counter
 from associate import rows, indexed, save, joined, rank, Path, checked_comparisons, ASSOCIATIONS
+from associate import associate, check_associations
 from checks import check_design, checked_cleavage, read_mrna
 
 out = Path("11c")
@@ -12,20 +13,13 @@ records = list(rows("11b/associations.tsv"))
 guides = list(rows("../09/09d/guides_by_contrast.tsv"))
 groups = check_design(catalog, guides)
 comparisons = checked_comparisons(records, guides)
-evidence, covered_groups, possible, _ = checked_cleavage(catalog, groups)
-source = {(r["library"],r["record_id"]):r for r in evidence}
+evidence, covered_groups, possible, unshared = checked_cleavage(catalog, groups)
+check_associations(records, associate(evidence, covered_groups, unshared))
 mrna = read_mrna(guides)
 
 priority = []
 by_pair = {}
 for x in records:
-    if x["evaluated_groups"] != joined({x["numerator"],x["denominator"]} & covered_groups):
-        raise ValueError(f"11b 与 10e 的降解文库覆盖不符 {x['comparison']}")
-    if x["library"] or x["record_id"] or x["evidence"] not in ("E0","NA"):
-        record = source.get((x["library"],x["record_id"]))
-        if (not record or record["group"] not in (x["numerator"],x["denominator"])
-                or any(x[k] != record[k] for k in record.keys() & x.keys())):
-            raise ValueError(f"11b 代表记录与 10e 不符 {x['library']} {x['record_id']}")
     if x["role"]=="CATALOG":
         continue
     comp,s,g = x["comparison"],x["sequence_id"],x["gene_id"]
@@ -37,8 +31,6 @@ for x in records:
     item = dict(priority=rank(x),**x,sequence=catalog[s]["sequence"],families=catalog[s]["families"],
                 symbol=a["symbol"],KO=a["KO"],PFAM=a["PFAM"],annotation=a["status"],
                 target_expression=direction,mrna_call=call,mrna_source=m.get("source",""))
-    if (comp,s,g) in by_pair:
-        raise ValueError("同一比较重复计入关系")
     by_pair[comp,s,g] = item
     priority.append(item)
 priority.sort(key=lambda x: tuple(x[k] for k in ("priority","comparison","sequence_id","gene_id")))

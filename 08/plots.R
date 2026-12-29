@@ -35,7 +35,7 @@ plot_qc <- function() {
     labs(title="S1 | Sample profiles",subtitle="Variance-stabilized counts, centered by sequence",
          x=sprintf("PC1  %.1f%%",p$PC1_pct[1]),y=sprintf("PC2  %.1f%%",p$PC2_pct[1]),colour="Group")
   save_plot(g,"pca")
-  v <- read_tab("08b/vst_S1.tsv")
+  v <- read_tab("08b/vst_S1.tsv",ids="sequence_id")
   cm <- cor(as.matrix(v[-1]))
   pheatmap::pheatmap(cm,cluster_rows=FALSE,cluster_cols=FALSE,
       color=colorRampPalette(c("#FAF8F1","#A8D8D5","#59A0B4"))(100),
@@ -66,7 +66,7 @@ plot_tests <- function(y,g) {
     labs(title=paste(g,"| MA"),subtitle="Effects of untestable rows are descriptive only.",
          x="Mean normalized count (log scale)",y="Shrunken log2 fold change",colour=NULL)
   save_plot(ma,paste0(g,"_ma"),w,h)
-  mat <- read_tab("08b/normalized_counts.tsv")
+  mat <- read_tab("08b/normalized_counts.tsv",ids="sequence_id")
   ids <- unique(y$sequence_id[y$priority])
   if (length(ids)<1) return(invisible(NULL))
   z <- log2(as.matrix(mat[match(ids,mat$sequence_id),-1,drop=FALSE])+1)

@@ -19,4 +19,15 @@ p <- data.frame(numerator="01",denominator="1",comparison="01_vs_1")
 check_pairs(p,s$group)
 stopifnot(fails(check_pairs(p[0,],s$group)), fails(check_pairs(rbind(p,p),s$group)),
           fails(check_pairs(transform(p,comparison="1_vs_01"),s$group)))
+# 08c 到 08d / 08e / 08f 的表同时含标识、数值和逻辑列。
+file <- tempfile()
+result <- data.frame(sequence_id=c("001","1"), sample=c("01","1"), group=c("1","01"),
+                     numerator=c("01","1"), denominator=c("1","01"), cook_sample=c("01","1"),
+                     log2FC=c(-2.5,2.5), padj=c(.01,NA), priority=c(TRUE,FALSE))
+write_tab(result,file)
+stopifnot(identical(read_tab(file),result))
+# 数值矩阵中的样本可恰好名为 group，仍须读作数值列。
+write_tab(data.frame(sequence_id="001",group=2.5),file)
+matrix_data <- read_tab(file,ids="sequence_id")
+stopifnot(identical(matrix_data$sequence_id,"001"),identical(matrix_data$group,2.5))
 cat("PASS 02/07 sample identity, counts, missing grades and 08 comparison direction\n")

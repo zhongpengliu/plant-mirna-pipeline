@@ -10,7 +10,7 @@ from collections import Counter
 
 sys.path.insert(0, "../09")
 from tables import rows, save
-from summarize import checked_primary
+from summarize import checked_primary, checked_sites
 
 
 class ReportTest(unittest.TestCase):
@@ -37,24 +37,45 @@ class ReportTest(unittest.TestCase):
         self.write("11/11c/S1_primary","sequence_id gene_id priority comparison symbol families call evidence assignment supported_bonds depth_check",
             [("q","g",p,c,"gene","F","UP","E1","UNIQUE_QUERY","b","KEPT")
              for p,c in [("P2","A_vs_B"),("P1","A_vs_C")]])
-        self.write("10/10e/degradome_evidence","library genomic_bond",[("x","b"),("x","b")])
-        self.write("10/10e/cleavage_sites","library genomic_bond n_records genes candidates assignment evidence U",
-                   [("x","b",2,"g","q;r","MULTIPLE","E1",3)])
-        self.write("10/10e/summary","library observed_bonds",[("x",1)])
+        self.write("10/10e/degradome_evidence","library group genomic_bond sequence_id evidence",
+                   [("x","A","b","q","E1"),("x","A","b","r","E2")])
+        self.write("10/10e/cleavage_candidates","genomic_bond sequence_id",[("b","r"),("b","q")])
+        self.write("10/10e/cleavage_sites","library group genomic_bond n_records genes n_candidates candidates assignment evidence U",
+                   [("y","C","b",0,"g",2,"q;r","SHARED_SET","E0",2),
+                    ("x","A","b",2,"g",2,"q;r","SHARED_SET","E1",3)])
+        self.write("10/10e/summary","library group observed_bonds records",[("x","A",1,2),("y","C",0,0)])
         self.fill_empty()
         self.run_step("summarize.py")
         pair, = rows(self.work/"12a/primary_pairs.tsv")
         site, = rows(self.work/"12a/observed_sites.tsv")
         self.assertEqual((pair["best_priority"],pair["best_comparison"]),("P1","A_vs_C"))
         self.assertEqual((site["records"],site["U_by_library"]),("2","x=3"))
+        self.assertEqual(len(list(rows(self.work/"12a/cleavage_sites.tsv"))),2)
         with self.assertRaises(subprocess.CalledProcessError):
             self.run_step("summarize.py")
 
+    def test_e0_coverage(self):
+        libs = {"lib7":{"group":"a"}, "lib2":{"group":"b"}}
+        candidates = [dict(genomic_bond=b,sequence_id="m") for b in ("k2","k1")]
+        sites = [dict(library=lib,group=meta["group"],genomic_bond=b,n_records="0",
+                      n_candidates="1",candidates="m",evidence="E0")
+                 for b in ("k1","k2") for lib,meta in libs.items()]
+        self.assertEqual(checked_sites(libs,candidates,[],sites),{})
+        for broken in ([],sites[1:],sites[1:]+[sites[1]]):
+            with self.assertRaises(ValueError):
+                checked_sites(libs,candidates,[],broken)
+        for change in (dict(evidence="E1"),dict(n_records="1"),dict(library="other"),
+                       dict(group="other"),dict(genomic_bond="k3"),dict(candidates="other")):
+            with self.assertRaises(ValueError):
+                checked_sites(libs,candidates,[],[dict(sites[0],**change)]+sites[1:])
+
     def fill_empty(self):
         for name in ("07/07a/mirna_sequences","07/07b/counts","08/08c/all","09/09c/pairs",
-                     "11/11a/target_annotation","10/10e/cleavage_candidates","11/11b/enrichment_results",
+                     "11/11a/target_annotation","11/11b/enrichment_results",
                      "11/11c/regulatory_network"):
             self.write(name)
+        if not (self.root/"10/10e/cleavage_candidates.tsv").exists():
+            self.write("10/10e/cleavage_candidates","genomic_bond sequence_id")
         src = self.root/"11/11c/S1_primary.tsv"
         if not src.exists():
             self.write("11/11c/S1_primary","comparison priority sequence_id gene_id")
@@ -74,7 +95,7 @@ class ReportTest(unittest.TestCase):
         self.write("11/11c/S1_primary","sequence_id gene_id priority comparison symbol families call evidence assignment supported_bonds depth_check",
             [("q","g","P3",c,"gene","F","UP",e,"","","") for c,e in [("A_vs_B","NA"),("B_vs_C","E0")]]
             + [("q","other","P3","A_vs_B","","","UP","NA","","","")])
-        self.write("10/10e/summary","library observed_bonds",[("x",0)])
+        self.write("10/10e/summary","library group observed_bonds records",[("x","C",0,0)])
         self.write("10/10e/degradome_evidence","library genomic_bond")
         self.write("10/10e/cleavage_sites","library genomic_bond n_records")
         self.fill_empty()
@@ -90,7 +111,7 @@ class ReportTest(unittest.TestCase):
                   "11/11b/summary"):
             self.write(f)
         self.write("10/10d/x/lengths","library nt mapped retained",[("x",20,1,2)])
-        self.write("10/10e/summary","library observed_bonds mapped retained",[("x",0,1,2)])
+        self.write("10/10e/summary","library group observed_bonds records mapped retained",[("x","A",0,0,1,2)])
         with gzip.open(self.root/"10/10e/tplot.tsv.gz","wt") as f:
             f.write("transcript_id\tlibrary\n")
         self.run_step("summarize.py")

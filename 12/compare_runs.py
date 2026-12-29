@@ -1,6 +1,7 @@
 """只读比较同一批输入的两次完整运行。每行一个交接表，差异或必需文件缺失时返回非零。"""
 import argparse
 import csv
+import json
 from collections import Counter
 from pathlib import Path
 
@@ -85,6 +86,8 @@ def linked_rows(path, header, counts):
 def compare(left, right, optional=False):
     paths = (left, right)
     if optional and all(not p.exists() and not p.is_symlink() for p in paths):
+        if any(p.parent.exists() or p.parent.is_symlink() for p in paths):
+            raise ValueError("可选输出目录存在但缺少交付表")
         return "NOT_EVALUATED", "-", "-", "-", "-"
     if left.samefile(right):
         raise ValueError("两侧为同一文件，无法检验独立复跑")
@@ -96,6 +99,28 @@ def compare(left, right, optional=False):
     lost, gained = sum((x - y).values()), sum((y - x).values())
     status = "MATCH" if a == b else "ID_ONLY"
     return ("DIFF" if lost or gained else status, sum(a.values()), sum(b.values()), lost, gained)
+
+
+def report_rows(path):
+    # 网页布局允许升级。每份报告各自核对本次运行的正式表。
+    html = path.read_text(encoding="utf-8")
+    marker = '<script id="payload" type="application/json">'
+    if html.count(marker) != 1 or not html.rstrip().endswith("</html>"):
+        raise ValueError(f"{path} 报告缺少数据或不完整")
+    data = json.loads(html.split(marker, 1)[1].split("</script>", 1)[0])
+    for key, table in (("primary", "primary_pairs"), ("ev", "degradome_evidence"),
+                       ("obs", "observed_sites"), ("net", "regulatory_network"),
+                       ("ora", "enrichment_results"), ("drivers", "term_drivers")):
+        header, rows = read_table(path.parent / "12a" / (table + ".tsv"))
+        if not isinstance(data, dict) or not isinstance(data.get(key), list):
+            raise ValueError(f"{path} 缺少 {key}")
+        for item in data[key]:
+            if not isinstance(item, dict) or set(item) != set(header):
+                raise ValueError(f"{path} 的 {key} 字段不符")
+            rows[tuple(item[k] for k in header)] -= 1
+        if any(rows.values()):
+            raise ValueError(f"{path} 的 {key} 与正式表不符")
+    return len(data["primary"])
 
 
 def main():
@@ -114,6 +139,15 @@ def main():
         except (OSError, ValueError, csv.Error) as error:
             print(name, "ERROR", "-", "-", "-", "-", str(error), sep="\t")
             failed = True
+    page = "12/report.html"
+    try:
+        a, b = args.baseline / page, args.candidate / page
+        if a.samefile(b):
+            raise ValueError("两侧报告为同一文件")
+        print(page, "VERIFIED", report_rows(a), report_rows(b), "-", "-", "-", sep="\t")
+    except (OSError, ValueError, TypeError, csv.Error) as error:
+        print(page, "ERROR", "-", "-", "-", "-", str(error), sep="\t")
+        failed = True
     return int(failed)
 
 

@@ -7,6 +7,16 @@ from released_samples import released
 
 
 class TestHandoff(unittest.TestCase):
+    def test_raw_identity(self):
+        from fastq_io import read_samples
+        # 缺失的文件留给 01a 隔离，同一文件的两个名称不能作为生物学重复。
+        table = self.root / "samples.tsv"
+        self.assertEqual(len(read_samples(table, self.root)), 3)
+        (self.root / "x.fq.gz").touch()
+        (self.root / "y.fq.gz").hardlink_to(self.root / "x.fq.gz")
+        with self.assertRaisesRegex(ValueError, "原始文件重复"):
+            read_samples(table, self.root)
+
     def setUp(self):
         work = TemporaryDirectory()
         self.addCleanup(work.cleanup)

@@ -2,7 +2,8 @@
 from pathlib import Path
 import tempfile
 import unittest
-from compare_runs import compare
+from compare_runs import compare, report_rows
+import json
 
 
 class CrossRunTest(unittest.TestCase):
@@ -42,7 +43,9 @@ class CrossRunTest(unittest.TestCase):
         self.assertEqual(compare(a, b)[0], "DIFF")
 
     def test_missing_linked_and_invalid(self):
-        self.assertEqual(compare(self.a, self.b, optional=True)[0], "NOT_EVALUATED")
+        self.assertEqual(compare(self.a/"nested", self.b/"nested", optional=True)[0], "NOT_EVALUATED")
+        with self.assertRaises(ValueError):
+            compare(self.a, self.b, optional=True)
         with self.assertRaises(FileNotFoundError):
             compare(self.a, self.b)
         self.b.symlink_to(self.a)
@@ -56,3 +59,20 @@ class CrossRunTest(unittest.TestCase):
             other.write_text(text)
             with self.assertRaises(ValueError):
                 compare(self.a, other)
+
+    def test_html_tied_to_run(self):
+        out = self.a / "12a"
+        out.mkdir(parents=True)
+        for table in ("primary_pairs", "degradome_evidence", "observed_sites",
+                      "regulatory_network", "enrichment_results", "term_drivers"):
+            (out / (table+".tsv")).write_text("id\n")
+        page = self.a / "report.html"
+        with self.assertRaises(FileNotFoundError):
+            report_rows(page)
+        data = {k: [] for k in ("primary", "ev", "obs", "net", "ora", "drivers")}
+        page.write_text('<html><script id="payload" type="application/json">' +
+                        json.dumps(data) + '</script></html>')
+        self.assertEqual(report_rows(page), 0)
+        (out / "primary_pairs.tsv").write_text("id\nchanged\n")
+        with self.assertRaises(ValueError):
+            report_rows(page)

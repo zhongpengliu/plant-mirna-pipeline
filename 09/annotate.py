@@ -102,6 +102,22 @@ def check_pairs(guides, counts, pairs):
             raise ValueError(f"09c 的分级、配对数或唯一性不符 {q}")
 
 
+def role_and_background(row, tier):
+    """09d 写入、11 回查同一套关系分层和可检验背景。"""
+    core = row["grade"] == "S1" and tier == "T1"
+    if row["call"] not in PRIORITY:
+        role = "CATALOG"
+    elif core:
+        role = "S1_PRIMARY"
+    elif tier == "T3":
+        role = "EXPLORATORY"
+    elif row["grade"] == "S1":
+        role = "S1_SINGLE"
+    else:
+        role = "S2_SUPPLEMENT"
+    return role, int(core and row["status"] == "OK")
+
+
 def main():
     out = Path("09d")
     out.mkdir()
@@ -118,19 +134,8 @@ def main():
         for p in pairs.get((row["sequence_id"],), []):
             if row["grade"] != p["grade"]:
                 raise ValueError("09a 和 09c 的分层不一致")
-            core = row["grade"] == "S1" and p["tier"] == "T1"
-            if row["call"] not in PRIORITY:
-                role = "CATALOG"
-            elif core:
-                role = "S1_PRIMARY"
-            elif p["tier"] == "T3":
-                role = "EXPLORATORY"
-            elif row["grade"] == "S1":
-                role = "S1_SINGLE"
-            else:
-                role = "S2_SUPPLEMENT"
-            annotated.append(dict(p, **row, role=role,
-                                  background=int(core and row["status"] == "OK")))
+            role, background = role_and_background(row, p["tier"])
+            annotated.append(dict(p, **row, role=role, background=background))
     save(out / "pairs_by_contrast.tsv", PAIRS + " " + DE + " role background", annotated)
     keep = [r for r in annotated if r["role"] != "CATALOG"]
     save(out / "priority.tsv", PAIRS + " " + DE + " role background", keep)

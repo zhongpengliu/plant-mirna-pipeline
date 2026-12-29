@@ -38,12 +38,56 @@ def checked_primary(priority, primary, summary):
         raise ValueError("11c 主表缺少优先关系")
 
 
+def checked_sites(libraries, candidates, data, sites):
+    """10e 对每个文库 × 候选切割键都输出一行。先验全表，再汇总有记录的键。"""
+    if not libraries:
+        raise ValueError("10e 缺少文库汇总")
+    possible = defaultdict(set)
+    for row in candidates:
+        bond, q = row["genomic_bond"], row["sequence_id"]
+        if not bond or not q or q in possible[bond]:
+            raise ValueError(f"10e 候选键或序列缺失、重复 {bond} {q}")
+        possible[bond].add(q)
+    records = group(data,"library genomic_bond")
+    seen = set()
+    observed = defaultdict(list)
+    for row in sites:
+        lib, bond = row["library"], row["genomic_bond"]
+        key = lib, bond
+        if (lib not in libraries or bond not in possible or key in seen
+                or row["group"] != libraries[lib]["group"]):
+            raise ValueError(f"10e 文库、分组或切割键不符或重复 {key}")
+        seen.add(key)
+        block = records.pop(key, [])
+        if (int(row["n_candidates"]) != len(possible[bond]) or row["candidates"] != joined(possible[bond])
+                or int(row["n_records"]) != len(block)
+                or any(r["evidence"] not in ("E1","E2","E3") or r["group"] != row["group"]
+                       or r["sequence_id"] not in possible[bond] for r in block)
+                or row["evidence"] != min((r["evidence"] for r in block), default="E0")):
+            raise ValueError(f"10e 逐库切割键的候选、记录数或证据等级不符 {key}")
+        # E0 仅表示无软件记录，允许该键有降解标签。
+        if block:
+            observed[bond].append(row)
+    if records or len(seen) != len(libraries) * len(possible):
+        raise ValueError("10e 未覆盖全部文库与候选切割键，含零记录 E0")
+    return observed
+
+
 def main():
     out=Path("12a")
     if out.exists():
         raise FileExistsError(out)
     primary=list(rows("../11/11c/S1_primary.tsv"))
     checked_primary(rows("../11/11c/validation_priority.tsv"),primary,list(rows("../11/11c/summary.tsv")))
+    libraries = indexed(rows("../10/10e/summary.tsv"),"library")
+    data = list(rows("../10/10e/degradome_evidence.tsv"))
+    keys = checked_sites(libraries, rows("../10/10e/cleavage_candidates.tsv"), data,
+                         rows("../10/10e/cleavage_sites.tsv"))
+    for lib, summary in libraries.items():
+        block = [x for x in data if x["library"] == lib]
+        if (len(block) != int(summary["records"])
+                or len({r["genomic_bond"] for r in block}) != int(summary["observed_bonds"])):
+            raise ValueError(f"{lib} 软件记录数或检出键数不等")
     out.mkdir()
     transfer = {"miRNA_catalog":"07/07a/mirna_sequences","miRNA_counts":"07/07b/counts","miRNA_DE":"08/08c/all",
         "target_predictions":"09/09c/pairs","target_annotation":"11/11a/target_annotation",
@@ -52,7 +96,6 @@ def main():
         "regulatory_network":"11/11c/regulatory_network","validation_priority":"11/11c/validation_priority"}
     for target,source in transfer.items():
         shutil.copyfile("../"+source+".tsv",out/(target+".tsv"))
-    data=list(rows(out/"degradome_evidence.tsv"))
     by_pair=group(primary,"sequence_id gene_id")
     items=[]
     # 同级时优先有可用文库的比较。NA 无适用文库，E0 已评估但无对应证据。
@@ -66,9 +109,8 @@ def main():
             sensitive_in=joined(r["comparison"] for r in records if r["depth_check"]=="SENSITIVE")))
     save(out/"primary_pairs.tsv","sequence_id gene_id symbol families best_priority comparisons best_comparison call evidence assignment supported_bonds sensitive_in",items)
 
-    keys = group((x for x in rows(out/"cleavage_sites.tsv") if int(x["n_records"])),"genomic_bond")
     sites = []
-    for (key,),block in sorted(keys.items()):
+    for key,block in sorted(keys.items()):
         sites.append(dict(genomic_bond=key,genes=block[0]["genes"],candidates=block[0]["candidates"],
              assignment=block[0]["assignment"],best_evidence=min(r["evidence"] for r in block),
              libraries=joined(x["library"] for x in block),U_by_library=joined(x["library"]+"="+x["U"] for x in block),
@@ -76,15 +118,6 @@ def main():
     save(out/"observed_sites.tsv","genomic_bond genes candidates assignment best_evidence libraries U_by_library records",sites)
     if sum(s["records"] for s in sites)!=len(data):
         raise ValueError("独立键回查未覆盖全部软件行")
-    libraries = indexed(rows("../10/10e/summary.tsv"),"library")
-    by_library = Counter((x["library"],x["genomic_bond"]) for x in data)
-    by_site = {(x["library"],x["genomic_bond"]):int(x["n_records"]) for block in keys.values() for x in block}
-    if not libraries or by_library!=Counter(by_site) or any(lib not in libraries for lib,key in by_library):
-        raise ValueError("逐库切割键的记录数与 10e 不符")
-    for m in libraries.values():
-        block=[x for x in data if x["library"]==m["library"]]
-        if len({r["genomic_bond"] for r in block})!=int(m["observed_bonds"]):
-            raise ValueError(f"{m['library']} 检出键数不等")
     print("正式关系",Counter(r["best_priority"] for r in items),"独立键",Counter(r["best_evidence"] for r in sites))
 
     # 每个主分析显著条目的实际贡献序列和各敏感性集合的 q。未进入该集合检验的项保留空白。

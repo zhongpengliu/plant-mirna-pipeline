@@ -1,11 +1,23 @@
 """10e 的相邻位置、峰强度和候选归属测试。只用合成记录。"""
 import unittest
 from unittest.mock import patch
-from pare_io import check_library
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from pare_io import check_library, libraries
 from score import match, strength, assignment, checked_sites
 
 
 class Evidence(unittest.TestCase):
+    def test_duplicate_library_file(self):
+        with TemporaryDirectory() as tmp:
+            a, b = Path(tmp)/"a.fq.gz", Path(tmp)/"b.fq.gz"
+            a.touch()
+            b.hardlink_to(a)
+            rows = [dict(library=p.stem, group="fruit", fastq=str(p), adapter="REMOVED",
+                         structure="CONFIRMED", umi="NONE") for p in (a, b)]
+            with patch("pare_io.rows", return_value=rows), self.assertRaisesRegex(ValueError, "文库输入重复"):
+                libraries()
+
     def test_library(self):
         record = dict(library="laneX", group="flower", adapter="REMOVED", umi="UNKNOWN", structure="UNCONFIRMED")
         check_library(dict(record, raw="12"),record)

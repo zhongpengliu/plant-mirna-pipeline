@@ -1,9 +1,14 @@
 # 08 共用读写。样本和序列编号保留原样，避免 001 变成 1。
-read_tab <- function(file, text=FALSE) {
+read_tab <- function(file, text=FALSE, ids=c("sequence_id","sample","group","comparison",
+                                            "numerator","denominator","cook_sample","omitted")) {
   d <- read.delim(file, check.names=FALSE, quote="", comment.char="", stringsAsFactors=FALSE,
-                  fill=FALSE, row.names=NULL, na.strings=if (text) character() else "NA",
-                  colClasses=if (text) "character" else NA)
+                  fill=FALSE, row.names=NULL, na.strings=character(), colClasses="character")
   if (anyDuplicated(names(d)) || any(!nzchar(names(d)))) stop("重复或空白列名 ", file)
+  # 结果表保留样本、组别等文本，仅对其余列推断数值和逻辑类型。
+  if (!text) {
+    cols <- setdiff(names(d), ids)
+    d[cols] <- lapply(d[cols], type.convert, as.is=TRUE)
+  }
   d
 }
 # 已指定但断开的链接仍应报错，不能自动退回默认比较或视作未提供。
@@ -44,8 +49,23 @@ read_te_overlap <- function(ids, file) {
     return(unknown)
   }
   arm <- read_tab(file, TRUE)
-  stopifnot(all(c("sequence_id","status","te_nt") %in% names(arm)),
-            setequal(ids, arm$sequence_id))
+  loci <- read_tab(file.path(dirname(dirname(file)), "07a", "mirna_loci.tsv"), TRUE)
+  # 一条成熟序列可能来自多条臂。先核对每对双臂，再按序列汇总 TE。
+  fields <- c("sequence_id","locus_id","chrom","strand","start","end")
+  arm_keys <- function(x) {
+    stopifnot(all(c("duplex_id","arm",fields) %in% names(x)),
+              all(nzchar(x$duplex_id)), all(x$arm %in% c("5p","3p")),
+              setequal(ids,x$sequence_id))
+    key <- paste(x$duplex_id,x$arm,sep="\t")
+    if (anyDuplicated(key) || !setequal(x$duplex_id[x$arm=="5p"],x$duplex_id[x$arm=="3p"]))
+      stop("双臂记录重复或不完整，请检查 07a 和 07d")
+    key
+  }
+  expected <- arm_keys(loci)
+  observed <- arm_keys(arm)
+  if (!setequal(expected,observed) || !all(loci[fields]==arm[match(expected,observed),fields]))
+    stop("07d 的双臂、序列或坐标与 07a 不符")
+  stopifnot(all(c("status","te_nt") %in% names(arm)))
   if (all(arm$status=="not_assessed") && all(arm$te_nt=="NA")) return(unknown)
   valid <- c("no_overlap","te_overlap","unknown_only","simple_only","other_only","unresolved_only","mixed")
   if (!all(arm$status %in% valid) || !all(grepl("^[0-9]+$",arm$te_nt)) ||

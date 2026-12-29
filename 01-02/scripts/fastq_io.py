@@ -30,9 +30,14 @@ def read_samples(table=SAMPLES, raw=RAW):
             raise ValueError(f"请填写原始目录内的单端 .fq.gz 或 .fastq.gz 文件名 {row}")
         path = raw / row["fastq"]
         # 具体文件是否缺失或损坏交给 01a 逐样本隔离。
-        if path.resolve() in paths:
+        try:
+            stat = path.stat()
+            identity = stat.st_dev, stat.st_ino
+        except OSError:
+            identity = path.resolve()
+        if identity in paths:
             raise ValueError(f"原始文件重复 {row}")
-        paths.add(path.resolve())
+        paths.add(identity)
     stems = {r["fastq"].rsplit(".", 2)[0] for r in rows}
     if len(stems) != len(rows):
         raise ValueError("同名 .fq.gz 与 .fastq.gz 会导致 FastQC 报告冲突")
