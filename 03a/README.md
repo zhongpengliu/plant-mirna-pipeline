@@ -49,6 +49,8 @@
 
 在 `03a/` 执行 `cp -n main_reference.example.tsv main_reference.tsv`，将 `genes` 行的版本和路径改成实际选择。路径相对 03a。09a 使用 `genes` 与 `fasta_index`，并在所选 GFF3 同目录读取 `transcripts.fa`。若 `[annotations]` 的键改为 `release1`，路径为 `02_compare/release1/genes.gff3`。请保留 03a 生成的配套序列和软链接。
 
+**交接检查**　在 [主参考表示例](main_reference.example.tsv) 中，`path_from_03a` 相对 `03a/` 解析。核对 `genes` 行的版本名与 `02_compare/` 下选定的目录，再按 `transcript_id` 对照同版拼接转录本。[09a](../09/README.md) 使用完整转录本预测，同一基因的不同转录本继续保留。不要用 CDS 或代表转录本替换整套 `transcripts.fa`。
+
 ## 适用范围
 
 - 支持标准核基因组与有 gene → mRNA/transcript → exon/CDS 层级的 GFF3。一个转录本需对应一个明确的父基因。可处理多个转录本共享外显子。缺少 exon 时按可用 CDS 和显式 UTR 分段标记推断范围，不能据此声称末端完整。无法可靠解析、外显子重叠、CDS 越界或 gffread 与独立拼接不一致会停止。

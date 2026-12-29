@@ -18,7 +18,7 @@
 | 顺序 | 命令 | 结果 |
 |---|---|---|
 | 1 | `sbatch 01_count.slurm` | 查看 counts/audit.tsv、source.tsv、markers.tsv、sequences.tsv 和分索引、Tile、长度表 |
-| 可选 | `sbatch near.slurm` | 查看 near/evidence.tsv。仅检查第 1 步写出的 animal.fa |
+| 可选 | `sbatch near.slurm` | 查看 near/evidence.tsv。仅检查第 1 步写出的 animal.fa。无待查序列时正常结束，日志注明原因，不生成证据表 |
 | 2 | `sbatch 02_compare.slurm` | 查看 comparison/rates.tsv、focus.tsv、profiles.tsv、panels.tsv、animal_families.tsv 和 cores.tsv。至此结束 |
 
 第 1 步可加以下独立输入。使用有表头的制表符分隔文件。常规运行无需任何历史结果。
@@ -26,6 +26,8 @@
 - `--focus focus.tsv`（从 [示例](focus.example.tsv) 复制并填入目标序列） 以 name、sequence 指定要单列的序列，名称和序列各自唯一。示例仅为合成序列，使用前换为预先指定的成熟体。没有观察到的关注序列在 source.tsv 为零，focus.tsv 仅列出本批至少出现一次的序列。名称含 miR 编号时，另按 03b 标签屏蔽同编号家族，比较剩余序列的组成。
 - `--extra features.tsv` 以 feature_id、sequence 指定旧版的独立完整序列。只比对序列本身。不会复现旧版前体窗口计数。
 - `--cores detailed.tsv` 读取已有 miRTrace 明细中的 SEQ、CLADE、FAMILY_ID。只支持唯一对应谱系和家族的前 20 nt 核心。Clean reads 中的前缀匹配仅作旁证，没有重新运行 miRTrace。[原始方法](https://pmc.ncbi.nlm.nih.gov/articles/PMC6280396/)
+
+**输出边界**　按 `sample` 对照 [03c](../03c/README.md) 各库总量。`UNKNOWN` 只表示读段头不足以区分某个来源。没有待查序列、未选择 `near.slurm`、作业失败三种情况应分开看日志。[04](../04/README.md) 始终读取原放行清单。
 
 ## 计数与判读
 

@@ -17,7 +17,7 @@
 <g id="heading">
 <rect x="0" y="0" width="1200" height="132" rx="16" fill="#EAF6F1"/>
 <text class="meta" x="40" y="37" text-anchor="start" fill="#086959">PLANT miRNA PIPELINE    /    03–07</text>
-<text class="meta" x="1160" y="37" text-anchor="end" fill="#086959">v2.14.5</text>
+<text class="meta" x="1160" y="37" text-anchor="end" fill="#086959">v2.14.7</text>
 <text class="heading" x="37" y="96" text-anchor="start" fill="#142E39">从四款软件的候选到 miRScore 验证</text>
 </g>
 <g id="references">
@@ -45,7 +45,7 @@
 <text class="step" x="41" y="417" text-anchor="start" fill="#142E39">04    对同批 PASS 文库独立预测</text>
 <text class="cap" x="745" y="417" text-anchor="start" fill="#58707A">统一染色体、链、双臂坐标和完整序列</text>
 <rect x="40" y="442" width="268" height="58" rx="10" fill="#F0F6FC" stroke="#BAD1E4" stroke-width="1.6"/>
-<text class="out" x="174" y="480" text-anchor="middle" fill="#175BA0">ShortStack</text>
+<text class="out" x="174" y="480" text-anchor="middle" fill="#175BA0" style="font-size:21px">ShortStack · 逐图核验</text>
 <path d="M174 501L174 522" fill="none" stroke="#638DB3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="324" y="442" width="268" height="58" rx="10" fill="#F0F6FC" stroke="#BAD1E4" stroke-width="1.6"/>
 <text class="out" x="458" y="480" text-anchor="middle" fill="#175BA0">miRador</text>
@@ -127,8 +127,8 @@
 <g id="validation">
 <rect x="40" y="1123" width="648" height="184" rx="12" fill="#ECF7F3" stroke="#97C6B8" stroke-width="1.6"/>
 <text class="step" x="62" y="1164" text-anchor="start" fill="#086959">06    miRScore 逐窗口验证</text>
-<text class="body" x="62" y="1204" text-anchor="start" fill="#3E5560">06a 保留 plant 模式的 Pass / Fail。06b 逐库核查</text>
-<text class="body" x="62" y="1238" text-anchor="start" fill="#3E5560">双臂读数、加工精确度和定位支持。06c 按双臂</text>
+<text class="body" x="62" y="1204" text-anchor="start" fill="#3E5560">06a 逐窗评分，核对双臂图与覆盖图。06b 逐库查</text>
+<text class="body" x="62" y="1238" text-anchor="start" fill="#3E5560">双臂读数、加工与定位证据。06c 按精确双臂</text>
 <text class="body" x="62" y="1272" text-anchor="start" fill="#3E5560">整合为 Tier1–3，未能评分的另列 NOT_SCORED。</text>
 <path d="M364 1308L364 1337" fill="none" stroke="#086959" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M359 1335 l5 8 5 -8Z" fill="#086959" stroke="#086959" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>

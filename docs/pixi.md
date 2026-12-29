@@ -2,7 +2,7 @@
 
 每个模块目录是独立的 Pixi 工作区。01 与 02 共用 `01-02/`，03a 至 03d 各自独立。请保留相邻目录、脚本、锁文件和 `logs/`。本版本只有 `linux-64` 锁文件，测试环境为 Linux x86-64、Pixi 0.82.0。其他平台需另行验证。
 
-流程版本以 Git 标签 `v2.14.5` 为准。14 个工作区的 `pixi.toml` 都标记为 `2.14.5`，依赖版本与构建号分别由本目录锁文件确定。保留各目录原有的 `pixi.toml` 和 `pixi.lock`，按模块安装。清单以外的软件和参考库见[外部资源表](#需要另外准备的资源)。
+从 [v2.14.7 固定标签](../README.md#首次运行) 取得源码。14 个工作区的 `pixi.toml` 都标记为 `2.14.7`，依赖版本与构建号分别由本目录锁文件确定。保留各目录原有的 `pixi.toml` 和 `pixi.lock`，按模块安装。清单以外的软件和参考库见[外部资源表](#需要另外准备的资源)。
 
 ## 安装和检查
 
@@ -15,13 +15,28 @@
 | `01-02/` | `pixi install --locked -e mirna-qc` | `mirna-qc`，含 FastQC、MultiQC、SeqKit、Cutadapt |
 | `03a/`、`03b/`、`03c/`、`03d/` | 在每个所需目录内各执行 `pixi install --locked` | 默认环境。依次提供基因组工具、ncRNA 搜索、Bowtie 及 C++、可选来源诊断 |
 | `04/` | `pixi install --locked --all` | `mirna-core`、`mirna-shortstack`、`mirna-mirador`、`mirna-mirdp2`、`mirna-srnaminer` |
-| `05/`、`06/`、`07/` | 在各目录内分别执行 `pixi install --locked` | 05、07 用 Python 标准库。06 包含 miRScore、Bowtie、ViennaRNA、SAMtools、pysam |
+| `05/`、`06/`、`07/` | 在各目录内分别执行 `pixi install --locked` | 05、07 用 Python 标准库。06 包含 miRScore、Bowtie、ViennaRNA、SAMtools、pysam、strucVis 和 Ghostscript |
 | `08/` | `pixi install --locked` | R、DESeq2、apeglm、ggplot2、pheatmap。运行下方加载检查 |
 | `09/` | `pixi install --locked --all` | 默认 Python，另有 `mirna-targetfinder`、`mirna-psrobot`、`mirna-srnaminer` |
 | `10/` | `pixi install --locked --all` | 默认 Python、Java 8、Bowtie、ViennaRNA。`qc` 提供 fastp、FastQC、MultiQC |
 | `11/`、`12/` | 在各目录内分别执行 `pixi install --locked` | 11 用 Python 和 SciPy，12 用 Python 标准库 |
 
 [`install --locked`](https://pixi.prefix.dev/latest/reference/cli/pixi/install/) 检查清单与锁文件是否匹配。缓存完整时可加 `--offline`，缺包时需先配置可用的下载源。脚本使用 [`run --as-is`](https://pixi.prefix.dev/latest/reference/cli/pixi/run/) 运行已安装环境，避免计算节点重新求解。不要在已完成的项目里更新锁文件。04 的部分程序从模块下 `.pixi/envs/` 定位安装文件，请使用默认环境目录布局。
+
+04 在 `mirna-core` 中运行检查脚本，直接使用本模块 `.pixi/envs/mirna-shortstack/bin/gs` 解码和渲染。运行 `pixi run --as-is -e mirna-shortstack gs --version` 可确认锁定的 Ghostscript 10.08.0。应保留默认的项目内 Pixi 环境布局。无需给操作系统另装 PDF 工具。跨版本更换 PDF 后端或绘图工具时，要用真实的正常图、错配图及空白图重新验证解析。
+
+### 检查绘图工具
+
+在 `06/` 完成默认环境安装后，分别执行下列命令。应读到 ViennaRNA 2.8.0 和 Ghostscript 10.08.0。最后一项用合成前体测试真实绘图与核验程序，在独立测试副本运行。
+
+```bash
+pixi run --as-is RNAfold --version
+pixi run --as-is RNAplot --version
+pixi run --as-is gs --version
+pixi run --as-is python -B -m unittest -v test_plots
+```
+
+06a 在本次输出目录生成绘图工作副本。若版本、模板或 PDF 不符合约定，保留日志，按[核验说明](../06/README.md#结构图与覆盖图核验)排查。不要改写环境中安装的程序。
 
 ### 核对软件版本
 
@@ -40,7 +55,7 @@ command -v sbatch
 | 01–02 | Cutadapt 5.2、FastQC 0.12.1、SeqKit 2.10.1、MultiQC 1.33 | 预测工具由项目提供，验证与清洗均用同一版 Cutadapt |
 | 03a–03d | Bowtie 1.3.1、gffread 0.12.9、tRNAscan-SE 2.0.13、Infernal 1.1.5、Barrnap 0.9 | 03b 的筛选脚本由本环境 Perl 显式调用。03c 的 C++ 编译器也在本模块内 |
 | 04 | ShortStack 4.1.0、miRDeep-P2 1.1.4、sRNAminer 1.1.2 | miRador 用单独源码及 Python 3.7.13。各工具所需的 ViennaRNA 和 SAMtools 版本不同 |
-| 05–07 | Python 3.12.16、miRScore 0.3.7、pysam 0.24.0 | 评分与 BAM 核查使用 06 的环境 |
+| 05–07 | Python 3.12.16、miRScore 0.3.7、pysam 0.24.0 | 06 使用锁定的 strucVis 1.0.1 和 Ghostscript 10.08.0 绘图及复核。仅调整工作副本的输出段，保留安装目录和评分部分 |
 | 08 | R 4.4.3、DESeq2 1.46.0、apeglm 1.28.0 | 必须实际加载包，见下节 |
 | 09 | TargetFinder 1.7、sRNAminer 1.1.2 | 另编译的 FASTA 36.3.8g 仅供 sRNAminer 靶标步骤使用，保留 TargetFinder 自己的 FASTA |
 | 10 | fastp 1.4.0、Bowtie 1.3.1、ViennaRNA 2.7.2 | `qc` 用 Java 11，PAREsnip2 在默认环境用 Java 8 |
@@ -48,7 +63,7 @@ command -v sbatch
 
 ## 08 的 R 依赖
 
-在 `08/` 中测试实际加载，不能仅看安装退出码。
+在 `08/` 安装后测试实际加载。Pixi 可能跳过安装后脚本，即便锁文件校验和安装成功，R 仍可能缺少数据包。
 
 ```bash
 pixi run --as-is Rscript --vanilla -e 'library(DESeq2); library(apeglm); packageVersion("GenomeInfoDbData")'
@@ -59,6 +74,8 @@ pixi run --as-is Rscript --vanilla -e 'library(DESeq2); library(apeglm); package
 ```bash
 pixi run --as-is env PREFIX="$PWD/.pixi/envs/default" installBiocDataPackage.sh genomeinfodbdata-1.2.13
 ```
+
+恢复后应能加载两个包并显示 `1.2.13`。这一步只处理指定的数据包。若缺的是其他包、版本不符或无法获取原始数据包，请先保留报错信息，检查锁定环境与软件源。
 
 ## 需要另外准备的资源
 
@@ -80,6 +97,8 @@ pixi run --as-is env PREFIX="$PWD/.pixi/envs/default" installBiocDataPackage.sh 
 01a、02b、10a 启动 FastQC 时单独传入 `FONTCONFIG_USE_MMAP=false`。它关闭字体缓存文件的内存映射。该设置只传给 FastQC 子进程，无需修改个人环境或共享字体文件。见 [Fontconfig 官方环境变量说明](https://fontconfig.pages.freedesktop.org/fontconfig/fontconfig-user.html)。若仍出现 JVM 原生错误、进程被信号终止或多份样本同时提示工具故障，先查作业日志和节点。保留数据，避免根据这次运行判定样本质量。
 
 ## 单步提交与失败处理
+
+以 [01a](../01-02/01a_raw_qc.slurm) 为例，作业从 `01-02/` 提交，输出日志为 `logs/01a.<作业号>.log`。即使作业成功，也要在 `01a_raw_qc/raw_qc_summary.tsv` 核对文库记录。04 的数组上限读取本次 `inputs/samples.tsv` 的数据行数，10 的逐库参数取自 `libraries.tsv` 的 `library` 列。见 [04 数组命令](../04/README.md#每次单独提交一个步骤)和 [10 单库命令](../10/README.md#独立作业)。
 
 1. 在模块目录执行该步的 `sbatch` 命令。提交成功只代表任务已入队。
 2. 查看 `logs/` 和调度器退出状态。集群启用作业记账时，用 `sacct -j JOB_ID -o JobID,State,ExitCode,Elapsed,MaxRSS`，将 `JOB_ID` 换成实际编号。数组任务还要逐项查看退出码。确认该步必要文件齐全，再决定是否提交下一步。脚本不会自动触发下游。

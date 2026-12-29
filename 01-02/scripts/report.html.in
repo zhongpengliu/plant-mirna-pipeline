@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>植物 small RNA · 01–02 清洗验收 | v2.14.5</title>
+<title>植物 small RNA · 01–02 清洗验收 | v2.14.7</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f7f3;color:#182f33;font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
 nav,main,footer{width:min(1160px,94%);margin:auto}nav{display:flex;align-items:center;padding:18px 0;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -26,7 +26,7 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;color:#086657}.li
 </style>
 </head>
 <body>
-<nav><b>PLANT small RNA　/　v2.14.5</b><div><a href="#release">放行</a><a href="#samples">样本</a><a href="#breakdown">读段去向</a><a href="#qc">质控</a><a id="compareLink" href="#compare">两版对照</a></div></nav>
+<nav><b>PLANT small RNA　/　v2.14.7</b><div><a href="#release">放行</a><a href="#samples">样本</a><a href="#breakdown">读段去向</a><a href="#qc">质控</a><a id="compareLink" href="#compare">两版对照</a></div></nav>
 <main>
 <header>
 <div class="eyebrow">01–02　/　RAW DATA → CLEAN DATA</div>
@@ -66,7 +66,7 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;color:#086657}.li
 <div class="links" id="qcLinks"></div>
 </section>
 <section id="compare" hidden>
-<div class="head"><h2>基线与 v2.14.5 对照</h2><span id="verdict"></span></div>
+<div class="head"><h2>基线与 v2.14.7 对照</h2><span id="verdict"></span></div>
 <p id="checkText" class="sub"></p><div class="wrap" id="delta"></div>
 <details><summary>逐项过滤数量</summary><div id="details" class="wrap"></div></details>
 <div class="links"><a href="../02_compare/decisions.tsv">逐样本决策来源</a><a href="../02_compare/fastq.tsv">FASTQ 全文对照</a><a href="../02_compare/counts.tsv">逐项计数</a><a href="../02_compare/tables.tsv">各表核对范围</a><a href="../02_compare/reports.tsv">软件报告</a><a href="../02_compare/differences.tsv">新版新增证据</a></div>
@@ -184,9 +184,9 @@ if(d.compare){
     const state=stage=>flag(fq.find(t=>t.stage===stage)?.status||"FAIL");
     return [safe(r.sample),fmt(c.old),fmt(c.new),fmt(c.delta),flag(list.every(t=>t.status==="PASS")?"PASS":"FAIL"),state("adapter"),state("clean")];
   });
-  table("delta",["样本","基线 Clean","v2.14.5 Clean","差值","去向计数","中间 FASTQ","最终 FASTQ"],delta);
+  table("delta",["样本","基线 Clean","v2.14.7 Clean","差值","去向计数","中间 FASTQ","最终 FASTQ"],delta);
   const fields={raw:"原始",untrimmed:"未命中接头",adapter_reads:"命中接头",too_short:"过短",too_long:"过长",eligible:"长度合格",fail_N:"含 N",fail_AER:"AER 超限",clean:"最终保留"};
-  table("details",["样本","指标","基线","v2.14.5","差值"],counts.map(t=>[safe(t.sample),fields[t.metric],fmt(t.old),fmt(t.new),fmt(t.delta)]));
+  table("details",["样本","指标","基线","v2.14.7","差值"],counts.map(t=>[safe(t.sample),fields[t.metric],fmt(t.old),fmt(t.new),fmt(t.delta)]));
 }else $("compareLink").hidden=true;
 </script>
 </body>

@@ -4,6 +4,7 @@ import csv
 from pathlib import Path
 
 from cohort import cohort, samples, select
+from check_structures import check_structures
 from readers import Arm, Call, Genome, mirdp2, mirador, shortstack, srnaminer, table
 
 TOOLS = ("ShortStack", "miRador", "miRDeep-P2", "sRNAminer")
@@ -65,6 +66,9 @@ def main():
     out = Path("predictions") / folder
     if out.exists():
         raise FileExistsError(out)
+    # 独立提交汇总时重新读原图，防止上次出图失败或文件后来丢失。旧版目录仅作历史比较。
+    if not args.legacy:
+        check_structures(Path("shortstack") / folder / "run")
     expected = {r["sample"]: int(r["clean"]) for r in table("inputs/samples.tsv")}
     if args.legacy:
         clean = args.legacy.parent/"02_trim_clean/results/clean_stats.tsv"

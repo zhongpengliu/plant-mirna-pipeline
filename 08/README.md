@@ -28,6 +28,11 @@ pixi run --as-is env PREFIX="$PWD/.pixi/envs/default" installBiocDataPackage.sh 
 
 **需要 P1 时，在 09d 之前完成 08d、08f 和 08g。** `08e/stability.tsv` 是绘图用的基础检查。09d 只读取 08g 的跨情景汇总。缺少充分重复或参照时可省略 08f–08g，保留主分析与可用的 P2–P4 证据。
 
+### 交给 [09](../09/README.md) 的结果
+
+- `08a/eligibility.tsv` 标注每条序列是否进入检验。09a 还从 07a 获取完整序列。只传显著名单会漏掉与其他候选共享切点的序列。
+- 09d 读取 `08c/all.tsv`，按 `sequence_id` 与 `comparison` 核对各比较方向。可选的 `08d/all.tsv` 提供 `clean_depth` 情景，`normalization/stability.tsv` 提供跨情景结果。已提供的表若缺行或与主表冲突，应修正源步骤，不能把缺行填为稳定。
+
 ### 输入与方向
 
 - 使用 `../07/07b/counts.tsv` 的全长同序整数计数，按 `sequence_id` 连接 `../07/07a/mirna_sequences.tsv`，按样本名连接 `../07/07c/summary.tsv`。08b 在模型内给各组使用不同代号，输出始终保留输入组名。

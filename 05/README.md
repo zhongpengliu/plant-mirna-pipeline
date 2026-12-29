@@ -48,6 +48,8 @@
 
 ID 仅在本次运行中关联。跨项目或跨版本匹配必须使用相同参考、坐标和完整序列。
 
+**交给 [06](../06/README.md)**　以 `05c/id_map.tsv` 的 `mirscore_id` 为准，`hairpin.fa` 每窗一条同名记录，`mature.fa` 对应两条后缀为 `-5p` 和 `-3p` 的记录，再用 `duplex_id` 回到 `05b/duplex.tsv`。逐对检查是否有可提交窗口，无窗口的双臂须能在 `05c/not_exported.tsv` 追溯原因。整批没有可提交窗口时不能运行 06a，不能把未评分的双臂算作评分失败。
+
 ## 可选历史对照
 
 仅在同物种、同一组装、04 已读入同批历史候选且保留 legacy 列时，另行运行 `sbatch compare_legacy.slurm ../baseline/05_consensus/results_v3`。旧目录需有 02_verified.tsv、03_locus_members.tsv 和 mirscore_input/id_map.tsv。该入口适用于旧项目的双臂格式，不是通用输入要求。

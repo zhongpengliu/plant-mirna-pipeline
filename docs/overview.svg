@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1884" viewBox="0 0 1120 1884" role="img" aria-labelledby="title desc">
 <title id="title">植物 small RNA 分析技术路线</title>
-<desc id="desc">单端 small RNA 经 01a 质控。01b 由 A 提名、B 锁定、C 验证，同查读段及参考种类的支持，02 分库放行或隔离。03a 分开登记核基因组、基因 GFF3、可选的重复及转座子区间 GFF 和配套的家族共识 FASTA。04 四款软件的候选取并集，交集只作统计。05 保留双臂不同边界，06 对前体窗口做 miRScore 验证并逐库复核。07 生成整数矩阵，可选 07d 分类重复家族。08–09 检验差异、预测靶标。有降解组和功能注释时继续至 12 交付离线报告。</desc>
+<desc id="desc">单端 small RNA 经 01a 质控。01b 由 A 提名、B 锁定、C 验证，同查读段及参考种类的支持，02 分库放行或隔离。03a 分开登记核基因组、基因 GFF3、可选的重复及转座子区间 GFF 和配套的家族共识 FASTA。04 四款软件的候选取并集，交集只作统计。05 保留双臂不同边界，06 对前体窗口做 miRScore 验证，核对图件并逐库复核。07 生成整数矩阵，可选 07d 分类重复家族。08–09 检验差异、预测靶标。有降解组和功能注释时继续至 12 交付离线报告。</desc>
 <style>
   text{font-family:Arial,"PingFang SC","Microsoft YaHei","Source Han Sans SC","Noto Sans CJK SC","WenQuanYi Micro Hei",sans-serif}
   .heading{font-weight:700;font-size:43px}
@@ -18,7 +18,7 @@
 <path d="M18 0H1102Q1120 0 1120 18V143H0V18Q0 0 18 0Z" fill="#ECF6F2" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/>
 <text class="meta" x="46" y="37" text-anchor="start" fill="#086959">PLANT miRNA PIPELINE</text>
 <path d="M298 23L298 40" fill="none" stroke="#9FBCB6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="meta" x="316" y="37" text-anchor="start" fill="#086959">v2.14.5</text>
+<text class="meta" x="316" y="37" text-anchor="start" fill="#086959">v2.14.7</text>
 <text class="heading" x="43" y="91" text-anchor="start" fill="#142E39">植物 small RNA 分析技术路线</text>
 <text class="body" x="47" y="126" text-anchor="start" fill="#3E5560">从单端 FASTQ 到 miRNA 调控网络</text>
 <g id="leaf-and-rna">
@@ -89,8 +89,8 @@
 <circle cx="69" cy="1014" r="24" fill="#175BA0"/>
 <text class="num" x="69" y="1021" text-anchor="middle" fill="#FFFFFF">06</text>
 <text class="step" x="116" y="1013" text-anchor="start" fill="#142E39">miRScore 验证与证据分级</text>
-<text class="body" x="116" y="1046" text-anchor="start" fill="#3E5560">对每个可提交的前体窗口评分，再逐库核查</text>
-<text class="body" x="116" y="1076" text-anchor="start" fill="#3E5560">双臂读段、加工精确度和基因组定位。</text>
+<text class="body" x="116" y="1046" text-anchor="start" fill="#3E5560">逐窗评分。按最终表核对双臂图与覆盖图。</text>
+<text class="body" x="116" y="1076" text-anchor="start" fill="#3E5560">逐库核查加工与定位，按精确双臂分级。</text>
 </g>
 <g id="step-07">
 <path d="M69 1153L69 1279" fill="none" stroke="#90A7AE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
@@ -156,7 +156,7 @@
 </g>
 <g id="discovery">
 <rect x="116" y="649" width="230" height="50" rx="9" fill="#F3F8FD" stroke="#A7C8E5" stroke-width="1.6"/>
-<text class="out" x="231" y="681" text-anchor="middle" fill="#175BA0" style="font-size:23px">ShortStack</text>
+<text class="out" x="231" y="681" text-anchor="middle" fill="#175BA0" style="font-size:20px">ShortStack · 逐图核验</text>
 <path d="M231 700L231 719" fill="none" stroke="#688FB5" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="360" y="649" width="230" height="50" rx="9" fill="#F3F8FD" stroke="#A7C8E5" stroke-width="1.6"/>
 <text class="out" x="475" y="681" text-anchor="middle" fill="#175BA0" style="font-size:23px">miRador</text>

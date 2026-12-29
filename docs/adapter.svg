@@ -12,7 +12,7 @@ text{font-family:Arial,"PingFang SC","Microsoft YaHei","Source Han Sans SC","Not
 </defs>
 <rect width="1160" height="1250" fill="#fff" rx="18"/>
 <path fill="#ecf6f2" d="M0 18Q0 0 18 0H1142Q1160 0 1160 18V123H0Z"/>
-<text x="42" y="40" class="k green">PLANT miRNA PIPELINE　 /　 01–02　 /　 v2.14.5</text>
+<text x="42" y="40" class="k green">PLANT miRNA PIPELINE　 /　 01–02　 /　 v2.14.7</text>
 <text x="42" y="92" class="title">单端 small RNA 从原始读段到逐库放行</text>
 <text x="1116" y="91" class="b green" text-anchor="end">每份文库单独判定</text>
 <rect x="40" y="150" width="1080" height="100" rx="14" class="box"/>

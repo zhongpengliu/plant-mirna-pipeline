@@ -9,6 +9,8 @@
 
 输出已存在会停止。报告不需要历史名单。`report.html` 内嵌本次研究数据，按本地结果管理，公开分享前应另做脱敏。用 `pixi run --as-is python -B -m unittest -v` 可检查去重、空结果与防覆盖。
 
+**保留上游输入**　12b 除了读取 `12a/`，还会回读同批 06–11 的汇总和 [10d](../10/README.md) 的逐库峰数据。生成网页后才可脱离运行目录浏览。网页和正式表都包含项目结果，须与通用源码分开存放。
+
 ## 交付前核对
 
 1. 从 `12a/primary_pairs.tsv` 的 `best_priority` 和 `best_comparison` 出发，回查 `12a/validation_priority.tsv` 的同一比较、序列和基因。跨比较汇总没有保留每个方向的全部细节。

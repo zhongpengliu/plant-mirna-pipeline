@@ -1,9 +1,38 @@
 """06a 准备 05c 的原始评分窗口、04 全库清单及 clean FASTQ 链接。"""
 import re
 from pathlib import Path
-from shutil import copyfile
+from shutil import copyfile, which
 
 from tables import fasta, indexed, write
+
+
+def scoring_copy(folder):
+    """从 Pixi 生成只调整出图的工作副本。评分、覆盖深度和结构算法保持原样。"""
+    # 0.3.7 无关闭 RNAplots 的选项。避免修改共享 Pixi 环境或让两套绘图器同时写文件。
+    program = Path(which("miRScore")).read_text()
+    begin = "    #Create RNAplots depicting MIRNA loci\n"
+    end = "#Remove unecessary files and move to output directory\n"
+    if ("version = '0.3.7'\n" not in program or
+            program.count(begin) != 1 or program.count(end) != 1):
+        raise ValueError("miRScore 版本或绘图段不受支持，请检查 06 的 Pixi 锁定环境")
+    before, plots = program.split(begin)
+    legacy, after = plots.split(end)
+    if ('swap_mirnas("Results.csv")' not in before or "run_rnaplot(" not in legacy
+            or "cleanup_directories()" not in after):
+        raise ValueError("miRScore 绘图边界已变，停止准备")
+    # strucVis 原生图注固定在结构内部。左栏只放图注，右侧等比放置原图。
+    vis = Path(which("strucVis")).read_text()
+    marker = r'print PSOUT "$legend_string\n";'
+    layout = r'print PSOUT "gsave -48 0 translate\n$legend_string\ngrestore 185 108 translate 0.82 0.82 scale\n";'
+    if ("my $version = '1.0.1';" not in vis or vis.count(marker) != 1 or
+            before.count('cmd="strucVis -b ') != 2):
+        raise ValueError("strucVis 版本或绘图命令不符")
+    with (folder/"strucVis_layout.pl").open("x") as out:
+        out.write(vis.replace(marker, layout))
+    # miRScore 在输出目录 mirscore/ 内调用绘图程序。
+    before = before.replace('cmd="strucVis -b ', 'cmd="perl ../strucVis_layout.pl -b ')
+    with (folder/"miRScore_scoring.py").open("x") as out:
+        out.write(before + "    # RNAplots: see plot_arms.py after scoring.\n" + end + after)
 
 
 def prepare():
@@ -53,3 +82,4 @@ def prepare():
 
 if __name__ == "__main__":
     prepare()
+    scoring_copy(Path("06a"))

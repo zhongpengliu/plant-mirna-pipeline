@@ -37,6 +37,8 @@
 
 运行中保持样本表和配置不变。若需旧版对照，先完成下表中的可选比较。首次生成离线报告使用 `pixi run --as-is -e mirna-qc python -B scripts/02_report.py`。打开 `02_report/index.html` 查看。放行表列全部样本，汇总只计入 PASS。各步骤均不启动下一步。
 
+**交给 [03c](../03c/README.md) 和 [04](../04/README.md)**　以 `release.tsv` 的 `sample` 作为文库标识。两步应使用同一批 PASS 文库，文件按 `clean_fastq` 定位，记录数与 `clean` 一致。没有通过的文库时停在 02。部分文库隔离时，按实际通过的 `group` 和 `replicate` 核对实验设计，不能沿用原始样本数。
+
 ## 关键规则
 
 - 01a 核对交付方 md5.txt（如有）、gzip、FASTQ 结构、Phred+33、SeqKit、FastQC 和样本计数。没有交付清单时不声称已验证交付一致性。

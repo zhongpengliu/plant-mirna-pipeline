@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1500" viewBox="0 0 1120 1500" role="img" aria-labelledby="title desc">
+<title id="title">植物 miRNA 候选的图件核验与证据分级</title>
+<desc id="desc">04 逐组合核对 ShortStack 的 MIRNA=Y 簇。05c 提交前体窗口。06a 官方评分有结构的窗口无论 Pass 或 Fail 均须核查双臂图与覆盖图，指定无效结构单列。图件异常停止。06b 重读原图并核对逐库证据。06c 按双臂分级，07 分开报告序列和位点。图示为虚构前体。</desc>
+<style>
+  text{font-family:Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","WenQuanYi Micro Hei",sans-serif;fill:#193743}
+  .headline{font-weight:700;font-size:44px}
+  .step{font-size:27px;font-weight:700}
+  .label{font-size:23px;font-weight:650}
+  .body{font-size:22px;fill:#365362}
+  .small{font-size:19px;fill:#49636f}
+  .tag{font-size:18px;font-weight:700;letter-spacing:1.5px;fill:#086959}
+  .file{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:19px;fill:#15568e}
+  .green{fill:#066755}.blue{fill:#15568e}.orange{fill:#994800}
+  .rule{stroke:#ccdfe3;stroke-width:2}
+  .line{stroke:#819fa9;stroke-width:3;fill:none}
+</style>
+<rect width="1120" height="1500" fill="#fff"/>
+<rect width="1120" height="134" rx="16" fill="#eaf6f1"/>
+<text class="tag" x="40" y="39">PLANT miRNA PIPELINE  /  04–07</text>
+<text class="tag" x="1080" y="39" text-anchor="end">v2.14.7</text>
+<text class="headline" x="38" y="97">从结构图核验到候选分级</text>
+<text class="body green" x="1080" y="94" text-anchor="end">逐簇 → 逐窗 → 逐库 → 精确双臂</text>
+
+<g id="shortstack">
+ <text class="step blue" x="40" y="187">04　ShortStack 逐簇核对</text>
+ <text class="file" x="1080" y="185" text-anchor="end">shortstack/&lt;组合&gt;/structure_check.tsv</text>
+ <text class="body" x="40" y="229">各文库组合使用独立工作目录。按预测表中 MIRNA=Y 的簇核对序列、坐标、折叠文本及 PDF。</text>
+ <text class="body" x="40" y="265">本次结果汇总前重读原图。四款软件的完整双臂取并集，交集只作统计。</text>
+ <path class="rule" d="M40 296H1080"/>
+</g>
+<g id="window">
+ <text class="step blue" x="40" y="346">05c　准备评分窗口</text>
+ <text class="file" x="1080" y="345" text-anchor="end">hairpin.fa  ·  mature.fa  ·  id_map.tsv</text>
+ <text class="body" x="40" y="389">同一双臂可有多个前体窗口。以 mirscore_id 追溯窗口，按 duplex_id 关联双臂。</text>
+ <path class="line" d="M560 406V437m-7 -8l7 8 7 -8"/>
+</g>
+<g id="score">
+ <rect x="40" y="450" width="1040" height="102" rx="12" fill="#13588a"/>
+ <text class="step" style="fill:white" x="64" y="493">06a　miRScore 按窗口评分</text>
+ <text class="file" style="fill:white" x="1056" y="492" text-anchor="end">miRScore_results.csv  ·  reads.csv</text>
+ <text class="body" style="fill:white" x="64" y="530">有结构的窗口无论评分为 Pass 或 Fail，都应有两张图。逐一检查原件。</text>
+ <path class="line" d="M560 552V576H292V597m-7 -8l7 8 7 -8 M560 576H828V597m-7 -8l7 8 7 -8"/>
+</g>
+<g id="arms">
+ <rect x="40" y="609" width="504" height="294" rx="14" fill="#f2f7fc" stroke="#b5cfe4" stroke-width="2"/>
+ <text class="label blue" x="64" y="652">双臂图 · RNAplots</text>
+ <text class="small" x="520" y="651" text-anchor="end">示意</text>
+ <circle cx="135" cy="697" r="8" fill="#ff8000"/><text class="small" x="153" y="703">mSeq</text>
+ <circle cx="299" cy="697" r="8" fill="#0080ff"/><text class="small" x="317" y="703">msSeq</text>
+ <path d="M129 741Q143 737 160 745H316Q331 738 344 745H369C458 688 458 841 369 781H344Q331 789 316 781H160Q143 789 129 785" fill="none" stroke="#74919d" stroke-width="5" stroke-linecap="round"/>
+ <path d="M181 745v36m18 0v-36m18 0v36m18 0v-36m18 0v36m18 0v-36m18 0v36m18 0v-36" stroke="#99afb7" stroke-width="2.5"/>
+ <path d="M170 745H310" stroke="#0080ff" stroke-width="11" stroke-linecap="round"/>
+ <path d="M174 781H314" stroke="#ff8000" stroke-width="11" stroke-linecap="round"/>
+ <text class="small" x="80" y="750">5p</text><text class="small" x="80" y="791">3p</text>
+ <text class="body" x="64" y="844">橙蓝按最终评分表标注，核对前体坐标。</text>
+ <text class="body" x="64" y="879">mSeq 可在任一臂，图中示例位于 3p。</text>
+</g>
+<g id="coverage">
+ <rect x="576" y="609" width="504" height="294" rx="14" fill="#f0f8f5" stroke="#a1d4c0" stroke-width="2"/>
+ <text class="label green" x="600" y="652">覆盖图 · strucVis</text>
+ <text class="small" x="1056" y="651" text-anchor="end">示意</text>
+ <rect x="628" y="691" width="20" height="22" fill="#086959"/><rect x="628" y="713" width="20" height="22" fill="#38a086"/>
+ <rect x="628" y="735" width="20" height="22" fill="#81c7b3"/><rect x="628" y="757" width="20" height="22" fill="#c2e6d8"/>
+ <text class="small" x="662" y="709">高</text><text class="small" x="662" y="778">低</text>
+ <path class="rule" d="M715 680V798"/>
+ <path d="M755 719H927C1005 661 1005 851 927 766H755" fill="none" stroke="#a2c6be" stroke-width="6" stroke-linecap="round"/>
+ <path d="M784 719v47m24 0v-47m24 0v47m24 0v-47m24 0v47m24 0v-47" stroke="#acc6c1" stroke-width="2.5"/>
+ <path d="M773 719H910M773 766H910" fill="none" stroke="#74bda6" stroke-width="15" stroke-dasharray="12 5"/>
+ <path d="M790 766H894" stroke="#086959" stroke-width="15" stroke-dasharray="12 5"/>
+ <text class="body" x="600" y="844">左侧放深度色标与图注，右侧保留结构。</text>
+ <text class="body" x="600" y="879">颜色只表示覆盖深度，实际配色见原图。</text>
+</g>
+<g id="inspection">
+ <path class="line" d="M292 903V929H828V903 M560 929V952m-7 -8l7 8 7 -8"/>
+ <text class="step" x="40" y="999">06a　核对原图与评分表</text>
+ <text class="file" x="1080" y="997" text-anchor="end">06a/structure_check.tsv</text>
+ <text class="body" x="40" y="1044">每个窗口各核对一次 RNAplots 和 strucVis。score 记录生物学评分，status 记录图件状态。</text>
+ <rect x="40" y="1071" width="1040" height="120" rx="12" fill="#fff6e8"/>
+ <text class="label green" x="64" y="1113">PASS</text>
+ <text class="body" x="64" y="1157">应出图且核验通过</text>
+ <path d="M316 1095V1167 M748 1095V1167" stroke="#dfc89f" stroke-width="2"/>
+ <text class="label orange" x="344" y="1113">NOT_DRAWN</text>
+ <text class="body" x="344" y="1157">明确无效结构、评分 Fail 且无计数</text>
+ <text class="label" style="fill:#a23722" x="776" y="1113">FAIL</text>
+ <text class="body" x="776" y="1157">保留异常原件，停止该步</text>
+</g>
+<g id="decision">
+ <text class="step green" x="40" y="1252">核验完成且无图件错误后，分步提交</text>
+ <text class="label green" x="40" y="1303">06b</text>
+ <text class="body" x="131" y="1303">重读原图。按窗口和文库核对双臂读数、加工精确度及定位证据。</text>
+ <text class="label green" x="40" y="1351">06c</text>
+ <text class="body" x="131" y="1351">按精确双臂整合证据，逐库投票判定优势臂。图例与投票结果可以不同。</text>
+ <text class="label green" x="40" y="1399">07</text>
+ <text class="body" x="131" y="1399">分开报告序列与位点证据。同一完整序列在每个文库只计一次原始丰度。</text>
+ <path class="rule" d="M40 1430H1080"/>
+ <text class="small" x="40" y="1471">可选反向对照独立评分、核图，不与主顺序合并取优。每步完成即停。</text>
+ <text class="tag" x="1080" y="1471" text-anchor="end">图件核验</text>
+</g>
+</svg>

@@ -27,7 +27,9 @@
 
 脚本发现已有输出会停止。10c 额外核对 Java 内部错误、有效输入数与记录结构。10d 双向比对全部标签位置和丰度，需要保留 10b 的 hits.bwt 和 10c 的 align 至核验结束。Bowtie 输出第七列只用于诊断，定位数由全部实际命中计算。默认需 GNU sort 及可用临时空间。
 
-**交给 11–12**　以 `10e/cleavage_sites.tsv` 的 `library` 和 `genomic_bond` 查峰，以 `10e/cleavage_candidates.tsv` 查可解释该峰的候选，以 `10e/degradome_evidence.tsv` 查软件记录。保留 10d 各库的峰数据供 12 展示。`record_id` 仅在本次输出内追溯，跨运行需按文库、成熟序列、转录本和切点对齐。
+**交给 [11](../11/README.md) 与 [12](../12/README.md)**　以 `10e/cleavage_sites.tsv` 的 `library` 和 `genomic_bond` 查峰，以 `10e/cleavage_candidates.tsv` 查可解释该峰的候选，以 `10e/degradome_evidence.tsv` 查软件记录。保留 10d 各库的峰数据供 12 展示。`record_id` 仅在本次输出内追溯，跨运行需按文库、成熟序列、转录本和切点对齐。
+
+**验收范围**　对照 `libraries.tsv` 核对 `10e/summary.tsv` 的文库与分组。关键区别是同一标签可以有多个定位，同一切割键也可对应多个成熟序列。前者核对全部命中和唯一支持，后者在候选表保留所有解释。不要从候选表按行相加恢复峰高。
 
 ## 固定口径
 

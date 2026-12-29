@@ -15,7 +15,7 @@
 </style>
 <rect width="500" height="1824" fill="#fff" rx="15"/>
 <path d="M0 111V15Q0 0 15 0H485Q500 0 500 15V111Z" fill="#ECF6F2"/>
-<text x="20" y="31" class="meta" text-anchor="start" fill="#086959">PLANT miRNA PIPELINE   /   v2.14.5</text>
+<text x="20" y="31" class="meta" text-anchor="start" fill="#086959">PLANT miRNA PIPELINE   /   v2.14.7</text>
 <text x="18" y="72" class="heading" text-anchor="start" fill="#142E39">植物 small RNA 分析技术路线</text>
 <text x="20" y="98" class="bio" text-anchor="start" fill="#3E5560">单端 FASTQ   →   miRNA 调控网络</text>
 <g transform="translate(109 -6) scale(.35)"><g id="leaf-and-rna">
@@ -72,7 +72,7 @@
 <text x="43" y="607" class="num" text-anchor="middle" fill="white">04</text>
 <text x="85" y="600" class="step" text-anchor="start" fill="#142E39">四款软件独立预测</text>
 <text x="85" y="630" class="body" text-anchor="start" fill="#415561">ShortStack、miRador、miRDeep-P2</text>
-<text x="85" y="656" class="body" text-anchor="start" fill="#415561">和 sRNAminer 预测同批文库</text>
+<text x="85" y="656" class="body" text-anchor="start" fill="#415561">和 sRNAminer，核验结构图</text>
 <rect x="81" y="672" width="399" height="52" rx="9" fill="#164F84"/>
 <text x="96" y="705" class="body" text-anchor="start" fill="white">取并集进入 05，保留单软件候选</text>
 <rect x="81" y="733" width="399" height="50" rx="9" fill="#F8FAFC" stroke="#91A7B9" stroke-width="1.6" stroke-dasharray="6 4"/>
@@ -90,7 +90,7 @@
 <circle cx="43" cy="912" r="22" fill="#175BA0"/>
 <text x="43" y="919" class="num" text-anchor="middle" fill="white">06</text>
 <text x="85" y="912" class="step" text-anchor="start" fill="#142E39">miRScore 逐窗口验证</text>
-<text x="85" y="942" class="body" text-anchor="start" fill="#415561">逐库核查双臂加工与定位，再分级</text>
+<text x="85" y="942" class="body" text-anchor="start" fill="#415561">核对两类图，逐库验证后按双臂分级</text>
 </g>
 <g id="step-07">
 <path d="M43 1019V1163m-6 -7 6 7 6 -7" fill="none" stroke="#8199A3" stroke-width="2.5" stroke-linejoin="round"/>

@@ -24,18 +24,34 @@
 | 00 完成 | `sbatch --array="1-${n}%3" 03_align.slurm` | ShortStack 的 `shortstack/aligned/<样本>/`，各库 BAM、CSI 和比对统计 |
 | 00 完成 | `sbatch 04_mirador.slurm` | `mirador/all/run/finalAnnotatedCandidates.csv`、summary.txt 及 libs/ |
 | 02 完成 | `sbatch 05_srnaminer.slurm` | `srnaminer/all/run/miRNA_identification/` 内的逐库表、最终 XLS 文本表及 GFF3 |
-| 03 完成 | `sbatch 06_shortstack.slurm` | `shortstack/all/run/` 的 Results.txt、Counts.txt 和 mir.fasta |
+| 03 完成 | `sbatch 06_shortstack.slurm` | `shortstack/all/structure_check.tsv`、`run/` 的 Results.txt、Results.gff3、mir.fasta、strucVis 和多库 Counts.txt |
 | 01、04、05、06 全部成功 | `sbatch 07_collect.slurm` | `predictions/all/counts.tsv`、calls.tsv、libraries.tsv |
 | 07 完成 | `sbatch 08_compare.slurm` | 全样本四工具比较，输出到 `comparison/` |
 | 08 与 03c 注释完成 | `sbatch 09_evidence.slurm` | `evidence/sequence_reads.tsv`，05b 必读的完整臂序列和逐库计数 |
 
 00–09 是 **04 目录内的任务编号**。提交前查看依赖任务的 Slurm 退出码及日志。每个软件的临时文件可能远大于 FASTQ，尤其是 miRDeep-P2 的全命中比对文件。先确认存储空间和作业额度。不要在登录节点全量运行。
 
+### 并发出图与独立复查
+
+从 `04/` 提交。每个组合独占 `shortstack/<组合>/`，已有目录立即停止。脚本在该目录启动 ShortStack，保持基因组、BAM 和输出的绝对路径。strucVis 调用 RNAfold 时在当前目录读写固定名 `rna.ps`。只改变 `--outdir` 或 `TMPDIR` 无法隔离此文件。并发时每个组合仍使用相同的原生线程数和预测参数。
+
+该子进程将 Ghostscript 页面设为 792 × 792 点，容纳 ViennaRNA 的 700 点画布，避免较宽结构在默认纸张边缘被裁。此设置只影响绘图，不传递给其他步骤。
+
+本目录的 `06_shortstack.slurm` 检查所有 `MIRNA=Y` 位点。先核对 Results.txt、GFF3 发夹与 mir.fasta，并按链向校对双臂与前体。随后读取同名 `strucVis/<ID>.txt` 和 `<ID>.ps.pdf`，检查坐标、链向、簇名、前体序列和文本折叠串。用锁定的 Ghostscript 渲染单页并按绘制顺序读取 5′ 后的碱基，逐碱基核对前体。本目录的 `07_collect.slurm` 收集当前组合时再次读原件，防止单独提交时漏过上次失败或后续损坏。
+
+核查表的 `locus` 是原生簇名，`location` 为 1-based 闭区间及 plus/minus，`nt` 为前体长度，`status` 和 `reason` 记录逐图结果。合法零 Y 且没有多余图件时只写表头。缺图、空白、错配、多余文件和渲染失败都使该组合非零退出。若源表缺失或相互矛盾，建表前即停止，检查 Slurm 日志。保留失败现场，在新工作目录重做受影响组合。不要删去候选或借用另一组合的图。图件检查不产生评分。
+
+只读复查全样本可在计算节点单独运行下行命令。留一时用实际的 `without_<样本名>` 代替 `all`。省略 `--report` 不写文件，如需另存须指定新路径。
+
+```bash
+pixi run --as-is -e mirna-core python -B check_structures.py shortstack/all/run
+```
+
 ### 可选的留一与历史对照
 
 做留一时先完成所有组合的 07，再统一提交一次 08。对每个要单独排除的样本，分别给 04、05、06、07 的提交命令添加 `--omit 样本名`。每次只省略一个，全部写入对应的 `without_样本名` 子目录。01–03 逐库运算与组合无关，只做一次。每次联合预测都从入选文库重新计算。ShortStack 共享其逐库 BAM，包括相同的多重比对权重。miRDeep-P2 留一直接使用其余文库的独立结果。
 
-同样本、同组装的历史结果可用 `sbatch 07_collect.slurm --legacy ../baseline/modules/04_discovery` 单独读取。此兼容入口只支持旧项目的目录布局、同版原生结果和同级 `02_trim_clean/results/clean_stats.tsv`。常规流程不依赖历史目录。
+同样本、同组装的历史结果可用 `sbatch 07_collect.slurm --legacy ../baseline/modules/04_discovery` 单独读取。此兼容入口只支持旧项目的目录布局、同版原生结果和同级 `02_trim_clean/results/clean_stats.tsv`。只比较历史候选，不认证其附图。常规流程不依赖历史目录。
 
 例如分别留出 X、Y、Z 并完成旧版核对后，运行 `sbatch 08_compare.slurm --omit X Y Z --legacy`。没有旧版时省去 `--legacy`。没有留一时省去 `--omit` 及其后样本名。
 
@@ -66,10 +82,12 @@
 - `agreement.tsv` 统计恰有 1、2、3、4 款软件支持的数量。`overlap.tsv` 两两比较。`changes.tsv` 从左到右读，only_left 为减少，only_right 为新增，kept_left_pct 是交集除以左集，jaccard_pct 是交集除以并集。
 - `lost_support.tsv` 将某工具或工具并集留一后未再报告的臂序列，与被省略样本、其他样本、同组其余样本的 03c 完整序列 reads 数并列。无匹配可来自切剪长度范围、异构体或仅由结构推断的另一臂。多重比对时全长同序 reads 不能唯一归到某一前体。
 
-[返回总览](../README.md) · [输入与输出](../docs/inputs-outputs.md) · [Pixi 环境](../docs/pixi.md)
-
 ### 重复运行与格式检查
 
 读取 ShortStack 的 `mir.fasta` 时只拼接同一标题下的行。核对 Y 簇、前体、成熟臂与另一臂的编号、方向和区间。拒绝缺臂、重复或长度不符的记录。原始 FASTA 原样保留。
 
 `compat/miRDP2_order.patch` 只应用于各文库的独立脚本副本。成熟体仍按丰度降序选择，发夹上的读段仍按起点升序排列。完全并列时按原始 read ID 字典序排列。此 ID 来自按序列排序的折叠记录，不能把定序当作某个候选更可信的证据。补丁应用失败时检查软件版本，停止本库。
+
+**交接检查**　本目录的 00–09 都是 04 内部作业。[05](../05/README.md) 需要四款工具原件和 07–09 的汇总表。[06](../06/README.md) 还要使用 `inputs/reads/`、`predictions/all/libraries.tsv`、逐库 BAM 与索引。仅复制候选表无法复查原始证据。
+
+[返回总览](../README.md) · [图件核验路线](../docs/structure.svg) · [输入与输出](../docs/inputs-outputs.md) · [Pixi 环境](../docs/pixi.md)

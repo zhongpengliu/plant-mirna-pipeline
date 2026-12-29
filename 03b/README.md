@@ -29,7 +29,7 @@ miRBase 的前体关联按同物种名称和成熟体全长包含关系推定，
 
 ## 03b-2　其他 ncRNA 与本物种参考
 
-若手里只有原始家族文件，先按 [Rfam 输入准备](../docs/rfam.md) 单独选家族并合并。若已有合规的去重输入，省略该步骤。
+若手里只有原始家族文件，先按 [Rfam 输入准备](../docs/rfam.md) 选定家族并下载各家族 FASTA。确认齐备后，从本目录单独执行 `sbatch rfam_input.slurm`。核对去重输入与 `database.toml` 的路径后再提交 `rfam.slurm`。若已有合规的去重输入，省略合并作业。
 
 | 独立作业 | 输入和输出 |
 |---|---|
@@ -64,5 +64,7 @@ Rfam 输入约定为原流程的去重 FASTA，标题使用 `RF00001;5S_rRNA` �
 - `check/overlaps.tsv.gz` 保留每个命中、方向和目标序列内坐标。要求完整成熟序列无错配地包含在同一条参考中，简并碱基不充当通配符。这里不检验截短片段、错配或修饰导致的序列变化。
 
 库间共享只标注来源歧义。后续须结合样本表达、基因组位置和产生特征判断类别。禁止据此直接排除 miRNA、siRNA 或其他 ncRNA 片段。本步骤在此结束。
+
+**交接检查**　把 `check/databases.tsv` 与对应 FASTA、注释表一起交给 [03c](../03c/README.md)。保留 `miRNA/mature.fa` 与同一批 `miRNA/annotation.tsv` 供 [06c](../06/README.md) 核对同源标签。需要在 04 新建 miRDeep-P2 索引时，另按 [Rfam 说明](../docs/rfam.md) 使用 `rfam/rfam.fa.gz`。参考序列有重叠时保留各自来源。
 
 [返回总览](../README.md) · [输入与输出](../docs/inputs-outputs.md) · [Pixi 环境](../docs/pixi.md)

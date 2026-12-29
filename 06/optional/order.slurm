@@ -11,6 +11,8 @@ mkdir optional/order
 pixi run --as-is python -B - <<'PY'
 from pathlib import Path
 from tables import fasta, table
+from prepare import scoring_copy
+scoring_copy(Path("optional/order"))
 inputs = Path("06a/inputs")
 arms = fasta(inputs/"mature.fa")
 with Path("optional/order/reverse.fa").open("x") as out:
@@ -20,10 +22,15 @@ with Path("optional/order/reverse.fa").open("x") as out:
 PY
 cd optional/order
 ln -s ../../06a/inputs inputs
-pixi run --as-is miRScore \
+GS_OPTIONS="-dDEVICEWIDTHPOINTS=792 -dDEVICEHEIGHTPOINTS=792 -dFIXEDMEDIA" \
+pixi run --as-is python -B miRScore_scoring.py \
   -hairpin inputs/hairpin.fa -mature reverse.fa -fastq inputs/A*_trimmed.fq \
   -kingdom plant -threads 12 -out "$PWD/mirscore" 2>&1 | tee score.log
 grep -q 'Run Completed!' score.log
 test -s mirscore/miRScore_results.csv
 test -s mirscore/reads.csv
-echo "顺序对照结束，保留原始分数。"
+test -s mirscore/alignments/merged.bam
+cd ../..
+pixi run --as-is python -B plot_arms.py optional/order
+pixi run --as-is python -B check_plots.py optional/order --report optional/order/structure_check.tsv
+echo "顺序对照结束，保留原始分数。查看 optional/order/structure_check.tsv。"

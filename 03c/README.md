@@ -14,7 +14,7 @@
 
 ## 常规作业
 
-先核对 `counts/samples.tsv` 的 `sample` 与 `clean` 是否对应 `../01-02/release.tsv` 的全部 PASS 文库。计数与建索引可独立提交。基因组比对依赖计数和 03a 索引，ncRNA 比对依赖计数和本模块参考索引。两路汇总齐备后才能进行来源注释。保留 `counts/counts.tsv`、`annotation/` 和对应 ID 表，供 04 的读数核查与 07 的整数计数使用。
+第 1 项完成后核对 `counts/samples.tsv` 的 `sample` 与 `clean` 是否对应 `../01-02/release.tsv` 的全部 PASS 文库。计数与建索引可独立提交。基因组比对依赖计数和 03a 索引，ncRNA 比对依赖计数和本模块参考索引。两路汇总齐备后才能进行来源注释。[04 的证据汇总](../04/README.md)读取 `annotation/sources.tsv.gz`，[07b](../07/README.md) 读取 `counts/counts.tsv` 和 `counts/samples.tsv`。保留同批样本列顺序与 ID 表。两路结果均来自全部放行文库，不能先扣除多来源序列再计数。
 
 | 次序 | 在 03c 目录单独提交 | 查看结果 |
 |---|---|---|

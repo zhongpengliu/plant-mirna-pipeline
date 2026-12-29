@@ -20,10 +20,19 @@ if [[ ${#bams[@]} == 1 ]]; then
     bams=("$out/${bams[0]##*/}")
 fi
 pixi run --as-is -e mirna-core samtools quickcheck -v "${bams[@]}"
-pixi run --as-is -e mirna-shortstack ShortStack \
-    --genomefile "$PWD/inputs/genome.fa" --bamfile "${bams[@]}" \
-    --threads 24 --dn_mirna --outdir "$out/run"
-# 只统计明确标为 Y 的位点。不要用所有 small RNA 簇数替代 miRNA 候选数。
+# strucVis 在当前目录生成固定名 rna.ps。每个组合独占新目录，输入保持绝对路径。
+genome=$PWD/inputs/genome.fa
+(
+    cd "$out"
+    echo "ShortStack 工作目录 $PWD"
+    # ViennaRNA 使用 700 点画布。仅在本次绘图中加宽 PDF 页面，防止边缘碱基被裁掉。
+    export GS_OPTIONS="-dDEVICEWIDTHPOINTS=792 -dDEVICEHEIGHTPOINTS=792 -dFIXEDMEDIA"
+    pixi run --as-is -e mirna-shortstack ShortStack \
+        --genomefile "$genome" --bamfile "${bams[@]}" \
+        --threads 24 --dn_mirna --outdir "$out/run"
+)
+# 即使 ShortStack 返回 0，也逐张核验 Y 簇。失败保留原件，查看同目录核查表。
 test -s "$out/run/Results.txt"
 test -s "$out/run/Results.gff3"
-awk -F '\t' '$NF=="Y"{n++} END{print "MIRNA=Y",n+0}' "$out/run/Results.txt"
+pixi run --as-is -e mirna-core python -B check_structures.py "$out/run" \
+    --report "$out/structure_check.tsv"
