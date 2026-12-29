@@ -16,6 +16,8 @@
 
 ### 需要的输入
 
+06a 遇到空分组、多个样本指向同一个 FASTQ 文件时停止。文件检查能发现软链接或硬链接重复，无法认定同一材料的独立性，也无法区分单独复制的文件。06c 分级前按窗口核对提交记录、文库组别和双臂归属，再对照 05b 的位点、染色体和链。
+
 - 03b 的 `miRNA/mature.fa` 和 `annotation.tsv`。使用与 05 相同的植物 miRBase、PmiREN 参考。已知星形链编号沿用 05b。
 - 04 的 `inputs/samples.tsv`、`inputs/reads/<样本>_trimmed.fq` 和 `predictions/all/libraries.tsv`。每行必须代表一个独立生物学文库。多次上机、分 Lane 或重复测序的同一文库在上游合并。样本可来自相同或不同条件。脚本按样本名核对和关联，不按列序或分组名猜测。
 - 04 的 `shortstack/aligned/<样本>/<样本>_trimmed_condensed.bam` 和索引，保留 ShortStack 的 NM、XX、XW 标签。更换比对软件或权重定义时先改写并核对 genomic.py。

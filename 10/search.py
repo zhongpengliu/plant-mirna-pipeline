@@ -6,15 +6,16 @@ import shutil
 import subprocess
 import sys
 import math
-from pare_io import libraries, newdir, rows, indexed, fasta, table
+from pare_io import libraries, newdir, rows, indexed, fasta, table, check_library
 
 lib = sys.argv[1]
-libraries()[lib]
 src = Path("10b") / lib
 meta, = rows(src / "summary.tsv")
+check_library(meta, libraries()[lib])
 ref = Path("../09/09a").resolve()
 guides = indexed(rows(ref / "mirnas.tsv"), "tool_id")
-if {k:v["sequence"] for k,v in guides.items()} != dict(fasta(ref / "mature.fa")):
+mature = list(fasta(ref / "mature.fa"))
+if len(mature) != len(guides) or {k:v["sequence"] for k,v in guides.items()} != dict(mature):
     raise ValueError("成熟序列与查询表不一致")
 lengths = [len(g["sequence"]) for g in guides.values()]
 if min(lengths) < 19 or max(lengths) > 24:

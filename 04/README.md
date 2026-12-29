@@ -6,7 +6,7 @@
 
 从 Linux x86-64 的 `04/` 目录提交。按本地集群选择 Slurm 分区并核对资源。每次运行使用新目录，脚本拒绝覆盖已有的结果目录。保留目录及其日志便于定位失败的步骤。
 
-- 01–02 的 `release.tsv` 中 PASS 行及对应的四行式单端 Clean FASTQ。编号以字母或数字开头，后续只使用字母、数字、下划线和连字符，避免外部工具按点号截断。工作路径不含空格和逗号。
+- 01–02 的 `samples.tsv`、`release.tsv` 及 PASS 行对应的四行式单端 Clean FASTQ。与 03c、03d 共用[放行核对](../01-02/README.md)。编号以字母或数字开头，后续只使用字母、数字、下划线和连字符，避免外部工具按点号截断。工作路径不含空格和逗号。
 - 03a 的 `01_genome/genome.fa`、`genome.fa.fai`、完整 Bowtie 1 索引 `genome.*.ebwt` 或 `genome.*.ebwtl`。使用同一核组装。此处不读取蛋白编码基因的 GFF3 或 CDS。03b、03c 和 03d 的来源标签不决定哪些 reads 进入预测。
 - 复制 `resources.example.toml` 为 `resources.toml`，填写物种代码、miRador 源码根目录和 miRDeep-P2 的外部 Rfam 索引前缀。两条路径都以 `04/` 为起点，也可使用绝对路径。只在新项目的配置不存在时复制。
 - miRador 使用[固定源码提交 c68c153](https://github.com/rkweku/miRador/tree/c68c1536ce272f49d7803044e1120b7e3cc23345)，需带 miRador.ini、miRador、drawPrecursor 和本地 miRBase 22.1。miRDeep-P2 需要四类 ncRNA 的 Rfam 15.1 Bowtie 1 小索引 `rfam_index.{1,2,3,4,rev.1,rev.2}.ebwt`，成熟体索引由其安装包提供。miRador 的内部库与 03b 的汇总库分开使用。外部源码和索引均不在模板中。
@@ -55,7 +55,7 @@ pixi run --as-is -e mirna-core python -B check_structures.py shortstack/all/run
 
 例如分别留出 X、Y、Z 并完成旧版核对后，运行 `sbatch 08_compare.slurm --omit X Y Z --legacy`。没有旧版时省去 `--legacy`。没有留一时省去 `--omit` 及其后样本名。
 
-**进入 05 前必须执行 09_evidence。** 候选臂和 03c 的 `annotation/sources.tsv.gz` 按完整序列匹配。可用 `--panel 文件.tsv` 附加预先固定的关注序列，要求含唯一的 sequence 列和任意标签列，使用大写 DNA。用 `--markers ../03d/counts/markers.tsv` 追加已有的跨类群标签。查看 `evidence/sequence_reads.tsv`、`lost_support.tsv` 和可选的 `panel.tsv`。这一步不调用定量模型。
+**进入 05 前必须执行 09_evidence。** 先核对 `inputs/samples.tsv` 和 03c 的 `annotation/summary.tsv` 中每库及全批 Clean 总数。随后按名称定位样本列，按完整序列匹配 `annotation/sources.tsv.gz`。可用 `--panel 文件.tsv` 附加预先固定的关注序列，要求含唯一的 sequence 列和任意标签列，使用大写 DNA。用 `--markers ../03d/counts/markers.tsv` 追加已有的跨类群标签。查看 `evidence/sequence_reads.tsv`、`lost_support.tsv` 和可选的 `panel.tsv`。这一步不调用定量模型。
 
 **交给 05 前**　逐库数组核对每一项的退出码。保留四款工具的完整目录、`comparison/duplex.tsv` 和 `evidence/sequence_reads.tsv`。核对 `all` 列非空的精确双臂并集，单工具支持的组合也进入 05。每家工具都必须成功解析，未完成的任务不能记作零候选。
 

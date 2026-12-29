@@ -1,9 +1,37 @@
 """10e 的相邻位置、峰强度和候选归属测试。只用合成记录。"""
 import unittest
-from score import match, strength, assignment
+from unittest.mock import patch
+from pare_io import check_library
+from score import match, strength, assignment, checked_sites
 
 
 class Evidence(unittest.TestCase):
+    def test_library(self):
+        record = dict(library="laneX", group="flower", adapter="REMOVED", umi="UNKNOWN", structure="UNCONFIRMED")
+        check_library(dict(record, raw="12"),record)
+        for field in record:
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                check_library(dict(record, **{field:"other"}),record)
+
+    def test_reference_and_missing_site(self):
+        tx = {"T":dict(transcript_id="t",gene_id="g",chrom="chrZ",strand="-",exons="41-50,10-21")}
+        guides = {"m":dict(grade="S2")}
+        site = dict(sequence_id="m",grade="S2",gene_id="g",transcript_id="t",tier="T2",
+                    anchor="11",genomic_bond="chrZ:-:41>21")
+        pair = dict(sequence_id="m",gene_id="g",n_sites="1")
+        def check(sites,pairs):
+            with patch("score.rows",side_effect=[sites,pairs]):
+                return list(checked_sites(tx,guides))
+        self.assertEqual(check([site],[pair]),[site])
+        self.assertEqual(check([],[]),[])
+        for bad in [dict(site,genomic_bond="chrZ:-:41>20"),dict(site,sequence_id="z"),
+                    dict(site,gene_id="other"),dict(site,anchor="")]:
+            with self.assertRaises(ValueError):
+                check([bad],[pair])
+        for s,p in [([], [pair]), ([site],[]), ([site],[pair,pair])]:
+            with self.assertRaises(ValueError):
+                check(s,p)
+
     def test_exact_anchor(self):
         site = dict(anchor="31", projected_10="31", tier="T1", tools="a;b", intervals="22-42")
         self.assertEqual(match([site],31),("T1","a;b"))

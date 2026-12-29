@@ -163,12 +163,22 @@ def main():
     evidence = grouped(table("06b/libraries.tsv"), "mirscore_id")
     local = grouped(table("06b/genomic.tsv"), "duplex_id")
     samples = indexed("06a/inputs/libraries.tsv", "sample")
-    if windows.keys() != indexed("06a/inputs/id_map.tsv", "mirscore_id").keys():
-        raise ValueError("缺少窗口")
+    submitted = indexed("06a/inputs/id_map.tsv", "mirscore_id")
+    if (not samples or not windows or windows.keys() != submitted.keys() or
+            any(windows[k][col] != value for k, row in submitted.items() for col, value in row.items())):
+        raise ValueError("06b 窗口与 06a 提交记录不符")
     for expected, data in ((windows, evidence), (pairs, local)):
         if expected.keys() != data.keys() or any(len(rows) != len(samples) or
               {r["sample"] for r in rows} != samples.keys() for rows in data.values()):
             raise ValueError("06b 的逐库数据不完整")
+    for key, rows in evidence.items():
+        for r in rows:
+            if (r["group"] != samples[r["sample"]]["group"] or
+                    any(r[c] != windows[key][c] for c in ("duplex_id", "locus_id"))):
+                raise ValueError((key, r["sample"], "06b 文库分组或窗口归属错误"))
+    for key, rows in local.items():
+        if any(r[c] != pairs[key][c] for r in rows for c in ("locus_id", "chrom", "strand")):
+            raise ValueError((key, "06b 定位证据与 05b 不符"))
     by_pair = grouped(windows.values(), "duplex_id")
     skipped = {r["duplex_id"] for r in table("../05/05c/not_exported.tsv")}
     if set(by_pair) | skipped != pairs.keys():

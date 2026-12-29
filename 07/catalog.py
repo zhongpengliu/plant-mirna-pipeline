@@ -96,6 +96,19 @@ def sequence_record(s, hits, ref):
         nc_types=s["nc_types"], te=join(h["te"] for h in hits))
 
 
+def order_check(pairs):
+    # 整项可选，已产生结果目录时不能把缺表或异常值当作未评估。
+    path = Path("../06/order_check/duplex.tsv")
+    if not path.parent.exists() and not path.parent.is_symlink():
+        return {}
+    order = indexed(path, "duplex_id")
+    if pairs.keys() != order.keys() or any(
+            order[k]["order_sensitive"] not in ("0", "1") or
+            any(order[k][col] != v for col, v in d.items()) for k, d in pairs.items()):
+        raise ValueError("顺序对照与正式 06 不配套")
+    return order
+
+
 def main():
     out = new_folder("07a")
     seqs = indexed("../05/05b/sequences.tsv", "sequence_id")
@@ -104,13 +117,9 @@ def main():
     if len({s["sequence"] for s in seqs.values()}) != len(seqs) or refs.keys() != seqs.keys():
         raise ValueError("重复完整序列或同源注释不全")
     # 可选顺序复核只显示标记，不改变官方结果。
-    path = Path("../06/order_check/duplex.tsv")
-    order = indexed(path,"duplex_id") if path.exists() else {}
-    if order and (pairs.keys()!=order.keys() or any(
-            any(order[k][col]!=v for col,v in d.items()) for k,d in pairs.items())):
-        raise ValueError("顺序对照与正式 06 不配套")
+    order = order_check(pairs)
     windows = defaultdict(list)
-    for w in table("../06/06b/windows.tsv"):
+    for w in indexed("../06/06b/windows.tsv", "mirscore_id").values():
         key = w["duplex_id"]
         if any(w[col]!=pairs[key][col] for col in ("locus_id","5p_id","3p_id")):
             raise ValueError((key,"窗口归属错误"))

@@ -8,9 +8,9 @@
 
 | 上游目录 | 读入内容 |
 |---|---|
-| ../01-02 | release.tsv 中的 PASS 行、相对该目录的 clean_fastq 和 library_profile.toml 的长度范围。要求四行式 Clean FASTQ，序列仅含 A/C/G/T，U 统一为 T。FAIL 行不进入分析 |
-| ../03a/01_genome | 已核验的 genome.fa、.fai、Bowtie 1 前缀 genome。TE.gff 可选，未提供时 TE 列为 NA |
-| ../03b | check 的参考清单和重叠表，miRNA、rfam、tRNA、rRNA 的主参考与注释。仅当清单中有 cp_tRNA 时使用 plastid 参考。保留原始 FASTA 编号和表头 |
+| ../01-02 | [原始样本表与放行表](../01-02/README.md) 列出的全部 PASS 文库、对应的 clean_fastq 和 library_profile.toml 的长度范围。要求四行式 Clean FASTQ，序列仅含 A/C/G/T，U 统一为 T。样本 ID 不能与下游表头或汇总名 ALL 重名 |
+| ../03a/01_genome | 已核验的 genome.fa、.fai、Bowtie 1 前缀 genome 和 summary.tsv。TE.gff 可选，未提供时 TE 列为 NA，已登记却丢失时停止 |
+| ../03b | check/databases.tsv、重叠表，miRNA、rfam、tRNA、rRNA 的主参考与注释。可选 cp_tRNA 和 cp_rRNA 应成对登记，版本须与叶绿体 FASTA 和位点表一致。清单缺失或矛盾时停止 |
 
 ## 常规作业
 

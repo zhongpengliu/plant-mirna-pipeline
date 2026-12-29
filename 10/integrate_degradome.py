@@ -2,8 +2,8 @@
 from collections import defaultdict, Counter
 from pathlib import Path
 import gzip
-from pare_io import rows, indexed, joined, save, table, libraries, newdir
-from score import assignment, official, audit_peaks, site_totals
+from pare_io import rows, indexed, joined, save, table, libraries, newdir, check_library
+from score import assignment, official, audit_peaks, site_totals, checked_sites
 
 EVIDENCE = ("library group record_id sequence_id grade gene_id transcript_id position genomic_bond match tools "
             "category raw software_weighted score mfe_ratio p_nominal duplex U tx_weighted W_compatible max_U "
@@ -17,7 +17,7 @@ sites = defaultdict(list)
 possible, gene_set, proven = defaultdict(set),defaultdict(set),defaultdict(set)
 contexts = defaultdict(set)
 tiers = defaultdict(set)
-for r in rows("../09/09c/sites.tsv"):
+for r in checked_sites(tx, guides):
     sid,t,key = r["sequence_id"],r["transcript_id"],r["genomic_bond"]
     sites[sid,t].append(r)
     if r["anchor"]:
@@ -47,8 +47,7 @@ with gzip.open(out/"tplot.tsv.gz","wt",compresslevel=4) as plot:
         audit_peaks(lib,data,dict(transcripts=transcripts,plot=plot))
         totals = site_totals(lib)
         stats, = rows(Path("10d")/lib/"mapping.tsv")
-        if (stats["library"],stats["group"]) != (lib,meta["group"]):
-            raise ValueError(f"{lib} 的 10d 文库或分组与 libraries.tsv 不符")
+        check_library(stats, meta)
         grouped = defaultdict(list)
         for r in data:
             key = r["genomic_bond"]

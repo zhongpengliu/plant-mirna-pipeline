@@ -6,7 +6,7 @@
 
 **使用范围**　可从 03c 主线旁路运行。先在 `counts/audit.tsv` 核对读段覆盖，再将 `comparison/rates.tsv` 的比例和 `comparison/profiles.tsv` 的表达构成一起读。原始读段名缺少来源信息时，保留可判断的层级。仅凭一类参考的命中比例无法认定污染。04 无需等待此模块。
 
-- `../01-02/release.tsv` 及其中 PASS 行相对 01–02 的 Clean FASTQ。若有 `02c_retention/read_fates.tsv`，同时复核来源总数。
+- `../01-02/samples.tsv`、`../01-02/release.tsv` 和其中 PASS 行的 Clean FASTQ。与 03c、04 共用[放行核对](../01-02/README.md)。若有 `02c_retention/read_fates.tsv`，同时复核来源总数。
 - `../03b/database.toml` 的 miRBase 完整成熟体库和同版本物种表。仅含植物记录的 FASTA 无法完成动物来源调查。依据 `clade=Metazoa` 取动物序列。
 - `../03c/annotation/sources.tsv.gz` 和 `summary.tsv`。样本列和 release 放行顺序须相同。
 - 选做 1 处替换核查时需有 03a 的 `01_genome/genome`、03c 的 `index/reference` 两个 Bowtie 1 索引，以及 03b 的 `miRNA/mature.fa`、`miRNA/star.fa`。关注家族的比较会读取 03b 的 `miRNA/annotation.tsv`。

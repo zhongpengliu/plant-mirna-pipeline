@@ -1,25 +1,13 @@
 """逐样本读已放行 FASTQ，按完整序列计数。保留单次出现和多次出现的全部 reads。"""
 from collections import defaultdict
 from pathlib import Path
-import csv
+import sys
 import tomllib
 
 import dnaio
 
-
-def released(folder):
-    with (folder / "release.tsv").open() as f:
-        rows = list(csv.DictReader(f, delimiter="\t"))
-    names = [r["sample"] for r in rows]
-    if len(names) != len(set(names)) or any(not x for x in names):
-        raise ValueError("样本名为空或重复")
-    passed = [r for r in rows if r["status"] == "PASS"]
-    if not passed or any(r["status"] not in {"PASS", "FAIL"} for r in rows):
-        raise ValueError("请检查 release.tsv 的放行状态")
-    paths = [(folder / r["clean_fastq"]).resolve(strict=True) for r in passed]
-    if len(set(paths)) != len(paths):
-        raise ValueError("多个样本指向同一个 Clean FASTQ")
-    return passed
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "01-02/scripts"))
+from released_samples import released
 
 
 def build(folder, out):

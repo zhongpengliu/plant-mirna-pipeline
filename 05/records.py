@@ -9,6 +9,8 @@ REFERENCE = Path("../03a/01_genome")
 sys.path.append(str(Path(__file__).resolve().parents[1] / "04"))
 from readers import Arm, Genome, dna, table
 from collect import write
+sys.path.append(str(Path(__file__).resolve().parents[1] / "03a"))
+from genome import te_path
 
 
 def join(values):

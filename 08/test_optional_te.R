@@ -16,6 +16,8 @@ arm$status <- c("no_overlap", "no_overlap", "te_overlap")
 arm$te_nt <- c("0", "0", "8")
 write_tab(arm, file)
 stopifnot(identical(read_result(), c(FALSE,TRUE)))
+write_tab(transform(arm,status="no_overlap"), file)
+stopifnot(invalid())
 arm$te_nt[3] <- "NA"
 write_tab(arm, file)
 stopifnot(invalid())

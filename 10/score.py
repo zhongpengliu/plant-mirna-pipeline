@@ -7,6 +7,28 @@ import re
 from pare_io import rows, indexed, bond, joined
 
 
+def checked_sites(tx, guides):
+    """将 09c 的查询、基因和切割键回查到本次 09a，保留无锚点的候选。"""
+    lookup = indexed(tx.values(), "transcript_id")
+    counts = defaultdict(int)
+    for row in rows("../09/09c/sites.tsv"):
+        q, t, g = row["sequence_id"], row["transcript_id"], row["gene_id"]
+        p = row["anchor"]
+        if (q not in guides or guides[q]["grade"] != row["grade"]
+                or t not in lookup or lookup[t]["gene_id"] != g):
+            raise ValueError(f"09c 位点与 09a 查询或转录本不符 {q} {t} {g}")
+        if bool(p) != (row["tier"] in ("T1","T2")) or (p and bond(lookup[t],int(p)) != row["genomic_bond"]):
+            raise ValueError(f"09c 切割键与 09a 参考不符 {q} {t} {p}")
+        counts[q,g] += 1
+        yield row
+    for pair in rows("../09/09c/pairs.tsv"):
+        key = pair["sequence_id"], pair["gene_id"]
+        if counts.pop(key, None) != int(pair["n_sites"]):
+            raise ValueError(f"09c 关系与位点数不符 {key}")
+    if counts:
+        raise ValueError("09c 位点缺少对应关系")
+
+
 def match(xlist, p):
     exact = [x for x in xlist if x["anchor"] == str(p)]
     if len(exact)>1:
@@ -46,8 +68,9 @@ def assignment(ids, guides):
 def official(lib, group, tx, guide_ids, sites):
     src = Path("10c") / lib
     records, = rows(src/"summary.tsv")
-    if records["library"] != lib:
-        raise ValueError(f"{lib} 的 10c 搜索结果属于其他文库")
+    tags, = rows(Path("10b") / lib / "summary.tsv")
+    if records["library"] != lib or tags["library"] != lib or records["tag_types"] != tags["distinct"]:
+        raise ValueError(f"{lib} 的 10b 和 10c 文库或标签数不符")
     path, = (src/"official").glob("*.csv")
     observations = []
     with path.open(encoding="utf-8-sig",newline="") as f:
@@ -68,6 +91,7 @@ def official(lib, group, tx, guide_ids, sites):
                 software_weighted=r["Weighted Fragment Abundance"],score=r["Alignment Score"],
                 mfe_ratio=r["MFE Ratio"],p_nominal=r["p-value"],duplex=" / ".join(duplex))
             observations.append(item)
+    indexed(observations, "record_id")
     if len(observations)!=int(records["records"]) or int(records["queries"])!=len(guide_ids):
         raise ValueError(f"搜索结果不完整 {lib}")
     return observations
@@ -104,6 +128,8 @@ def site_totals(lib):
         for tag, group in groupby(csv.DictReader(f,delimiter="\t"),lambda r:r["tag"]):
             seen = defaultdict(set)
             for hit in group:
+                if hit["library"] != lib:
+                    raise ValueError(f"10d 标签来自其他文库 {lib}")
                 seen[hit["endpoint"]].add(hit["upstream"])
             n = int(hit["count"])
             for end,lefts in seen.items():

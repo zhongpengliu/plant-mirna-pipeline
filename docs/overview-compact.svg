@@ -15,7 +15,7 @@
 </style>
 <rect width="500" height="1824" fill="#fff" rx="15"/>
 <path d="M0 111V15Q0 0 15 0H485Q500 0 500 15V111Z" fill="#ECF6F2"/>
-<text x="20" y="31" class="meta" text-anchor="start" fill="#086959">PLANT miRNA PIPELINE   /   v2.14.7</text>
+<text x="20" y="31" class="meta" text-anchor="start" fill="#086959">PLANT miRNA PIPELINE   /   v2.14.8</text>
 <text x="18" y="72" class="heading" text-anchor="start" fill="#142E39">植物 small RNA 分析技术路线</text>
 <text x="20" y="98" class="bio" text-anchor="start" fill="#3E5560">单端 FASTQ   →   miRNA 调控网络</text>
 <g transform="translate(109 -6) scale(.35)"><g id="leaf-and-rna">

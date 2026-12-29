@@ -5,7 +5,14 @@ from pathlib import Path
 
 def rows(path):
     with Path(path).open(newline="") as f:
-        yield from csv.DictReader(f, delimiter="\t")
+        reader = csv.DictReader(f, delimiter="\t")
+        fields = reader.fieldnames
+        if not fields or "" in fields or len(fields) != len(set(fields)):
+            raise ValueError(f"{path} 表头为空或重复")
+        for row in reader:
+            if None in row or None in row.values():
+                raise ValueError(f"{path} 第 {reader.line_num} 行列数不符")
+            yield row
 
 
 def save(path, columns, data):

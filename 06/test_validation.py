@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from genomic import support
-from grade import choose, dominant, grade, resolve, te_class
+from grade import choose, dominant, grade, main as grade_inputs, resolve, te_class
 from homology import distance, nearest, seeds
 from order_check import audit_counts, inferred
 from prepare import prepare
@@ -126,10 +126,36 @@ class Validation(unittest.TestCase):
             Path("05/05c/hairpin.fa").write_text(">hp1\nAACTAAAATGA\n")
             Path("05/05c/mature.fa").write_text(">hp1-5p\nACT\n>hp1-3p\nTG\n")
             with chdir("06"):
+                reads = Path("../04/inputs/reads")
+                b = reads/"leaf-B_trimmed.fq"
+                original = b.rename(reads/"independent.fq")
+                b.symlink_to("leaf-A_trimmed.fq")
+                with self.assertRaisesRegex(ValueError, "同一份 FASTQ"):
+                    prepare()
+                b.unlink()
+                original.rename(b)
                 prepare()
                 self.assertEqual(len(table("06a/inputs/libraries.tsv")),2)
                 with self.assertRaises(FileExistsError):
                     prepare()
+
+    def test_window_identity(self):
+        with TemporaryDirectory() as tmp, chdir(tmp):
+            for directory in ("05/05b", "06/06a/inputs", "06/06b"):
+                Path(directory).mkdir(parents=True)
+            pair = dict(duplex_id="d", locus_id="l", chrom="scaf", strand="-")
+            w = dict(mirscore_id="w", **pair)
+            sample = dict(sample="001", group="01")
+            write("05/05b/sequences.tsv", [dict(sequence_id="q")])
+            write("05/05b/duplex.tsv", [pair])
+            write("05/05b/loci.tsv", [pair])
+            write("06/06a/inputs/libraries.tsv", [sample])
+            write("06/06a/inputs/id_map.tsv", [w])
+            write("06/06b/windows.tsv", [w])
+            write("06/06b/genomic.tsv", [dict(pair, **sample)])
+            write("06/06b/libraries.tsv", [dict(w, sample="001", group="1")])
+            with chdir("06"), self.assertRaisesRegex(ValueError, "分组"):
+                grade_inputs()
 
 
 if __name__ == "__main__":

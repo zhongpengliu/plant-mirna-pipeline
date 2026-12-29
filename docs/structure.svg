@@ -17,7 +17,7 @@
 <rect width="1120" height="1500" fill="#fff"/>
 <rect width="1120" height="134" rx="16" fill="#eaf6f1"/>
 <text class="tag" x="40" y="39">PLANT miRNA PIPELINE  /  04–07</text>
-<text class="tag" x="1080" y="39" text-anchor="end">v2.14.7</text>
+<text class="tag" x="1080" y="39" text-anchor="end">v2.14.8</text>
 <text class="headline" x="38" y="97">从结构图核验到候选分级</text>
 <text class="body green" x="1080" y="94" text-anchor="end">逐簇 → 逐窗 → 逐库 → 精确双臂</text>
 

@@ -18,6 +18,10 @@ def guides():
         info = scope[name]
         if any(row[k] != info[k] for k in ("sequence", "sequence_grade", "detection", "clean_total")):
             raise ValueError(f"07 和 08 不一致 {name}")
+        total = int(row["clean_total"])
+        if (row["sequence_grade"] not in ("S1", "S2", "S3") or total < 0 or
+                row["detection"] != ("DETECTED" if total else "NOT_DETECTED")):
+            raise ValueError(f"07 的序列分级或检出状态无效 {name}")
         if row["sequence_grade"] not in ("S1", "S2") or row["detection"] != "DETECTED":
             continue
         bases = row["sequence"].upper().replace("U", "T")
@@ -40,11 +44,41 @@ def guides():
     return selected
 
 
+def reference(base):
+    ref = indexed(rows(base / "main_reference.tsv"), "resource")
+    version = ref["genes"]["version"]
+    gff = Path(ref["genes"]["path_from_03a"])
+    fai = Path(ref["fasta_index"]["path_from_03a"])
+    if (not version.replace("_", "").replace("-", "").isalnum() or
+            gff != Path("02_compare", version, "genes.gff3")):
+        raise ValueError("03a 的注释版名与所选 GFF3 路径不一致")
+    # 组装与注释可分别命名，FASTA 索引必须对应本次组装。
+    assembly = ref["fasta_index"]["version"]
+    if (not assembly.strip() or fai != Path("01_genome/genome.fa.fai") or
+            ("genome" in ref and (ref["genome"]["version"] != assembly or
+             Path(ref["genome"]["path_from_03a"]) != Path("01_genome/genome.fa")))):
+        raise ValueError("03a 的组装与 FASTA 索引登记不符")
+    return version, base / gff, base / fai
+
+
 def transcripts(gff, fai, out):
+    lengths = {}
     with fai.open() as f:
-        lengths = {r[0]: int(r[1]) for r in (line.split() for line in f)}
+        for line in f:
+            chrom, n, *_ = line.split()
+            if chrom in lengths or int(n) <= 0:
+                raise ValueError(f"FASTA 索引序列名重复或长度无效 {chrom}")
+            lengths[chrom] = int(n)
     with gff.open() as f:
         models = read_models(f, lengths)
+    # 03a 整体交付时再与已核实的注释规模对照，防止成套缺失转录本。
+    versions = gff.parent.parent / "versions.tsv"
+    if versions.exists() or versions.is_symlink():
+        summary = indexed(rows(versions), "version")[gff.parent.name]
+        if (len(models) != int(summary["transcripts"]) or
+                len({m.gene for m in models.values()}) != int(summary["genes"]) or
+                sum(len(m.exons) for m in models.values()) != int(summary["exon_segments"])):
+            raise ValueError("所选 GFF3 与 03a 已核验的注释规模不符")
     with (out / "transcripts.fa").open("x") as target:
         for i, (name, seq) in enumerate(fasta(gff.parent / "transcripts.fa"), 1):
             m = models.pop(name)  # 重复或缺注释时停止
@@ -66,10 +100,7 @@ def transcripts(gff, fai, out):
 def main():
     out = Path("09a")
     out.mkdir()
-    base = Path("../03a")
-    ref = indexed(rows(base / "main_reference.tsv"), "resource")
-    gff = base / ref["genes"]["path_from_03a"]
-    fai = base / ref["fasta_index"]["path_from_03a"]
+    version, gff, fai = reference(Path("../03a"))
     query = guides()
     save(out / "mirnas.tsv", " ".join(query[0]), query)
     with (out / "mature.fa").open("x") as f:
@@ -78,7 +109,7 @@ def main():
     tx = list(transcripts(gff, fai, out))
     save(out / "transcripts.tsv", " ".join(tx[0]), tx)
     counts = Counter(q["grade"] + "_" + q["scope"] for q in query)
-    summary = dict(reference=ref["genes"]["version"], guides=len(query), **counts,
+    summary = dict(reference=version, guides=len(query), **counts,
                    genes=len({r["gene_id"] for r in tx}), transcripts=len(tx),
                    cds_only=sum(r["scope"] == "CDS_ONLY" for r in tx),
                    transcript_max_nt=max(r["length"] for r in tx))

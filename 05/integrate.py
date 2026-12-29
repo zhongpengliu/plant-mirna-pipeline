@@ -3,7 +3,7 @@ from bisect import bisect_left, bisect_right
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from records import DISCOVERY, REFERENCE, PAIR_FIELDS, join, members, pre_bounds, table, write
+from records import DISCOVERY, REFERENCE, PAIR_FIELDS, join, members, pre_bounds, table, te_path, write
 from grouping import differences, partition
 
 
@@ -96,7 +96,8 @@ def main():
 
     samples = [r["sample"] for r in table(DISCOVERY/"predictions/all/libraries.tsv")]
     ids, reads, detected, header, sequences = sequence_rows(groups, lids, dids, samples)
-    covered = te_bases(groups, REFERENCE/"TE.gff")
+    path = te_path(REFERENCE)
+    covered = te_bases(groups, path) if path else None
     duplexes = []
     for p in sorted(groups):
         def coverage(a):

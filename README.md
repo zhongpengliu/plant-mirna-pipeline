@@ -1,8 +1,8 @@
 # Plant miRNA Pipeline · 植物 small RNA 分析流程
 
-**[v2.14.7 · 冻结版](https://github.com/zhongpengliu/plant-mirna-pipeline/tree/v2.14.7)**　从单端 FASTQ 到非冗余 miRNA 表达矩阵、差异表达和候选靶标。提供配套降解组和功能注释后，可继续核查切割证据，构建调控网络并导出离线报告。
+**[v2.14.8 · 冻结版](https://github.com/zhongpengliu/plant-mirna-pipeline/tree/v2.14.8)**　从单端 FASTQ 到非冗余 miRNA 表达矩阵、差异表达和候选靶标。提供配套降解组和功能注释后，可继续核查切割证据，构建调控网络并导出离线报告。
 
-[首次运行](#首次运行) · [技术路线](docs/route.md) · [模块手册](#模块手册) · [输入与输出](docs/inputs-outputs.md) · [Pixi 与外部工具](docs/pixi.md) · [换物种与批次](docs/portability.md) · [验证方法](docs/validation.md) · [版本记录](CHANGELOG.md)
+[首次运行](#首次运行) · [技术路线](docs/route.md) · [模块手册](#模块手册) · [输入与输出](docs/inputs-outputs.md) · [Pixi 与外部工具](docs/pixi.md) · [换物种与批次](docs/portability.md) · [验证方法](docs/validation.md) · [证据边界](docs/validation.md#判断一条调控关系) · [版本记录](CHANGELOG.md)
 
 ## 选定交付范围
 
@@ -26,22 +26,28 @@
 
 [高清 PNG](docs/overview.png) · [矢量图](docs/overview.svg) · [窄屏版](docs/overview-compact.svg) · [01–02 接头与结构](docs/adapter.svg) · [03–07 候选与定量](docs/workflow.svg) · [结构图核验](docs/structure.svg) · [08–12 证据与优先级](docs/evidence.svg)
 
+### 如何判断交付是否可靠
+
+先核对 [01–12 的交接字段](docs/inputs-outputs.md)，尤其是样本、分组、参考版本和可用文库。输入矛盾时查看首个失败模块，保留原输出，在独立目录纠正。可选证据未提供时保留未评估标记。两次独立运行完成后，可在 12 中[对照交接表](docs/validation.md#两次完整运行的只读对照)。
+
+`12/report.html` 首页列出各组降解库数、建库信息和靶基因表达的证据缺口。P1 和 P2 表示候选验证优先级。引用时一并给出比较方向、共享情况及敏感性结果，详见[证据说明](docs/validation.md#判断一条调控关系)。
+
 ## 首次运行
 
 每个项目使用新的工作目录。各模块单独安装环境、提交和验收，连线只表示数据依赖。无需预装全部软件。
 
 **1　固定版本。** 在新的项目位置任选一种方式取得源码。`plant-study` 须为新目录，已有项目请换名。每个项目单独使用一份源码，各模块保持原来的相对位置。
 
-用 Git 取得指定标签，成功后 `git -C plant-study describe --tags --exact-match` 应显示 `v2.14.7`。
+用 Git 取得指定标签，成功后 `git -C plant-study describe --tags --exact-match` 应显示 `v2.14.8`。
 
 ```bash
-git clone --branch v2.14.7 --single-branch https://github.com/zhongpengliu/plant-mirna-pipeline.git plant-study
+git clone --branch v2.14.8 --single-branch https://github.com/zhongpengliu/plant-mirna-pipeline.git plant-study
 ```
 
-也可下载 [v2.14.7 源码归档](https://github.com/zhongpengliu/plant-mirna-pipeline/archive/refs/tags/v2.14.7.tar.gz)，在压缩包所在目录解压。
+也可下载 [v2.14.8 源码归档](https://github.com/zhongpengliu/plant-mirna-pipeline/archive/refs/tags/v2.14.8.tar.gz)，在压缩包所在目录解压。
 
 ```bash
-mkdir plant-study && tar -xkzf plant-mirna-pipeline-2.14.7.tar.gz --strip-components=1 -C plant-study
+mkdir plant-study && tar -xkzf plant-mirna-pipeline-2.14.8.tar.gz --strip-components=1 -C plant-study
 ```
 
 **2　准备预处理。** 以下从新目录的上一级运行。先按 [Pixi 说明](docs/pixi.md) 确认登录和计算节点都能使用 Pixi。每行成功后再执行下一行。

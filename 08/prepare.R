@@ -9,7 +9,9 @@ stopifnot(!anyDuplicated(a$sequence_id), !anyDuplicated(a$sequence),
           setequal(s$sample, colnames(x)), all(nzchar(s$sample)), all(nzchar(s$group)),
           all(a$sequence_grade %in% c("S1","S2","S3")))
 a <- a[match(rownames(x),a$sequence_id), ]
-s <- s[match(colnames(x),s$sample), c("sample","group","clean","S1_pct_clean")]
+s <- s[match(colnames(x),s$sample), ]
+check_samples(x, a$sequence_grade, s, "../01-02/release.tsv")
+s <- s[c("sample","group","clean","S1_pct_clean")]
 s$clean <- as.numeric(s$clean)
 stopifnot(all(is.finite(s$clean) & s$clean>0), all(colSums(x)<=s$clean),
           all(rowSums(x)==as.numeric(a$clean_total)))
@@ -17,14 +19,13 @@ groups <- unique(s$group)
 if (length(groups)<2 || min(table(s$group))<2) stop("每个独立组至少需要 2 个生物学重复")
 
 # 默认按矩阵中组的出现顺序两两比较。可用两列 contrasts.tsv 明确选择方向。
-pairs <- if (file.exists("contrasts.tsv")) read_tab("contrasts.tsv", TRUE) else {
+pairs <- if (input_present("contrasts.tsv")) read_tab("contrasts.tsv", TRUE) else {
   p <- combn(groups,2)
   data.frame(numerator=p[1,], denominator=p[2,])
 }
-stopifnot(nrow(pairs)>0, identical(names(pairs), c("numerator","denominator")),
-          all(unlist(pairs) %in% groups), all(pairs$numerator!=pairs$denominator))
+stopifnot(identical(names(pairs), c("numerator","denominator")))
 pairs$comparison <- paste(pairs$numerator, pairs$denominator, sep="_vs_")
-if (anyDuplicated(pairs$comparison)) stop("比较名称重复")
+check_pairs(pairs, groups)
 
 # 跨全体文库一次过滤。S3 只保留注释，后续留出不重新筛选。
 a$min_samples <- max(2L,min(table(s$group)))

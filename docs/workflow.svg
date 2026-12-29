@@ -17,7 +17,7 @@
 <g id="heading">
 <rect x="0" y="0" width="1200" height="132" rx="16" fill="#EAF6F1"/>
 <text class="meta" x="40" y="37" text-anchor="start" fill="#086959">PLANT miRNA PIPELINE    /    03–07</text>
-<text class="meta" x="1160" y="37" text-anchor="end" fill="#086959">v2.14.7</text>
+<text class="meta" x="1160" y="37" text-anchor="end" fill="#086959">v2.14.8</text>
 <text class="heading" x="37" y="96" text-anchor="start" fill="#142E39">从四款软件的候选到 miRScore 验证</text>
 </g>
 <g id="references">

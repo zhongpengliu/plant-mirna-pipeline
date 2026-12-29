@@ -9,11 +9,25 @@ from records import table, write
 
 
 class Demo(unittest.TestCase):
+    def test_wrong_reference(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            work, inputs, ref = root/"05", root/"04/inputs", root/"03a/01_genome"
+            for folder in (work, inputs, ref):
+                folder.mkdir(parents=True)
+            (ref/"genome.fa").write_text(">ChrA\nAAAA\n")
+            (inputs/"genome.fa").write_text(">ChrA\nAAAT\n")
+            cmd = [sys.executable, "-B", str(Path(__file__).resolve().with_name("sources.py"))]
+            result = subprocess.run(cmd, cwd=work, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("与 03a 不一致", result.stderr)
+            self.assertFalse((work/"05a").exists())
+
     def test_new_species(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
             work, old, ref = root/"05",root/"04",root/"03a/01_genome"
-            for path in (work,ref,old/"predictions/all",old/"comparison",old/"evidence",
+            for path in (work,ref,old/"inputs",old/"predictions/all",old/"comparison",old/"evidence",
                          old/"srnaminer/all/run/miRNA_identification",old/"mirador/all/run"):
                 path.mkdir(parents=True)
             a,b = "AGCTACGGTACAGTGATGCCC","GGTCAATAGTATAGGTCGAGC"
@@ -21,6 +35,9 @@ class Demo(unittest.TestCase):
             genome = "A"*20+pre+"C"*20
             (ref/"genome.fa").write_text(">ctgZ\n"+genome+"\n")
             (ref/"genome.fa.fai").write_text("ctgZ\t88\t6\t88\t89\n")
+            (ref/"summary.tsv").write_text("metric\tvalue\nte_intervals\tNA\n")
+            (old/"inputs/genome.fa").symlink_to(ref/"genome.fa")
+            (old/"inputs/genome.fa.fai").write_bytes((ref/"genome.fa.fai").read_bytes())
             (old/"srnaminer/all/run/miRNA_identification/miRNA.gff3").write_text("##gff-version 3\n")
             (old/"mirador/all/run/precursors.fa").write_text(">ir_A\n"+genome[13:75]+"\n")
             coords = ["ctgZ","+",21,41,a,48,68,b]

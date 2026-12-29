@@ -9,7 +9,7 @@ text{font-family:Arial,"PingFang SC","Microsoft YaHei","Source Han Sans SC","Not
 <rect x="0" y="0" width="1200" height="1586" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
 <rect x="0" y="0" width="1200" height="146" rx="0" fill="#EAF6F2" stroke="none" stroke-width="1.5"/>
 <text x="40" y="38" fill="#086959" font-size="19" font-weight="700" text-anchor="start">PLANT miRNA PIPELINE     /     08–12</text>
-<text x="1160" y="38" fill="#086959" font-size="20" font-weight="700" text-anchor="end">v2.14.7</text>
+<text x="1160" y="38" fill="#086959" font-size="20" font-weight="700" text-anchor="end">v2.14.8</text>
 <text x="40" y="91" fill="#142F3D" font-size="42" font-weight="700" text-anchor="start">从表达与靶标预测到验证优先级</text>
 <text x="42" y="126" fill="#405866" font-size="22" font-weight="400" text-anchor="start">把差异检验、靶标预测和降解证据分开核对，再按同一比较汇总。</text>
 <path d="M886 117 v-36" fill="none" stroke="#7BB9AF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>

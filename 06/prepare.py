@@ -58,13 +58,20 @@ def prepare():
     used = indexed("../04/predictions/all/libraries.tsv", "sample")
     if not samples or samples.keys() != used.keys():
         raise ValueError("04 主分析文库不完整")
-    libraries = []
+    libraries, seen = [], set()
     for i, (name, s) in enumerate(samples.items()):
-        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name) or s["clean"] != used[name]["clean"]:
-            raise ValueError(("样本名或 reads 数异常", name))
+        if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name) or
+                not s["group"].strip() or s["clean"] != used[name]["clean"]):
+            raise ValueError(("样本名、分组或 reads 数异常", name))
         file = reads/"reads"/(name+"_trimmed.fq")
         if not file.is_file() or not file.stat().st_size or int(s["clean"]) < 1:
             raise ValueError(file)
+        # 同一个 FASTQ 的别名或硬链接不能作为独立的生物学重复。
+        stat = file.stat()
+        identity = (stat.st_dev, stat.st_ino)
+        if identity in seen:
+            raise ValueError((name, "多个样本共用同一份 FASTQ"))
+        seen.add(identity)
         # 简短文件名避免 miRScore 从 FASTQ 文件名构建文库编号时产生歧义。
         libraries.append(dict(sample=name, group=s["group"], clean=s["clean"],
                               library=f"A{i:04d}_trimmed_s", file=f"A{i:04d}_trimmed.fq"))

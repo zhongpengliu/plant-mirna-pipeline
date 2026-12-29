@@ -12,7 +12,7 @@ def libraries():
     libs = indexed(rows("libraries.tsv"), "library")
     paths = set()
     for name, x in libs.items():
-        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name) or not x["group"]:
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name) or not x["group"].strip() or not x["fastq"].strip():
             raise ValueError(f"文库名或分组有误 {name}")
         if x["structure"] not in ("CONFIRMED", "UNCONFIRMED") or x["umi"] not in ("NONE", "UNKNOWN"):
             raise ValueError(f"{name} 请先按实际建库方案处理 UMI 或技术前缀")
@@ -25,6 +25,13 @@ def libraries():
     if not libs:
         raise ValueError("无文库")
     return libs
+
+
+def check_library(row, registered):
+    """10a–10e 都按同一份登记表核对，不从目录名推断身份。"""
+    for field in ("library", "group", "umi", "structure", "adapter"):
+        if row[field] != registered[field]:
+            raise ValueError(f"{registered['library']} 的 {field} 与 libraries.tsv 不一致")
 
 
 def newdir(folder):

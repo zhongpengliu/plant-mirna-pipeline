@@ -42,6 +42,11 @@ class TestExample(unittest.TestCase):
 
             source = root.parent/"03c/annotation"
             source.mkdir(parents=True)
+            summary = source/"summary.tsv"
+            write(summary, "sample metric reads", [["ALL","clean",16],["B","clean",6],["A","clean",10]])
+            self.assertIn("Clean 总数不一致", run("evidence.py").stderr)
+            self.assertFalse((root/"evidence").exists())
+            summary.write_text("sample\tmetric\treads\nALL\tclean\t16\nB\tclean\t10\nA\tclean\t6\n")
             with gzip.open(source/"sources.tsv.gz","wt") as f:
                 f.write("id\tsequence\tmature_id\tstar_id\tforward_sources\treverse_sources\t"
                         "genome_loci\tte_any_loci\tte_full_loci\tB\tA\n")

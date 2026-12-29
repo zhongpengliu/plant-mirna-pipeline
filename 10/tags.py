@@ -3,14 +3,13 @@ from collections import Counter
 from pathlib import Path
 import gzip
 import sys
-from pare_io import libraries, newdir, rows, table
+from pare_io import libraries, newdir, rows, table, check_library
 
 name = sys.argv[1]
 lib = libraries()[name]
 source = Path("10a") / name
 qc, = rows(source / "summary.tsv")
-if any(qc[k] != lib[k] for k in ("library", "group", "umi", "structure", "adapter")):
-    raise ValueError("10a 的文库登记与当前不一致")
+check_library(qc, lib)
 out = newdir(Path("10b") / name)
 count, lengths = Counter(), Counter()
 total = kept = 0

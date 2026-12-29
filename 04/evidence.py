@@ -13,6 +13,8 @@ def query(path, names, wanted):
     found = {}
     with gzip.open(path, "rt") as f:
         fields = next(f).rstrip("\n").split("\t")
+        if len(set(fields)) != len(fields):
+            raise ValueError("03c 来源表的样本或字段重复")
         columns = [fields.index(s) for s in names]
         if sorted(fields[fields.index("te_full_loci")+1:]) != sorted(names):
             raise ValueError("03c 和 04 的样本集合不一致")
@@ -55,7 +57,14 @@ def main():
     parser.add_argument("--panel", type=Path, help="可选 TSV。sequence 列和关注标签列")
     parser.add_argument("--markers", type=Path, help="可选 03d counts/markers.tsv")
     args = parser.parse_args()
-    groups = {r["sample"]: r["group"] for r in table("inputs/samples.tsv")}
+    samples = list(table("inputs/samples.tsv"))
+    groups = {r["sample"]: r["group"] for r in samples}
+    clean = {r["sample"]: int(r["clean"]) for r in samples}
+    summary = [r for r in table("../03c/annotation/summary.tsv") if r["metric"] == "clean"]
+    totals = {r["sample"]: int(r["reads"]) for r in summary}
+    if (not groups or len(groups) != len(samples) or len(totals) != len(summary)
+            or totals != dict(clean, ALL=sum(clean.values()))):
+        raise ValueError("03c 和 04 样本重复、缺失或 Clean 总数不一致")
     names = list(groups)
     source = Path("comparison/arm_sequence.tsv")
     with source.open() as f:

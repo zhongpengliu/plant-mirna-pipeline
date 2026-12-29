@@ -9,7 +9,7 @@
 在 Linux x86-64 的 `05/` 下操作，分区按集群配置修改。每步只读取已完成的上一步结果，已有输出目录会报错。重做时使用新工作目录并保留原目录。
 
 1. 运行 `pixi install --locked`。用 `pixi run --as-is python -B -m unittest -v` 可单独运行合成测试。
-2. 确认同一参考版本的 `../03a/01_genome/genome.fa`、`.fai`，以及可选的 `TE.gff` 已就绪。确认 04 完成 07–09，保留四款软件的原生结果。05 复用 04 的 readers.py 和 collect.py，不需要在本环境安装四个预测器。
+2. 保留 `../03a/01_genome/` 下的 `genome.fa`、`.fai`、`summary.tsv` 及已登记的 `TE.gff`。05a 检查 `../04/inputs/genome.fa` 指向同一物理文件，且两份 `.fai` 内容一致。05b 按 [03a 的登记](../03a/README.md) 核对可选 TE 文件。确认 04 完成 07–09 并保留四款软件的原生结果。05 复用 04 的 readers.py 和 collect.py，不需要在本环境安装四个预测器。
 3. 逐步提交下表命令。查看每步退出码、`logs/` 和输出后，再提交下一步。
 
 | 阶段 | 单独命令 | 核对要点 |

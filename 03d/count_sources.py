@@ -7,8 +7,8 @@ import dnaio
 
 from markers import (ROOT, DB, animal_reference, optional_panel, read_markers,
                      table, trace_cores, write_table)
-sys.path.insert(0, str(ROOT/"03c"))
-from counts import released
+sys.path.insert(0, str(ROOT/"01-02/scripts"))
+from released_samples import released
 
 
 def location(name):

@@ -2,10 +2,28 @@
 from pathlib import Path
 import tempfile
 import unittest
-from genome import repeat_reference
+from genome import check_te, repeat_reference, te_path
 
 
 class RepeatInputs(unittest.TestCase):
+    def test_repeat_handoff(self):
+        with tempfile.TemporaryDirectory() as root:
+            out = Path(root)
+            summary, te = out / "summary.tsv", out / "TE.gff"
+            summary.write_text("metric\tvalue\nte_intervals\tNA\n")
+            self.assertIsNone(te_path(out))
+            target = out / "intervals.gff"
+            te.symlink_to(target)
+            with self.assertRaisesRegex(ValueError, "未登记"):
+                te_path(out)
+            summary.write_text("metric\tvalue\nte_intervals\t1\n")
+            with self.assertRaisesRegex(ValueError, "缺失"):
+                te_path(out)
+            target.write_text("ctg\t.\trepeat\t1\t3\t.\t-\t.\t.\n")
+            self.assertTrue(te_path(out).samefile(target))
+            with self.assertRaisesRegex(ValueError, "FASTA"):
+                check_te([target.read_text(), "##FASTA\n"], {"ctg": 3})
+
     def test_optional_and_matching_paths(self):
         with tempfile.TemporaryDirectory() as root:
             out = Path(root)

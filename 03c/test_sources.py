@@ -6,11 +6,35 @@ import shutil
 import subprocess
 import unittest
 
-from evidence import Transcript, junctions, plastid_junctions
+from evidence import Transcript, junctions, plastid_accession, plastid_junctions
 from recount import direct_counts
 
 
 class Positions(unittest.TestCase):
+    def test_database_handoff(self):
+        with TemporaryDirectory() as d:
+            db = Path(d)
+            (db/"check").mkdir()
+            manifest = db/"check/databases.tsv"
+            core = "role\tversion\n" + "".join(f"{role}\tv1\n" for role in
+                                              ("mature","star","hairpin","Rfam","tRNA","rRNA"))
+            with self.assertRaises(FileNotFoundError):
+                plastid_accession(db)
+            manifest.write_text(core)
+            self.assertIsNone(plastid_accession(db))
+            for bad in ("cp_tRNA\tv2\n", "star\tv1\n"):
+                manifest.write_text(core + bad)
+                with self.assertRaises(ValueError):
+                    plastid_accession(db)
+            (db/"plastid").mkdir()
+            (db/"plastid/plastid.fa").write_text(">cp.2 plant\nAAATTT\n")
+            (db/"plastid/loci.tsv").write_text("accession\ncp.2\n")
+            manifest.write_text(core + "cp_tRNA\tcp.2\ncp_rRNA\tcp.1\n")
+            with self.assertRaisesRegex(ValueError, "版本"):
+                plastid_accession(db)
+            manifest.write_text(core + "cp_tRNA\tcp.2\ncp_rRNA\tcp.2\n")
+            self.assertEqual(plastid_accession(db), "cp.2")
+
     def test_tail(self):
         ref = Transcript("tRNA", "iMet-CAT", 75, 72)
         self.assertEqual(ref.describe(52, 72), "tRNA:iMet-CAT:internal")

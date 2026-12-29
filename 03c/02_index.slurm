@@ -7,10 +7,11 @@
 #SBATCH --output=logs/index.%j.log
 set -euo pipefail
 # 只为 03b 的其他 RNA 建索引。miRNA 成熟体和星形链后面按两端完全相同核对。
+plastid=$(pixi run --as-is python -B -c 'from evidence import plastid_accession; print(plastid_accession() or "")')
 mkdir index
 pixi run --as-is pigz -dc ../03b/rfam/rfam.fa.gz > index/reference.fa
 cat ../03b/tRNA/species_tRNA.fa ../03b/rRNA/species_rRNA.fa >> index/reference.fa
-if grep -q '^cp_tRNA' ../03b/check/databases.tsv; then
+if [[ -n "$plastid" ]]; then
     cat ../03b/plastid/plastid_tRNA.fa ../03b/plastid/plastid_rRNA.fa \
         ../03b/plastid/plastid.fa >> index/reference.fa
 fi

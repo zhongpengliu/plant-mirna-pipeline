@@ -6,9 +6,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from collections import Counter
 
 sys.path.insert(0, "../09")
 from tables import rows, save
+from summarize import checked_primary
 
 
 class ReportTest(unittest.TestCase):
@@ -51,8 +53,22 @@ class ReportTest(unittest.TestCase):
     def fill_empty(self):
         for name in ("07/07a/mirna_sequences","07/07b/counts","08/08c/all","09/09c/pairs",
                      "11/11a/target_annotation","10/10e/cleavage_candidates","11/11b/enrichment_results",
-                     "11/11c/regulatory_network","11/11c/validation_priority"):
+                     "11/11c/regulatory_network"):
             self.write(name)
+        src = self.root/"11/11c/S1_primary.tsv"
+        if not src.exists():
+            self.write("11/11c/S1_primary","comparison priority sequence_id gene_id")
+        (src.parent/"validation_priority.tsv").write_bytes(src.read_bytes())
+        counts = Counter((r["comparison"],r["priority"]) for r in rows(src))
+        self.write("11/11c/summary","comparison priority pairs",
+                   [(c,p,n) for (c,p),n in counts.items()] or [("A_vs_B","P1",0)])
+
+    def test_missing_or_changed_primary(self):
+        r = dict(comparison="trial",priority="P2",gene_id="g",sequence_id="m")
+        summary = [dict(comparison="trial",priority="P2",pairs="1")]
+        for all_rows, subset in [([r],[]),([],[r]),([r],[dict(r,gene_id="bad")]),([r,r],[r])]:
+            with self.assertRaises(ValueError):
+                checked_primary(all_rows,subset,summary)
 
     def test_coverage_precedes_unassessed(self):
         self.write("11/11c/S1_primary","sequence_id gene_id priority comparison symbol families call evidence assignment supported_bonds depth_check",
@@ -71,9 +87,10 @@ class ReportTest(unittest.TestCase):
         self.fill_empty()
         for f in ("06/06c/duplex","07/07c/summary","08/08c/summary","09/09a/transcripts","09/09a/mirnas",
                   "09/09c/guides","09/09d/summary","10/10e/degradome_evidence","10/10e/cleavage_sites",
-                  "10/10d/x/lengths","11/11b/summary","11/11c/summary","11/11c/S1_primary"):
+                  "11/11b/summary"):
             self.write(f)
-        self.write("10/10e/summary","library observed_bonds",[("x",0)])
+        self.write("10/10d/x/lengths","library nt mapped retained",[("x",20,1,2)])
+        self.write("10/10e/summary","library observed_bonds mapped retained",[("x",0,1,2)])
         with gzip.open(self.root/"10/10e/tplot.tsv.gz","wt") as f:
             f.write("transcript_id\tlibrary\n")
         self.run_step("summarize.py")

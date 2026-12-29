@@ -1,6 +1,7 @@
 """05a 仅用 04 的 all 组。恢复原始前体，核实两臂，给精确组合编号。"""
 import csv
 from collections import defaultdict
+import filecmp
 from pathlib import Path
 import re
 
@@ -129,6 +130,11 @@ def main():
     out = Path("05a")
     if out.exists():
         raise FileExistsError(out)
+    # 04 链接了 03a 的组装并复制了索引。等长的不同版本也不能混用。
+    inputs = DISCOVERY / "inputs"
+    if (not (inputs/"genome.fa").samefile(REFERENCE/"genome.fa")
+            or not filecmp.cmp(inputs/"genome.fa.fai", REFERENCE/"genome.fa.fai", shallow=False)):
+        raise ValueError("04 使用的基因组或 FASTA 索引与 03a 不一致")
     folder = DISCOVERY/"predictions/all"
     samples = [r["sample"] for r in table(folder/"libraries.tsv")]
     rows = list(table(folder/"calls.tsv"))

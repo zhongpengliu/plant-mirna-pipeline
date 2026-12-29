@@ -44,7 +44,7 @@ def check_te(lines, lengths):
     count = 0
     for number, line in enumerate(lines, 1):
         if line.startswith("##FASTA"):
-            break
+            raise ValueError("TE 区间文件不应附带 FASTA")
         if line.startswith("#") or not line.strip():
             continue
         row = line.rstrip("\n").split("\t")
@@ -73,6 +73,22 @@ def repeat_reference(config, out, lengths):
                 raise ValueError("repeat_families 应为未压缩的 FASTA")
         (out / "repeat_families.fa").symlink_to(library)
     return count
+
+
+def te_path(folder):
+    """03c 和 05b 根据 03a 验收记录区分未提供 TE 和已登记文件丢失。"""
+    with (folder / "summary.tsv").open() as summary:
+        counts = [line.rstrip().split("\t")[1] for line in summary if line.startswith("te_intervals\t")]
+    if len(counts) != 1:
+        raise ValueError("03a 的 TE 验收记录缺失或重复")
+    path = folder / "TE.gff"
+    if counts[0] == "NA":
+        if path.exists() or path.is_symlink():
+            raise ValueError("03a 未登记 TE 区间，却存在 TE.gff")
+        return None
+    if int(counts[0]) < 1 or not path.is_file() or not path.stat().st_size:
+        raise ValueError("03a 已登记的 TE.gff 缺失或为空")
+    return path
 
 
 def bowtie_index(config, out, chrom):

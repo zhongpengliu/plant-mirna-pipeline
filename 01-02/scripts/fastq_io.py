@@ -6,6 +6,7 @@ from pathlib import Path
 from isal import igzip
 
 from project import EXPECTED_LENGTH, RAW
+from released_samples import sample_rows
 
 SAMPLES = Path("samples.tsv")
 
@@ -22,23 +23,15 @@ def origin(header):
 
 
 def read_samples(table=SAMPLES, raw=RAW):
-    with table.open() as f:
-        rows = list(csv.DictReader(f, delimiter="\t"))
-    if not rows:
-        raise ValueError("样本表为空")
-    names, replicates, paths = set(), set(), set()
+    rows = sample_rows(table, {"fastq"})
+    paths = set()
     for row in rows:
-        name, group, rep = row["sample"], row["group"], row["replicate"]
-        if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", name) or not group or not rep:
-            raise ValueError(f"样本名、组或重复号有误 {row}")
         if not row.get("fastq") or row["fastq"].startswith("-") or not row["fastq"].endswith((".fq.gz", ".fastq.gz")) or Path(row["fastq"]).name != row["fastq"]:
             raise ValueError(f"请填写原始目录内的单端 .fq.gz 或 .fastq.gz 文件名 {row}")
         path = raw / row["fastq"]
         # 具体文件是否缺失或损坏交给 01a 逐样本隔离。
-        if name in names or (group, rep) in replicates or path.resolve() in paths:
-            raise ValueError(f"样本、组内重复号或文件重复 {row}")
-        names.add(name)
-        replicates.add((group, rep))
+        if path.resolve() in paths:
+            raise ValueError(f"原始文件重复 {row}")
         paths.add(path.resolve())
     stems = {r["fastq"].rsplit(".", 2)[0] for r in rows}
     if len(stems) != len(rows):

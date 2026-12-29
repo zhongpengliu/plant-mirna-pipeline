@@ -48,11 +48,12 @@ def check_links(links, features, counts, info):
                 min(r["arm_grade"] for r in h)!=f["sequence_grade"]):
             raise ValueError((sid,"多来源合并不一致"))
     # 比较每个评分窗口中的精确端点，不能把不同窗口的命中相加。
-    windows = {r["mirscore_id"]:r["duplex_id"] for r in table("../06/06b/windows.tsv")}
+    windows = indexed("../06/06b/windows.tsv", "mirscore_id")
     checked = set()
     for r in table("../06/06b/libraries.tsv"):
         w,s,d = r["mirscore_id"],r["sample"],r["duplex_id"]
-        if (w,s) in checked or windows.get(w)!=d or s not in info:
+        if ((w,s) in checked or w not in windows or windows[w]["duplex_id"]!=d or
+                s not in info or r["group"]!=info[s]["group"]):
             raise ValueError((w,s,"06b 窗口与样本不符"))
         checked.add((w,s))
         for arm in ("5p","3p"):

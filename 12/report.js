@@ -94,7 +94,13 @@ function home(){
   const strong=D.obs.filter(r=>['E1','E2'].includes(r.best_evidence));
   const best=D.pri.filter(r=>r.priority==='P1');
   const untested=D.pri.some(r=>r.grade==='S1'&&r.tier==='T1'&&r.all_scales==='');
-  const missing=unique(D.sample.map(r=>r.group)).filter(g=>!D.libs.some(x=>x.group===g));
+  const groups=unique(D.sample.map(r=>r.group));
+  const counts=groups.map(g=>g+' × '+D.libs.filter(x=>x.group===g).length);
+  const missing=groups.filter(g=>!D.libs.some(x=>x.group===g));
+  const unknown=D.libs.filter(x=>x.umi==='UNKNOWN').length;
+  const uncertain=D.libs.filter(x=>x.structure==='UNCONFIRMED').length;
+  const supported=D.pri.filter(x=>['P1','P2'].includes(x.priority));
+  const unassessed=supported.filter(x=>x.target_expression==='NOT_ASSESSED').length;
   $('home').innerHTML=intro('从成熟序列到切割证据','统计单位依次为成熟序列、miRNA–基因关系、基因组切割键。点击带下划线的基因可查看原始峰图。')+
     `<div class="stats">${stat('查询序列',D.guide.length,['S1','S2'].map(g=>g+' × '+D.guide.filter(x=>x.grade===g).length).join('　'))}
     ${stat('正式差异关系',D.primary.length,unique(D.primary.map(x=>x.gene_id)).length+' 个靶基因 · 跨比较去重')}
@@ -104,12 +110,17 @@ function home(){
     '<div class="small">同一关系在不同处理比较中的等级可能不同。这里按最优等级计一次，P4 单独列在优先关系表。</div>')}
     ${card('全量降解组搜索',bars(['E1','E2','E3'].map((e,i)=>[[e+'　强支持',e+'　补充支持',e+'　定位待定'][i],D.obs.filter(r=>r.best_evidence===e).length,color[e]]))+
     `<div class="small">${D.ev.length} 条软件记录合并为 ${D.obs.length} 个独立切割键，其中 ${D.obs.filter(x=>x.assignment!=='UNIQUE_QUERY').length} 个有多个候选 miRNA。</div>`)}</div>`+
+    card('本批证据的适用范围',
+    `<p>各组降解文库数为 ${esc(counts.join('、'))}。本流程只检索切割支持，未检验组间切割强度差异。</p>`+
+    (unknown||uncertain?`<p>${D.libs.length} 个降解库中，${unknown} 个 UMI 状态未知，${uncertain} 个建库结构未确认。两类可能重叠。相关峰高仅反映 reads，独立分子数无法确定。</p>`:'')+
+    (supported.length?`<p>按比较计，${supported.length} 条 P1 / P2 关系中有 ${unassessed} 条未评估匹配的靶基因表达。miRNA 变化方向不能推断靶基因表达方向。</p>`:'')+
+    '<p>U 仅表示标签在当前转录本参考中可唯一定位。单一候选只限本轮查询，多个候选共享的峰无法分别归因。P1 / P2 用于安排实验，因果关系仍待验证。</p>')+
     card('P1 优先验证名单',(untested?'<p>部分或全部差异 S1/T1 未完成跨情景稳定性评估，相关候选不能列为 P1。</p>':'')+
     `<p class="small">按原比较展示 ${best.length} 行。方向表示分子组相对分母组的 miRNA 表达变化。U 是所选转录本切割点的唯一归属 reads 数。</p>`+
     table(priCols,best)+`<div class="filter">${button('查看全部优先关系','seePri')}${button('导出 P1 表','bestOut')}</div>`)+
     card('各文库的降解标签',table([['文库','library'],['组','group'],['有效标签',x=>fmt(x.retained)],['映射 reads',x=>fmt(x.mapped)],['映射率',x=>pct(x.mapped,x.retained)],['唯一归属 U',x=>fmt(x.unique)],['异构体折叠后唯一',x=>fmt(x.collapsed_unique)],['跨基因',x=>fmt(x.multi_gene)],['有记录切割键','observed_bonds']],D.libs)+
     (missing.length?`<p>未提供降解库的组有 ${esc(missing.join('、'))}。仅使用每项比较中可用的文库，双方都缺库时记 NA。</p>`:'')+
-    '<p class="small">全长零错配比对到参考转录本。检出键数按库报告，库间相同位置不能直接相加。组内一库时，不检验组间切割强度。</p>');
+    '<p class="small">全长零错配比对到参考转录本。检出键数按库报告，库间相同位置不能直接相加。</p>');
   $('bestOut').disabled=!best.length;
   $('seePri').onclick=()=>show('relations');$('bestOut').onclick=()=>tsv('P1',best);
 }
@@ -136,7 +147,7 @@ function priorities(){
        &&(!$('pcomp').value||r.comparison===$('pcomp').value)&&(!$('pstable').value||r.depth_check===$('pstable').value)
        &&query(r,$('pquery').value));
     $('pcnt').textContent=`${a.length} 行 · ${unique(a.map(r=>r.sequence_id+' '+r.gene_id)).length} 对 · ${unique(a.map(r=>r.gene_id)).length} 个基因`;
-    pageTable('ptable',[...priCols.slice(0,6),['分层',r=>r.grade+' / '+r.tier],['标准化',r=>pill(r.depth_check)],...priCols.slice(6),['降解组覆盖','evaluated_groups'],['候选集合','candidates']],a);
+    pageTable('ptable',[...priCols.slice(0,6),['分层',r=>r.grade+' / '+r.tier],['标准化',r=>pill(r.depth_check)],...priCols.slice(6),['降解组覆盖','evaluated_groups'],['候选集合','candidates'],['靶基因表达关系','target_expression']],a);
     $('pout').onclick=()=>tsv('priority',a);
   }
   for(const id of ['ptier','pcomp','pstable','pquery'])$(id).oninput=filter;

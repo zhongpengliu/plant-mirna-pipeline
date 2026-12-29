@@ -37,7 +37,9 @@
 
 运行中保持样本表和配置不变。若需旧版对照，先完成下表中的可选比较。首次生成离线报告使用 `pixi run --as-is -e mirna-qc python -B scripts/02_report.py`。打开 `02_report/index.html` 查看。放行表列全部样本，汇总只计入 PASS。各步骤均不启动下一步。
 
-**交给 [03c](../03c/README.md) 和 [04](../04/README.md)**　以 `release.tsv` 的 `sample` 作为文库标识。两步应使用同一批 PASS 文库，文件按 `clean_fastq` 定位，记录数与 `clean` 一致。没有通过的文库时停在 02。部分文库隔离时，按实际通过的 `group` 和 `replicate` 核对实验设计，不能沿用原始样本数。
+**交给 [03c](../03c/README.md)、[03d](../03d/README.md) 和 [04](../04/README.md)**　保留 `samples.tsv` 和 `release.tsv`。下游按 `sample` 核对全体样本的 `group`、`replicate`，允许两表行序不同。缺行、重复、未知状态或放行文件错配时停止。只有 PASS 对应 `Cleandata/<sample>.clean.fq.gz`，可保留指向本样本 `02a_clean/cleandata` 的链接或导出同名实体文件。每库记录数须等于 `clean`。所有样本均未通过时停在 02。部分文库隔离时，按实际通过的组别和重复数核对实验设计。
+
+这些检查能识别不一致的登记和链接。若上机前标签已交换，或同一份错误标签被一致沿用，仍需依靠独立样本记录或身份标记确认。
 
 ## 关键规则
 

@@ -9,7 +9,7 @@ from cohort import select
 from collect import write
 from compare import delta, index, membership
 from evidence import losses, query
-from prepare import released
+from prepare import discovery_samples
 from readers import Arm, Call, Genome, mirdp2, mirador, shortstack, srnaminer
 
 
@@ -36,10 +36,13 @@ class TestDiscovery(unittest.TestCase):
 
     def test_released(self):
         file = self.d/"release.tsv"
-        (self.d/"A.fq.gz").write_bytes(b"example")
-        write(file, "sample status clean clean_fastq",
-              [["A", "PASS", 40, "A.fq.gz"], ["B", "FAIL", 0, ""]])
-        self.assertEqual([r["sample"] for r in released(self.d)], ["A"])
+        (self.d/"Cleandata").mkdir()
+        (self.d/"Cleandata/A.clean.fq.gz").write_bytes(b"example")
+        write(self.d/"samples.tsv", "sample group replicate fastq",
+              [["B","x",1,"b.fq.gz"], ["A","x",2,"a.fq.gz"]])
+        write(file, "sample group replicate status clean clean_fastq",
+              [["A","x",2,"PASS",40,"Cleandata/A.clean.fq.gz"], ["B","x",1,"FAIL",0,"-"]])
+        self.assertEqual([r["sample"] for r in discovery_samples(self.d)], ["A"])
         with self.assertRaises(FileExistsError):
             write(file, "other", [])
 

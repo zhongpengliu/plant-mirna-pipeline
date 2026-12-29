@@ -7,7 +7,7 @@ import csv
 import gzip
 import math
 import sys
-from pare_io import libraries, rows, indexed, table, newdir, joined, fasta, genomic
+from pare_io import libraries, rows, indexed, table, newdir, joined, fasta, genomic, check_library
 
 
 def prepare_tx(x):
@@ -83,7 +83,7 @@ def all_targets(tx):
         result, = (folder/"official").glob("*.csv")
         with result.open(encoding="utf-8-sig",newline="") as f:
             records = list(csv.DictReader(f,strict=True))
-        if len(records)!=int(meta["records"]):
+        if meta["library"] != name or len(records)!=int(meta["records"]):
             raise ValueError(f"10c 未完整输出 {name}")
         for x in records:
             t = x["Gene ID"].strip().lstrip(">").split()[0]
@@ -107,12 +107,12 @@ def official_map(lib, ref):
 
 
 def main(lib):
-    libraries()[lib]
     src = Path("10b")/lib
     summary, = rows(src/"summary.tsv")
+    check_library(summary, libraries()[lib])
     tx = indexed(rows("../09/09a/transcripts.tsv"),"tool_id")
     ref = dict(fasta("../09/09a/transcripts.fa"))
-    if ref.keys()!=tx.keys():
+    if ref.keys()!=tx.keys() or any(len(ref[t]) != int(row["length"]) for t,row in tx.items()):
         raise ValueError("参考与转录本表不一致")
     remaining = official_map(lib,ref)
     models = {t:prepare_tx(x) for t,x in tx.items()}

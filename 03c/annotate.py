@@ -104,6 +104,9 @@ def check_log(path, distinct, mapped, hits):
 def run(out):
     samples = list(table("counts/samples.tsv"))
     names = [r["sample"] for r in samples]
+    if (not names or len(names) != len(set(names))
+            or set(names).intersection({"ALL", "id", "sequence", "length", *FIELDS})):
+        raise ValueError("计数表样本为空、重复或与注释字段重名")
     sizes = array("I", [0])
     with open("counts/counts.tsv") as rows:
         next(rows)

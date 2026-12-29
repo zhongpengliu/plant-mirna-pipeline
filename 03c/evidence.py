@@ -10,6 +10,8 @@ DB = Path(__file__).resolve().parents[1] / "03b"
 sys.path.insert(0, str(DB))
 from common import fasta, table, write_table
 from sequence import revcomp
+sys.path.insert(0, str(DB.parent / "03a"))
+from genome import te_path
 
 
 def join(items):
@@ -53,6 +55,24 @@ def plastid_junctions(location, length):
     return tuple(accumulate(sizes[:-1]))
 
 
+def plastid_accession(db=DB):
+    """03b 的清单必须完整。未选择叶绿体时返回 None，不能把清单损坏当作未选择。"""
+    rows = list(table(db / "check/databases.tsv"))
+    versions = {r["role"]: r["version"] for r in rows}
+    core = {"mature", "star", "hairpin", "Rfam", "tRNA", "rRNA"}
+    if len(versions) != len(rows) or set(versions) not in (core, core | {"cp_tRNA", "cp_rRNA"}):
+        raise ValueError("03b 数据库清单缺项、重复或包含未知参考")
+    if "cp_tRNA" not in versions:
+        return None
+    accession = versions["cp_tRNA"]
+    with (db / "plastid/plastid.fa").open() as genome:
+        header = genome.readline().split()
+    if (not accession or accession != versions["cp_rRNA"] or header[:1] != [">" + accession]
+            or {r["accession"] for r in table(db / "plastid/loci.tsv")} != {accession}):
+        raise ValueError("03b 叶绿体参考、位点和清单的版本不一致")
+    return accession
+
+
 def references(db=DB):
     """同一 tRNA 可有多个基因位点，保留不同的分型、剪接和补尾可能。"""
     models = defaultdict(set)
@@ -70,10 +90,9 @@ def references(db=DB):
         if r["sequence_id"]:
             n = int(r["length"])
             models[r["sequence_id"]].add(Transcript("rRNA", r["type"], n, n))
-    plastid = None
-    if any(r["role"] == "cp_tRNA" for r in table(db / "check/databases.tsv")):
+    plastid = plastid_accession(db)
+    if plastid:
         for r in table(db / "plastid/loci.tsv"):
-            plastid = r["accession"]
             n = int(r["spliced_length"])
             models[r["sequence_id"]].add(Transcript("cp_" + r["role"], r["product"], n, n,
                                                     plastid_junctions(r["location"], n)))
@@ -84,8 +103,8 @@ def references(db=DB):
 
 def te_mask(folder):
     """每个基因组碱基记录是否在 TE 注释内。重叠的多条注释只计一遍。"""
-    path = folder / "TE.gff"
-    if not path.is_file():
+    path = te_path(folder)
+    if path is None:
         return None
     mask = {}
     with (folder / "genome.fa.fai").open() as data:

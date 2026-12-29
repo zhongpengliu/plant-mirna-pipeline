@@ -1,6 +1,6 @@
 [workspace]
 name = "plant-mirna-raw-qc"
-version = "2.14.7"
+version = "2.14.8"
 channels = ["conda-forge", "bioconda"]
 platforms = ["linux-64"]
 

@@ -1,28 +1,31 @@
 """11c 排序与网络导出。一个切割键单独成节点，标签数只见 10e，网络边不携带 read 权重。"""
 from collections import defaultdict, Counter
 from associate import rows, indexed, save, joined, rank, Path, checked_comparisons, ASSOCIATIONS
+from checks import check_design, checked_cleavage, read_mrna
 
 out = Path("11c")
-out.mkdir()
+if out.exists():
+    raise FileExistsError(out)
 catalog = indexed(rows("../09/09a/mirnas.tsv"),"sequence_id")
 annotation = indexed(rows("11a/target_annotation.tsv"),"gene_id")
 records = list(rows("11b/associations.tsv"))
 guides = list(rows("../09/09d/guides_by_contrast.tsv"))
+groups = check_design(catalog, guides)
 comparisons = checked_comparisons(records, guides)
-# mRNA 只在存在明确配对依据的比较表时使用。此表的方向必须与 08 相同。
-mrna = {}
-if Path("matched_mrna.tsv").exists():
-    for r in rows("matched_mrna.tsv"):
-        key = (r["comparison"],r["numerator"],r["denominator"],r["gene_id"])
-        if key in mrna or not r["source"] or r["matches_design"]!="YES" or r["call"] not in ("UP","DOWN","NS","NA"):
-            raise ValueError("mRNA 输入重复、方向错误或缺少条件对应依据")
-        mrna[key] = r
-    if mrna and not set(k[:3] for k in mrna) <= {(r["comparison"],r["numerator"],r["denominator"]) for r in guides}:
-        raise ValueError("mRNA 比较顺序与 08 不一致")
+evidence, covered_groups, possible, _ = checked_cleavage(catalog, groups)
+source = {(r["library"],r["record_id"]):r for r in evidence}
+mrna = read_mrna(guides)
 
 priority = []
 by_pair = {}
 for x in records:
+    if x["evaluated_groups"] != joined({x["numerator"],x["denominator"]} & covered_groups):
+        raise ValueError(f"11b 与 10e 的降解文库覆盖不符 {x['comparison']}")
+    if x["library"] or x["record_id"] or x["evidence"] not in ("E0","NA"):
+        record = source.get((x["library"],x["record_id"]))
+        if (not record or record["group"] not in (x["numerator"],x["denominator"])
+                or any(x[k] != record[k] for k in record.keys() & x.keys())):
+            raise ValueError(f"11b 代表记录与 10e 不符 {x['library']} {x['record_id']}")
     if x["role"]=="CATALOG":
         continue
     comp,s,g = x["comparison"],x["sequence_id"],x["gene_id"]
@@ -40,6 +43,7 @@ for x in records:
     priority.append(item)
 priority.sort(key=lambda x: tuple(x[k] for k in ("priority","comparison","sequence_id","gene_id")))
 cols = ("priority "+ASSOCIATIONS+" sequence families symbol KO PFAM annotation target_expression mrna_call mrna_source")
+out.mkdir()
 save(out/"validation_priority.tsv",cols,priority)
 save(out/"S1_primary.tsv",cols,(x for x in priority if x["role"]=="S1_PRIMARY"))
 save(out/"S2_supplement.tsv",cols,(x for x in priority if x["role"]=="S2_SUPPLEMENT"))
@@ -47,10 +51,7 @@ save(out/"S2_supplement.tsv",cols,(x for x in priority if x["role"]=="S2_SUPPLEM
 # 仅以本比较内同一条 T1/T2 记录连接切割键，其余预测在 priority 表。
 grouped = defaultdict(list)
 by_gene = defaultdict(set)
-possible = defaultdict(set)
-for c in rows("../10/10e/cleavage_candidates.tsv"):
-    possible[c["genomic_bond"]].add(c["sequence_id"])
-for r in rows("../10/10e/degradome_evidence.tsv"):
+for r in evidence:
     if r["evidence"] not in ("E1","E2"):
         continue
     for comp in comparisons:

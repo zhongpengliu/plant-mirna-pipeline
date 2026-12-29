@@ -7,6 +7,8 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "03b"))
 from common import table
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "01-02/scripts"))
+from released_samples import released
 
 
 def direct_counts(path, targets, expected):
@@ -29,7 +31,7 @@ def direct_counts(path, targets, expected):
 
 def run():
     folder = Path("../01-02")
-    samples = [r for r in table(folder / "release.tsv") if r["status"] == "PASS"]
+    samples = released(folder)
     panel = {r["mature_id"]: r["sequence"] for r in table("../03b/check/shared.tsv")}
     targets = {seq.encode() for seq in panel.values()}
     out = Path("recount")

@@ -5,7 +5,7 @@ import csv
 import gzip
 import re
 
-from evidence import DB, fasta, references, revcomp, table, te_mask, write_table
+from evidence import DB, fasta, plastid_accession, references, revcomp, table, te_mask, write_table
 from sequence import fai, fetch
 
 
@@ -17,7 +17,7 @@ def features():
             tier = "main" if r["sequence_id"] else "other_candidate"
             records.append((r["chrom"], int(r["start"]), int(r["end"]), r["strand"],
                             role, r["type"], tier, r["sequence_id"]))
-    if any(r["role"] == "cp_tRNA" for r in table(DB / "check/databases.tsv")):
+    if plastid_accession():
         for r in table(DB / "plastid/loci.tsv"):
             loc = r["location"]
             parts = list(map(int, re.findall(r"\d+", loc)))

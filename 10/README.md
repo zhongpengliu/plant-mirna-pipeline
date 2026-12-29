@@ -1,14 +1,16 @@
 # 10　降解组的定位与切割证据
 
-从 10 目录执行。需要同一版本的 `../09/09a/{mature.fa,mirnas.tsv,transcripts.fa,transcripts.tsv}` 和 `../09/09c/sites.tsv`。查询覆盖 09 的全部成熟序列，不能用差异名单代替。**先核对 09a 中的查询长度。** 10c 只接受全部落在 19–24 nt 的查询，有超范围序列时会停止，不会静默删除。
+从 10 目录执行。需要同一版本的 `../09/09a/{mature.fa,mirnas.tsv,transcripts.fa,transcripts.tsv}` 和 `../09/09c/{sites,pairs}.tsv`。查询覆盖 09 的全部成熟序列，不能用差异名单代替。**先核对 09a 中的查询长度。** 10c 只接受全部落在 19–24 nt 的查询，有超范围序列时会停止，不会静默删除。
 
 ## 准备
 
-可只提供部分比较组的降解库。10e 会核对 10c 结果的文库名、10d 的文库与分组和当前登记表。更换组名后请重新准备一致的输入。未覆盖组不得使用其他组的峰作为本组证据。
+从 10b 开始，逐库核对库名、分组、接头、UMI 和结构。保留 10b 的单库 `summary.tsv`，10e 会对照 10c 标签种类数，并按 09a 的外显子坐标回查 09c 的精确切割键和每对关系的位点数。核对失败时停止，检查是否混入了其他批次或版本的表格。ID 和坐标核对无法发现所有同名同坐标的参考替换。
+
+降解库可仅覆盖部分组，组名须出现在 `08/08a/samples.tsv`。11b 还会检查没有参与当前比较的组。这些库可保留在 10 的完整结果里，不参与该比较的关系评级。
 
 - 用 `pixi install --locked --all` 安装默认和 qc 环境。默认环境提供 Python 3.12、Java 8、Bowtie 1 和 ViennaRNA，qc 环境提供 FastQC、fastp 和 MultiQC。
 - 从 [workbench.example.txt](workbench.example.txt) 复制为 `workbench.txt`，填入单行 UEA Workbench 4.7_update 解压目录，允许以 `~/` 开头。需要自行准备 `ServerWorkbench.jar`、`data/default_params/paresnip2_allen.cfg`、完整的 `data` 与可执行的 `ExeFiles`。模板不含第三方安装包。10c 申请 16 核和 128 GB，Java 堆上限 96 GB。更改资源时也要核对程序参数。
-- 从 [libraries.example.tsv](libraries.example.tsv) 复制为 `libraries.tsv`。示例接头只作格式说明。一行一份生物文库，使用互异库名和文件名。组名须与 08 的比较组完全一致。逐库核对方向。本版接受从降解产物 5′ 起点开始的单端 FASTQ。adapter 填已核实的 3′ 序列或已剪切的 REMOVED。structure 为 CONFIRMED 或 UNCONFIRMED，umi 为 NONE 或 UNKNOWN。确有 UMI 或前缀时，先按试剂盒规范单独处理，不能当作普通标签计数。未知结构只作带限制的探索。
+- 从 [libraries.example.tsv](libraries.example.tsv) 复制为 `libraries.tsv`。示例接头只作格式说明。一行一份生物文库，使用互异库名和文件名。逐库核对方向。本版接受从降解产物 5′ 起点开始的单端 FASTQ。adapter 填已核实的 3′ 序列或已剪切的 REMOVED。structure 为 CONFIRMED 或 UNCONFIRMED，umi 为 NONE 或 UNKNOWN。确有 UMI 或前缀时，先按试剂盒规范单独处理，不能当作普通标签计数。未知结构只作带限制的探索。
 - `pixi run --as-is python -B -m unittest -v` 可独立测试链方向、跨外显子坐标、标签分组、候选竞争、邻近锚点及峰分级。
 
 ## 独立作业

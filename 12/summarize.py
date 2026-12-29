@@ -14,8 +14,36 @@ def group(block,fields):
     return result
 
 
+def checked_primary(priority, primary, summary):
+    """逐比较去重前，验证优先关系行与 11c 汇总、S1 主表一一对应。"""
+    counts = Counter()
+    ids = set()
+    expected = {}
+    for row in priority:
+        key = row["comparison"],row["sequence_id"],row["gene_id"]
+        if key in ids:
+            raise ValueError(f"重复优先关系 {key}")
+        ids.add(key)
+        counts[row["comparison"],row["priority"]] += 1
+        if row["priority"] in ("P1","P2","P3"):
+            expected[key] = row
+    totals = {(r["comparison"],r["priority"]):int(r["pairs"]) for r in summary}
+    if not totals or len(totals)!=len(summary) or counts != Counter(totals):
+        raise ValueError("11c 优先关系与逐比较汇总不符")
+    for row in primary:
+        key = row["comparison"],row["sequence_id"],row["gene_id"]
+        if expected.pop(key,None) != row:
+            raise ValueError(f"11c 主表关系重复或与优先关系不符 {key}")
+    if expected:
+        raise ValueError("11c 主表缺少优先关系")
+
+
 def main():
     out=Path("12a")
+    if out.exists():
+        raise FileExistsError(out)
+    primary=list(rows("../11/11c/S1_primary.tsv"))
+    checked_primary(rows("../11/11c/validation_priority.tsv"),primary,list(rows("../11/11c/summary.tsv")))
     out.mkdir()
     transfer = {"miRNA_catalog":"07/07a/mirna_sequences","miRNA_counts":"07/07b/counts","miRNA_DE":"08/08c/all",
         "target_predictions":"09/09c/pairs","target_annotation":"11/11a/target_annotation",
@@ -25,7 +53,6 @@ def main():
     for target,source in transfer.items():
         shutil.copyfile("../"+source+".tsv",out/(target+".tsv"))
     data=list(rows(out/"degradome_evidence.tsv"))
-    primary=list(rows("../11/11c/S1_primary.tsv"))
     by_pair=group(primary,"sequence_id gene_id")
     items=[]
     # 同级时优先有可用文库的比较。NA 无适用文库，E0 已评估但无对应证据。
@@ -49,7 +76,12 @@ def main():
     save(out/"observed_sites.tsv","genomic_bond genes candidates assignment best_evidence libraries U_by_library records",sites)
     if sum(s["records"] for s in sites)!=len(data):
         raise ValueError("独立键回查未覆盖全部软件行")
-    for m in rows("../10/10e/summary.tsv"):
+    libraries = indexed(rows("../10/10e/summary.tsv"),"library")
+    by_library = Counter((x["library"],x["genomic_bond"]) for x in data)
+    by_site = {(x["library"],x["genomic_bond"]):int(x["n_records"]) for block in keys.values() for x in block}
+    if not libraries or by_library!=Counter(by_site) or any(lib not in libraries for lib,key in by_library):
+        raise ValueError("逐库切割键的记录数与 10e 不符")
+    for m in libraries.values():
         block=[x for x in data if x["library"]==m["library"]]
         if len({r["genomic_bond"] for r in block})!=int(m["observed_bonds"]):
             raise ValueError(f"{m['library']} 检出键数不等")
@@ -57,7 +89,7 @@ def main():
 
     # 每个主分析显著条目的实际贡献序列和各敏感性集合的 q。未进入该集合检验的项保留空白。
     terms=list(rows(out/"enrichment_results.tsv"))
-    lookup={(r["comparison"],r["direction"],r["term_id"],r["panel"]):r for r in terms}
+    lookup={(r["comparison"],r["direction"],r["family"],r["term_id"],r["panel"]):r for r in terms}
     audit=[]
     for r in terms:
         if r["panel"]!="MAIN" or float(r["padj"])>=.05:
@@ -73,7 +105,7 @@ def main():
         audit.append(dict(**r,n_guides=len(sizes),guide_degrees=joined(f"{q}={k}" for q,k in sizes.items()),
            n_cut=len({x["gene_id"] for x in links if x["evidence"] in ("E1","E2")}),
            n_stable=len({x["gene_id"] for x in links if x["depth_check"]=="KEPT"}),
-           **{p+"_q":lookup.get((comp,direction,term,p),{}).get("padj","") for p in ("CLEAN_ROBUST","UNSHARED","CLEAVAGE","S1_S2")}))
+           **{p+"_q":lookup.get((comp,direction,r["family"],term,p),{}).get("padj","") for p in ("CLEAN_ROBUST","UNSHARED","CLEAVAGE","S1_S2")}))
     save(out/"term_drivers.tsv","comparison panel direction family removed_guide term_id term_name N n K k fold genes p padj n_guides guide_degrees n_cut n_stable CLEAN_ROBUST_q UNSHARED_q CLEAVAGE_q S1_S2_q",audit)
     print("主分析显著条目（按比较、方向计）",len(audit),"单一序列贡献",sum(z["n_guides"]==1 for z in audit))
 

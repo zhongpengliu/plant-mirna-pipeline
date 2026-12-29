@@ -96,7 +96,8 @@ def mini_project():
         pairs.append(d)
         windows.append(dict(mirscore_id=key,duplex_id=key,locus_id=locus,**{"5p_id":guide,"3p_id":"rC"}))
         for j,s in enumerate(samples):
-            libs.append(dict(mirscore_id=key,duplex_id=key,sample=s,exact_5p=values[refs[guide]][j],exact_3p=values[c][j]))
+            libs.append(dict(mirscore_id=key,duplex_id=key,sample=s,group="leaf",
+                             exact_5p=values[refs[guide]][j],exact_3p=values[c][j]))
     for sid,seq in refs.items():
         hits = [d for d in pairs if sid in (d["5p_id"],d["3p_id"])]
         loci = sorted({d["locus_id"] for d in hits})
@@ -113,6 +114,21 @@ def mini_project():
 
 
 class SmallProject(unittest.TestCase):
+    def test_optional_order(self):
+        pair = {"d": dict(duplex_id="d", result="Pass")}
+        with TemporaryDirectory() as tmp, contextlib.chdir(tmp):
+            Path("07").mkdir()
+            with contextlib.chdir("07"):
+                self.assertEqual(catalog.order_check(pair), {})
+                path = Path("../06/order_check/duplex.tsv")
+                path.parent.mkdir(parents=True)
+                with self.assertRaises(FileNotFoundError):
+                    catalog.order_check(pair)
+                write(path, [dict(pair["d"], order_sensitive="0")])
+                self.assertEqual(catalog.order_check(pair)["d"]["order_sensitive"], "0")
+                with self.assertRaises(ValueError):
+                    catalog.order_check({"d": dict(pair["d"], result="Fail")})
+
     def test_ends_copies_and_library_order(self):
         with TemporaryDirectory() as tmp, contextlib.chdir(tmp), contextlib.redirect_stdout(io.StringIO()):
             Path("07").mkdir()

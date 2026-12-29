@@ -3,20 +3,18 @@ import csv
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "01-02/scripts"))
+from released_samples import released
 
-def released(folder):
-    with (folder / "release.tsv").open() as handle:
-        rows = [r for r in csv.DictReader(handle, delimiter="\t") if r["status"] == "PASS"]
-    names = [r["sample"] for r in rows]
-    if not rows or len(set(names)) != len(names):
-        raise ValueError("无放行样本或样本编号重复")
+
+def discovery_samples(folder):
+    rows = released(folder)
     for row in rows:
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", row["sample"]):
             raise ValueError(f"样本名仅支持字母、数字、连字符、下划线，首字符须为字母或数字。{row['sample']}")
-        if int(row["clean"]) < 1 or not (folder / row["clean_fastq"]).is_file():
-            raise ValueError(f"样本缺少 Clean reads。{row['sample']}")
     return sorted(rows, key=lambda row: row["sample"])
 
 
@@ -26,7 +24,7 @@ def prepare():
     out = Path("inputs")
     if re.search(r"[\s,]", str(Path.cwd())):
         raise ValueError("外部预测软件要求工作目录不含空白和逗号")
-    rows = released(clean)
+    rows = discovery_samples(clean)
     ext = "ebwtl" if (reference / "genome.1.ebwtl").is_file() else "ebwt"
     out.mkdir()
     reads = out / "reads"

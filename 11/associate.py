@@ -15,14 +15,26 @@ ASSOCIATIONS = (PAIRS + " " + DE + " role background evidence stable unshared_T1
 
 def checked_comparisons(data, guides):
     """按每条查询和比较核对预测数，防止缺行被当作零命中。"""
-    observed = Counter((r["comparison"], r["sequence_id"]) for r in data)
+    observed = Counter()
     expected = {}
     for row in guides:
         key = row["comparison"], row["sequence_id"]
         if key in expected:
             raise ValueError(f"09d 的查询重复 {key}")
-        expected[key] = sum(int(row[t]) for t in ("T1","T2","T3"))
-    if not expected or observed != Counter(expected):
+        expected[key] = row
+    pairs = {(r["sequence_id"],r["gene_id"]): r for r in rows("../09/09c/pairs.tsv")}
+    seen = set()
+    for row in data:
+        key = row["comparison"],row["sequence_id"]
+        pair = pairs.get((row["sequence_id"],row["gene_id"]))
+        if (not pair or any(row[k] != pair[k] for k in PAIRS.split())
+                or key not in expected or (key,row["gene_id"]) in seen
+                or any(row[k] != expected[key][k] for k in ("grade "+DE).split())):
+            raise ValueError(f"关系重复或与 09d 表达信息不符 {key} {row['gene_id']}")
+        seen.add((key,row["gene_id"]))
+        observed[key,row["tier"]] += 1
+    counts = {(key,t):int(row[t]) for key,row in expected.items() for t in ("T1","T2","T3")}
+    if not expected or observed != Counter(counts) or len(seen) != len(pairs)*len({k[0] for k in expected}):
         raise ValueError("09d 的查询与靶标关系数不符")
     return sorted({key[0] for key in expected})
 
@@ -33,16 +45,10 @@ def order(x):
             x["library"],x["genomic_bond"],x["transcript_id"],int(x["position"]))
 
 
-def associate():
-    cleavage = Path("../10/10e")
+def associate(evidence_rows, lib, unshared):
     hits = defaultdict(list)
-    for x in rows(cleavage/"degradome_evidence.tsv"):
+    for x in evidence_rows:
         hits[x["sequence_id"],x["gene_id"]].append(x)
-    lib = {x["group"] for x in rows(cleavage/"summary.tsv")}
-    specific = {r["genomic_bond"] for r in rows(cleavage/"cleavage_candidates.tsv")
-                if r["assignment"]=="UNIQUE_QUERY"}
-    unshared = {(x["sequence_id"],x["gene_id"]) for x in rows("../09/09c/sites.tsv")
-                if x["tier"]=="T1" and x["genomic_bond"] in specific}
     for r in rows("../09/09d/pairs_by_contrast.tsv"):
         key = r["sequence_id"],r["gene_id"]
         groups = {r["numerator"],r["denominator"]}
