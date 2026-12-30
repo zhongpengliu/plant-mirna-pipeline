@@ -67,7 +67,7 @@ def main():
         arms.append(f">{name}-5p\n{p.p5.seq}\n>{name}-3p\n{p.p3.seq}\n")
         i, j = offsets(p, a, b)
         exported.append([name, *key, len(seq), i+1, j+1, d["5p_id"], d["3p_id"],
-                         len({pre_bounds(r) for r in rows}), join(r["tool"] for r in rows), sources])
+                         len({pre_bounds(r) for r in rows}), join(r["tool"] for r in rows if r["tool"]), sources])
     genome.file.close()
     out.mkdir()
     fields = "locus_id duplex_id chrom strand submitted_start submitted_end"

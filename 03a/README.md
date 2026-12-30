@@ -1,13 +1,21 @@
 # 03a · 参考基因组和基因结构注释
 
-在 03a 目录运行。常规流程只有两个独立作业。输出已存在时停止，请使用新的工作目录。大型数据始终在计算节点处理。
+[作业与资源](../docs/jobs.md#03a-核组装和注释) · [输入输出清单](../docs/inputs-outputs.md) · [Pixi 配置](pixi.toml) · [版本锁定](pixi.lock)
+
+| 开始和交付 | 在 `03a/` 目录操作 |
+|---|---|
+| 初次安装 | `pixi install --locked` |
+| 输入 | 在 `reference.toml` 填写未压缩的核组装 FASTA，准备做靶标时再提供同版基因 GFF3。重复区间 GFF 与家族共识 FASTA 是独立的可选输入。 |
+| 验收 | `01_genome/summary.tsv` 通过后，组装和索引可交 03b、03c、04。完成 `02_compare/` 并登记 `main_reference.tsv` 后，09a 才能取得选定的整套转录本。坐标或 ID 矛盾时停止。 |
+
+常规流程只有两个独立作业。输出已存在时停止，请使用新的工作目录。大型数据始终在计算节点处理。
 
 ## 准备
 
-**向下游交付两组文件。** 03b、03c、04 需要 `01_genome/` 下的组装和各自需要的索引。09a 还需要 `main_reference.tsv` 及其中选定的 `genes.gff3` 和同目录 `transcripts.fa`。即使只有一套注释，也要完成第二项核对并填写选择表。重复区间 GFF 和家族共识 FASTA 另按[可选参考组合](../docs/route.md#03a-的两份可选参考)登记。
+**向下游交付两组文件。** 03b、03c、04 需要 `01_genome/` 下的组装和各自需要的索引。09a 还需要 `main_reference.tsv` 及其中选定的 `genes.gff3` 和同目录 `transcripts.fa`。只做 03–07 的常规分析时可先完成组装和索引。进入 09a 前，即使只有一套注释也要完成第二项核对并填写选择表。重复区间 GFF 和家族共识 FASTA 另按[可选参考组合](../docs/route.md#03a-的两份可选参考)登记。
 
 - Linux x86-64，Pixi 和 Slurm。执行 `pixi install --locked`。两份 Slurm 文件头部列明资源申请，按集群选择分区。
-- 从 [reference.example.toml](reference.example.toml) 复制为 `reference.toml`，填写一份原始基因组和至少一份 GFF3。输入为未压缩的本地文件。旧项目的 TE、索引前缀、同组装 FASTA、已有剪接转录本及代表转录本表均可选。
+- 从 [reference.example.toml](reference.example.toml) 复制为 `reference.toml`，填写一份原始基因组。执行 `02_compare.slurm` 时须有至少一份 GFF3。输入为未压缩的本地文件。旧项目的 TE、索引前缀、同组装 FASTA、已有剪接转录本及代表转录本表均可选。
 - 在计算节点用 `pixi run --as-is python -B -m unittest -v` 验证小型数据。程序中的比较不依赖目标物种或样本数量。
 
 ## 1　组装和索引

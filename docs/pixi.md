@@ -2,13 +2,17 @@
 
 每个模块目录是独立的 Pixi 工作区。01 与 02 共用 `01-02/`，03a 至 03d 各自独立。请保留相邻目录、脚本、锁文件和 `logs/`。本版本只有 `linux-64` 锁文件，测试环境为 Linux x86-64、Pixi 0.82.0。其他平台需另行验证。
 
-从 [v2.14.8 固定标签](../README.md#首次运行) 取得源码。14 个工作区的 `pixi.toml` 都标记为 `2.14.8`，依赖版本与构建号分别由本目录锁文件确定。保留各目录原有的 `pixi.toml` 和 `pixi.lock`，按模块安装。清单以外的软件和参考库见[外部资源表](#需要另外准备的资源)。
+从[版本说明](../README.md#首次运行)取得源码。04、05 和 07 工作区标记为 2.15.2，06 沿用 2.15.1，其他工作区保留原版本号。所有依赖仍由原来的锁文件确定。参考分支从 04 调用 `pixi run --manifest-path ../06/pixi.toml --as-is`，需提前在 06 下独立执行 `pixi install --locked`，无需提前运行评分。清单以外的工具见[外部资源表](#需要另外准备的资源)。
+
+04 的 `07_collect.slurm` 会复核 ShortStack 图件。即便只复用原生预测，也要在 04 准备 `mirna-shortstack` 中锁定的 Ghostscript。miRDeep-P2 需要 GNU sort、awk、patch。排序语言环境只在此任务中设置，提交终端无需切换语言。旧版 06a 的分数仅在窗口、样本、参数、软件完全一致时才能作为回归输入。
 
 ## 安装和检查
 
+**从第一个需要的模块开始。** [作业索引](jobs.md) 列出每个目录的单独命令、默认资源与日志。先进入模块目录，再核对 `pwd` 指向的工作区。不要复制另一项目的 `.pixi/`，也不要依赖当前终端激活的其他环境。项目目录需允许写入。
+
 按 [Pixi 安装说明](https://pixi.prefix.dev/latest/installation/) 安装。提交 Slurm 前用 `command -v pixi` 和 `pixi --version` 确认当前终端和计算节点都能找到同一份可执行文件。如果 Pixi 安装在用户默认目录，可在提交前运行 `export PATH="$HOME/.pixi/bin:$PATH"`。请使用能让登录节点和计算节点共同访问的工作目录。
 
-在**本次要运行的模块目录**中选择一条安装命令。不要在根目录求解一个跨模块环境。
+初次只运行 01a 时只装 `mirna-qc`。每个目录分别执行下面与之对应的命令，不需要根目录统一求解。
 
 | 所在目录 | 首次安装 | 执行环境 |
 |---|---|---|
@@ -22,6 +26,17 @@
 | `11/`、`12/` | 在各目录内分别执行 `pixi install --locked` | 11 用 Python 和 SciPy，12 用 Python 标准库 |
 
 [`install --locked`](https://pixi.prefix.dev/latest/reference/cli/pixi/install/) 检查清单与锁文件是否匹配。缓存完整时可加 `--offline`，缺包时需先配置可用的下载源。脚本使用 [`run --as-is`](https://pixi.prefix.dev/latest/reference/cli/pixi/run/) 运行已安装环境，避免计算节点重新求解。不要在已完成的项目里更新锁文件。04 的部分程序从模块下 `.pixi/envs/` 定位安装文件，请使用默认环境目录布局。
+
+### 跨目录依赖
+
+| 调用位置 | 预先准备 | 单独确认 |
+|---|---|---|
+| 01–02 | 在 `01-02/` 安装 `mirna-qc` | 同目录运行 `pixi run --as-is -e mirna-qc cutadapt --version` |
+| 04 参考提名 | 在 `06/` 安装默认环境，在 `04/` 提交 `00_reference.slurm` | 在 04 单独运行 `pixi run --manifest-path ../06/pixi.toml --as-is RNAfold --version` |
+| 04 预测汇总 | 保留 `mirna-core` 和 `mirna-shortstack` | 在 04 运行 `pixi run --as-is -e mirna-shortstack gs --version` |
+| 08 表达 | 准备 R 和实际可加载的数据包 | 运行下方 [R 加载检查](#08-的-r-依赖) |
+| 09 三工具 | [两个外部程序](../09/README.md#安装一次) 在 09 本地分别构建 | 检查 `psrobot/psRobot_tar` 与 `fasta36/bin/fasta36` 的可执行权限 |
+| 10 降解组 | [Workbench 资源目录](../10/README.md#准备) 由 `workbench.txt` 指定 | 在 10 运行 `pixi run --as-is java -version` 核对默认 Java，再用 `pixi run --as-is -e qc fastp --version` 检查质控环境 |
 
 04 在 `mirna-core` 中运行检查脚本，直接使用本模块 `.pixi/envs/mirna-shortstack/bin/gs` 解码和渲染。运行 `pixi run --as-is -e mirna-shortstack gs --version` 可确认锁定的 Ghostscript 10.08.0。应保留默认的项目内 Pixi 环境布局。无需给操作系统另装 PDF 工具。跨版本更换 PDF 后端或绘图工具时，要用真实的正常图、错配图及空白图重新验证解析。
 
@@ -66,7 +81,7 @@ command -v sbatch
 在 `08/` 安装后测试实际加载。Pixi 可能跳过安装后脚本，即便锁文件校验和安装成功，R 仍可能缺少数据包。
 
 ```bash
-pixi run --as-is Rscript --vanilla -e 'library(DESeq2); library(apeglm); packageVersion("GenomeInfoDbData")'
+pixi run --as-is Rscript --vanilla -e 'library(DESeq2); library(apeglm); library(ggplot2); library(pheatmap); packageVersion("GenomeInfoDbData")'
 ```
 
 若缺少 `GenomeInfoDbData`，先查看 `.pixi/envs/default/bin/.bioconductor-genomeinfodbdata-post-link.sh`。仅当安装脚本指向 `1.2.13` 时，按下列方式在本模块补装，再运行上面的加载检查。需有对应的 Bioconda 缓存或可访问的数据源。
@@ -75,7 +90,7 @@ pixi run --as-is Rscript --vanilla -e 'library(DESeq2); library(apeglm); package
 pixi run --as-is env PREFIX="$PWD/.pixi/envs/default" installBiocDataPackage.sh genomeinfodbdata-1.2.13
 ```
 
-恢复后应能加载两个包并显示 `1.2.13`。这一步只处理指定的数据包。若缺的是其他包、版本不符或无法获取原始数据包，请先保留报错信息，检查锁定环境与软件源。
+补装只针对当前环境，无需为整个用户账号启用所有安装后脚本。恢复后应能加载统计和绘图包并显示 `1.2.13`。这一步只处理指定的数据包。若缺的是其他包、版本不符或无法获取原始数据包，请先保留报错信息，检查锁定环境与软件源。
 
 ## 需要另外准备的资源
 

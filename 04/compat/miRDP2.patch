@@ -24,3 +24,7 @@
 +elif [ $bt2tag == "false" ]; then
  	bowtie-build -f $results_folder/${filename}/${filename}_precursors.fa $results_folder/${filename}/index/${filename}_precursors >> $results_folder/${filename}/script_log 2>> $results_folder/${filename}/script_err
  	bowtie -a -v $var $results_folder/${filename}/index/${filename}_precursors -f $results_folder/${filename}/${filename}_filtered.fa > $results_folder/${filename}/${filename}_precursors.aln 2>> $results_folder/${filename}/script_err
+@@ -180,1 +183,3 @@
++prefix="$results_folder/${filename}/${filename}"
++awk -F '\t' -f "$mirdp/check_signatures.awk" "${prefix}_precursors.bst" "${prefix}_signatures"
+ echo "finish assigning candidate signatures" >> $results_folder/${filename}/progress_log

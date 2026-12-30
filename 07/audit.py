@@ -4,6 +4,8 @@ from collections import Counter, defaultdict
 from tables import fasta, indexed, new_folder, table, write
 from quantify import libraries
 from report import render
+from full_catalog import check_full
+from catalog import BOUNDARY, check_boundary, join, order_check
 
 
 def check_cells(info, features, counts, rpm, seqs):
@@ -30,10 +32,18 @@ def check_cells(info, features, counts, rpm, seqs):
 
 def check_links(links, features, counts, info):
     pairs = indexed("../06/06c/duplex.tsv","duplex_id")
+    order = order_check(pairs)
+    for d in pairs.values():
+        check_boundary(d, pairs)
     seen, group = set(), defaultdict(list)
     for h in links:
         sid, key, arm = h["sequence_id"],h["duplex_id"],h["arm"]
         d = pairs[key]
+        expected = order[key]["order_sensitive"] if order else "NA"
+        if (h["order_sensitive"] != expected or h["te"] != d["te"] or h["te24"] != d["te24"]):
+            raise ValueError((key,arm,"可选顺序对照或重复注释与 06 不符"))
+        if any(h.get(field)!=d[field] for field in ["boundary","preferred",*BOUNDARY]):
+            raise ValueError((key,arm,"07a 边界证据与 06c 不符"))
         if ((key,arm) in seen or d[arm+"_id"]!=sid or d[arm+"_seq"]!=features[sid]["sequence"]
                 or d["locus_id"]!=h["locus_id"] or d[arm+"_start"]!=h["start"] or d[arm+"_end"]!=h["end"]):
             raise ValueError((key,arm,"重复或位置不符"))
@@ -43,6 +53,8 @@ def check_links(links, features, counts, info):
         raise ValueError("缺少候选臂")
     for sid,f in features.items():
         h = group[sid]
+        if join(r["duplex_id"] for r in h if r["order_sensitive"]=="1")!=f["order_sensitive"]:
+            raise ValueError((sid,"顺序对照与序列汇总不符"))
         if (len({r["locus_id"] for r in h})!=int(f["locus_count"]) or
                 len({(r["chrom"],r["strand"],r["start"],r["end"]) for r in h})!=int(f["arm_site_count"]) or
                 min(r["arm_grade"] for r in h)!=f["sequence_grade"]):
@@ -99,10 +111,15 @@ def main():
     if fasta("07a/mirna.fa")!={k:r["sequence"] for k,r in features.items()}:
         raise ValueError("FASTA 序列与表格不一致")
     check_cells(info,features,counts,rpm,seqs)
+    all_summary,scope = check_full(info,features,counts,rpm)
+    write(out/"summary_all.tsv",all_summary)
     n = check_links(links,features,counts,info)
     summary = summarize(info,features,counts)
     write(out/"summary.tsv",summary)
-    render(out/"report.html",features,links,counts,summary)
+    total = indexed("07a/sequence_evidence.tsv","sequence_id")
+    view = {k:{**features.get(k,{}),**r} for k,r in total.items()}
+    render(out/"report.html",view,links,indexed("07b/counts_all.tsv","sequence_id"),summary,scope)
+    print("逐库核对总目录",len(view)*len(info),"格，含仅参考",len(view)-len(features),"条")
     print("05 逐格核验",len(counts)*len(info),"06b 窗口精确计数核验",n,"臂记录",len(links))
     print("全部候选精确 reads",sum(r["exact"] for r in summary),"核心",sum(r["S1_reads"] for r in summary))
     print("07c 结束。查看 summary.tsv 和 report.html。")

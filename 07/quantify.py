@@ -50,7 +50,12 @@ def select_counts(path, qc, wanted):
 def main():
     out = new_folder("07b")
     info,qc = libraries()
-    features = indexed("07a/mirna_sequences.tsv","sequence_id")
+    features = indexed("07a/sequence_evidence.tsv","sequence_id")
+    dual = indexed("07a/mirna_sequences.tsv","sequence_id")
+    if {k for k,r in features.items() if r["sequence_grade"]!="NA"}!=dual.keys() or any(
+        features[k]["sequence"]!=r["sequence"] or features[k]["sequence_grade"]!=r["sequence_grade"]
+        for k,r in dual.items()):
+        raise ValueError("双臂目录与总目录的序列或分级不符")
     wanted = {r["sequence"] for r in features.values()}
     if len(wanted)!=len(features):
         raise ValueError("07a 有重复完整序列")
@@ -64,8 +69,10 @@ def main():
             raise ValueError((key,"03c 与 05 数量不一致"))
         counts.append(dict(sequence_id=key, **row))
         rpm.append(dict(sequence_id=key, **{s:f'{n*1e6/int(info[s]["clean"]):.8f}' for s,n in row.items()}))
-    write(out/"counts.tsv", counts)
-    write(out/"rpm.tsv", rpm)
+    write(out/"counts_all.tsv", counts)
+    write(out/"rpm_all.tsv", rpm)
+    write(out/"counts.tsv",[r for r in counts if r["sequence_id"] in dual])
+    write(out/"rpm.tsv",[r for r in rpm if r["sequence_id"] in dual])
     print("精确计数",len(counts),"行 ×",len(info),"库，检出",len(data))
     print("全库总量",sum(int(r["clean"]) for r in info.values()))
     print("07b 结束。counts.tsv 为整数原始读数，rpm.tsv 仅供展示。")

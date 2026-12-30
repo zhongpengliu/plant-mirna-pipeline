@@ -6,6 +6,8 @@
 #SBATCH --time=05:00:00
 #SBATCH --output=logs/p2.%A_%a.log
 set -euo pipefail
+# 固定本任务的排序环境。保留原版 sort +3 -25，防止相同前体被拆成多段。
+export LC_ALL=C LANG=C
 # 每个数组任务只处理一个文库。核对 mirdp2/<样本>/*_trimmed/ 下的植物候选表。
 root=$PWD
 read -r sample group clean < <(awk -v n="$SLURM_ARRAY_TASK_ID" 'NR==n+1 && n>0' inputs/samples.tsv)
@@ -19,6 +21,7 @@ engine=miRDP2-v1.1.4_pipeline.bash
 bin=$root/.pixi/envs/mirna-mirdp2/bin
 patch -s -F 0 -o "$engine" "$bin/$engine" "$root/compat/miRDP2.patch"
 cp -R "$bin/scripts" .
+cp "$root/compat/check_signatures.awk" scripts/
 # 只在位置或丰度完全并列时按原 read ID 排序，避免由 Perl 哈希顺序决定。
 patch -s -F 0 --forward scripts/mod-miRDP.pl "$root/compat/miRDP2_order.patch"
 rfam=$("$root/.pixi/envs/mirna-core/bin/python" -B -c \

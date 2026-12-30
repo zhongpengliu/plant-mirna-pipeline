@@ -1,5 +1,13 @@
 # 03c · 序列来源注释
 
+[作业与资源](../docs/jobs.md#03c-完整序列与来源) · [输入输出清单](../docs/inputs-outputs.md) · [Pixi 配置](pixi.toml) · [版本锁定](pixi.lock)
+
+| 开始和交付 | 在 `03c/` 目录操作 |
+|---|---|
+| 初次安装 | `pixi install --locked` |
+| 输入 | 需要 02c 全部 PASS 读段、03a 组装与索引、03b 清单和 RNA 库。计数与建库独立，两种比对分别汇总。 |
+| 验收 | 按样本核对 `counts/samples.tsv`，把 `counts/counts.tsv` 留给 07b，把 `annotation/sources.tsv.gz` 和 `summary.tsv` 留给 04。原始总数或 ID 对不上时暂停。 |
+
 每条不同的 Clean 序列占一行，末尾是样本的原始 reads 数。单次出现也保留。基因组位置、转录本参考及成熟体名称都可一对多。**匹配不增加计数，不覆盖其他证据，不触发过滤。**
 
 ## 运行前

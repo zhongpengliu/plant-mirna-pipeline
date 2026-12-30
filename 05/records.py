@@ -46,7 +46,14 @@ def pair(row, first="5p", second="3p"):
 
 def members(path=Path("05a/sources.tsv")):
     groups = defaultdict(list)
+    seen = set()
     for row in table(path):
+        if "source_type" in row:
+            kind = "prediction" if row["tool"] else "reference"
+            if (row["source_type"]!=kind or not row["original_id"] or row["source_id"] in seen
+                    or (kind=="reference" and (row["primary_arm"] or row["library"]))):
+                raise ValueError(("05a 原始来源错误", row["source_id"]))
+            seen.add(row["source_id"])
         groups[pair(row)].append(row)
     return groups
 

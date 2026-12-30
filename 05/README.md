@@ -1,8 +1,24 @@
 # 05 · 多软件 miRNA 候选整合
 
+[作业与资源](../docs/jobs.md#05-精确双臂与评分窗口) · [输入输出清单](../docs/inputs-outputs.md) · [Pixi 配置](pixi.toml) · [版本锁定](pixi.lock)
+
+| 开始和交付 | 在 `05/` 目录操作 |
+|---|---|
+| 初次安装 | `pixi install --locked` |
+| 输入 | 先收齐 04 的四款原件、全样本比较和逐库读数。运行 05a 时选择 `--reference` 或 `--prediction-only`。两种模式使用不同的工作目录。 |
+| 验收 | 按 `duplex_id` 和 `mirscore_id` 追到 `05c/id_map.tsv` 及两份 FASTA。`05b/relations.tsv` 送 06c。核对未导出原因，不能把未评分当作评分失败。 |
+
 **一个候选位点可以有多套剪切边界。一条序列也可以出现在多个位点。** 05 保留两种对应关系。它不判断 miRNA 真伪，不删除 reads，不选择最高分或软件投票最多的版本。
 
-05a 核对 [04 全样本并集](../04/README.md#如何读比较表)，不按交集筛选。核查时，`05b/duplex.tsv` 的数据行数应等于 04 全样本精确双臂的 `union`。`05c/id_map.tsv` 按评分窗口计行，同一双臂可能对应多个窗口，也可能因窗口限制无法导出。
+05a 首先核对 [04 全样本并集](../04/README.md#如何读比较表)。加入参考后，`05b/duplex.tsv` 中 `duplex_tool_count > 0` 的数据行数应等于 04 的精确双臂 `union`。总行数再加上只由参考提名的精确双臂数。05c 按评分窗口计行。
+
+## 两条候选路径的交接
+
+默认推荐明确运行 `sbatch 05a.slurm --reference`。此时核对 04 的 `reference/` 下的 `scope.tsv`、`scope_records.tsv`、`models.tsv`、`outcomes.tsv`、`panel.tsv` 与 03b 的本物种原件，缺失或不符会停止。仅复现原四软件时在独立目录选 `sbatch 05a.slurm --prediction-only`。未准备参考目录时可省略该参数，已存在参考目录时须明确选择。
+
+04 与 05a 使用同一份可测范围。先判定模糊碱基 `ambiguous_sequence`，再判断长度 `outside_assay`。范围含上下限。两类提前结束的成熟体按学名、来源和编号只记一次，亲本和模型栏均为空，原登记的亲本可在 `scope_records.tsv` 追溯。即便数据库登记了多个亲本，也不为这些序列逐亲本生成失败记录。错误原因、假模型、重复行或缺少去向均停止。正常记录仍逐亲本核查。
+
+在整合模式中，`05a/reference_scope.tsv` 和 `05a/reference_scope_records.tsv` 为核实后的范围与登记明细，`05a/reference.tsv` 为完整参考面板。`sources.tsv` 的 `source_type` 区分 prediction 和 reference。参考行用 `original_id` 回查 04 的模型、亲本及构建依据，工具、文库和主臂留空。05b 的 `origin` 为 prediction、reference 或 both。按两臂坐标、链、染色体和两条完整序列去重，来源数量只表明可追溯记录数。参考来源不增加工具数、主臂票数或文库数。共同序列的每库表达和来源证据必须相符。
 
 ## 如何运行
 
@@ -14,7 +30,7 @@
 
 | 阶段 | 单独命令 | 核对要点 |
 |---|---|---|
-| 05a 来源 | `sbatch 05a.slurm` | `05a/sources.tsv` 每行对应一条双臂完整的原生记录。按 `05a/mirador_ids.tsv` 的 `final_id`、`precursor_id` 和 `basis` 追溯名称映射。缺第二臂时单列 `05a/unpaired.tsv`，不捏造另一臂 |
+| 05a 来源 | `sbatch 05a.slurm --reference` | `05a/sources.tsv` 保留四软件与参考记录。按 `05a/mirador_ids.tsv` 追溯更名。预测软件缺另一臂时单列 `05a/unpaired.tsv` |
 | 05b 整合 | `sbatch 05b.slurm` | `05b/loci.tsv`、`duplex.tsv`、`sequences.tsv`、`relations.tsv`。核对工具支持、边界差异、同库检出及多位置序列 |
 | 05c 输入 | `sbatch 05c.slurm` | `05c/hairpin.fa` 每条对应 `mature.fa` 的两条臂。查看 `id_map.tsv` 和 `not_exported.tsv` 后停止 |
 

@@ -41,7 +41,8 @@ def colours(item, bases, pixels, width):
         return pixels[i:i+3]
 
     # 在该版固定画布的两个图例色点中心取样。
-    orange, blue = pixel(385,36), pixel(570,36)
+    scale = width // 792
+    orange, blue = pixel(385*scale,36*scale), pixel(570*scale,36*scale)
     if orange not in (b"\xff\x80\x00", b"\xff\x7f\x00") or blue not in (b"\x00\x80\xff", b"\x00\x7f\xff"):
         raise ValueError("双臂图例颜色不符")
     for (a,b), right, wrong in ((item.m,orange,blue),(item.ms,blue,orange)):
@@ -62,23 +63,27 @@ def check_pdf(path, item, kind):
     content = path.read_bytes()
     if not content.startswith(b"%PDF-") or not content.rstrip().endswith(b"%%EOF"):
         raise ValueError("PDF 空文件或不完整")
-    # 72 dpi 下 1 点对应 1 个像素。只接受锁定绘图器输出的单页宽画布。
-    image = decode(path, "ppmraw", "-r72")
-    header = re.match(rb"P6\s+(?:#[^\n]*\n)*792\s+792\s+255\r?\n", image)
-    if not header or len(image)-header.end() != 792*792*3:
+    # 长前体相邻两臂在 72 dpi 下可能相距不足一个像素。颜色和文字坐标同步放大。
+    scale = 2 if kind=="RNAplots" else 1
+    width = 792*scale
+    dpi = f"-r{72*scale}"
+    image = decode(path, "ppmraw", dpi)
+    header = re.match(rb"P6\s+(?:#[^\n]*\n)*(\d+)\s+(\d+)\s+255\r?\n", image)
+    if (not header or tuple(map(int,header.groups()))!=(width,width)
+            or len(image)-header.end() != width*width*3):
         raise ValueError("页数或画布尺寸不符")
     pixels = image[header.end():]
     if not pixels.strip(b"\xff"):
         raise ValueError("空白页")
     # 原始绘制顺序保留弯曲的前体序列。逐碱基检查，不能只检查标题或文件大小。
-    page = ET.fromstring(decode(path,"txtwrite","-dTextFormat=0"))
+    page = ET.fromstring(decode(path,"txtwrite","-dTextFormat=0",dpi))
     chars = list(page.iter("char"))
     bases = chars[-len(item.seq):]
     if "".join(c.get("c","") for c in bases).replace("U","T") != item.seq:
         raise ValueError("缺失、截断或前体不符")
     for char in bases:
         x, y, end, _ = map(int, char.attrib["bbox"].split())
-        if x < 0 or end >= 792 or y >= 792 or y < end-x:
+        if x < 0 or end >= width or y >= width or y < end-x:
             raise ValueError("前体碱基越出画布")
         if kind == "strucVis" and x < 185:
             raise ValueError("覆盖图前体进入左侧图注区域")
@@ -91,7 +96,7 @@ def check_pdf(path, item, kind):
             if x < 0 or end >= 185:
                 raise ValueError("覆盖图图注越出左栏")
     if kind == "RNAplots":
-        colours(item,bases,pixels,792)
+        colours(item,bases,pixels,width)
 
 
 def check(run, report=None):

@@ -1,5 +1,13 @@
 # 03d · 植物 small RNA 的跨类群异常调查
 
+[作业与资源](../docs/jobs.md#03d-跨类群诊断) · [输入输出清单](../docs/inputs-outputs.md) · [Pixi 配置](pixi.toml) · [版本锁定](pixi.lock)
+
+| 开始和交付 | 在 `03d/` 目录操作 |
+|---|---|
+| 初次安装 | `pixi install --locked` |
+| 输入 | 可选。需要原样本表、PASS 文件、03b 完整 miRBase 及 03c 证据。只有植物条目的库不能估计跨类群匹配。 |
+| 验收 | 先核对 `counts/audit.tsv` 的覆盖分母，再读 `comparison/rates.tsv` 和 `profiles.tsv`。来源不可辨时保留未知标记，诊断不自动改写放行表。 |
+
 这个可选模块调查植物样本与动物 miRNA 参考的匹配及来源差异。只读数据。输出用于判断是否有某一技术来源特别异常。同一文库的多个 Run 仍属于同一个生物学重复。
 
 ## 输入

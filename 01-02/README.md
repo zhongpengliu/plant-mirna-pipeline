@@ -1,5 +1,13 @@
 # 01–02　植物 small RNA 预处理
 
+[作业与资源](../docs/jobs.md#01-02-文库质控与清洗) · [输入输出清单](../docs/inputs-outputs.md) · [Pixi 配置](pixi.toml) · [版本锁定](pixi.lock)
+
+| 开始和交付 | 在 `01-02/` 目录操作 |
+|---|---|
+| 初次安装 | `pixi install --locked -e mirna-qc` |
+| 输入 | 一行对应一份生物文库。准备 `samples.tsv`、`library_profile.toml` 和单端 FASTQ.gz，先验证文件与声明，再判断接头。 |
+| 验收 | 核对 `release.tsv` 覆盖每份登记文库，逐库检查读数守恒。把原样本表、配置、放行表和 PASS 文件一起留给 03c、04 和 07。单库隔离不等于整批作业失败。 |
+
 单端 FASTQ → DNApi 与 FindAdapt 提候选 → 独立读段选择切点并验证建库结构 → 两轮 Cutadapt → 逐条核验 → 自动放行或隔离。只做 01–02。
 
 **先看 `release.tsv` 的 status 列。** PASS 对应 `Cleandata/` 下的相对软链接。FAIL 只保留原因与工作文件，clean_fastq 为短横线。下游只读取放行清单里的 PASS 路径。若有样本被隔离，后续分析需考虑重复数变化。

@@ -1,155 +1,200 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1590" viewBox="0 0 1200 1590" role="img" aria-labelledby="title desc">
-<title id="title">从四款软件的候选到 miRScore 验证</title>
-<desc id="desc">植物 small RNA 分析 03–07。重复和转座子区间 GFF 与家族共识 FASTA 是两个独立的可选输入，家族库须搭配 GFF。四款软件提出的完整双臂取并集。示例中的四对候选由一至四款软件支持，全部进入整合。交集只作统计。05 保留边界差异，06 分窗口验证，07 按完整臂序列计数。重复区间和已分类转座子分别注释。</desc>
-<style>
-  text{font-family:Arial,"PingFang SC","Microsoft YaHei","Source Han Sans SC","Noto Sans CJK SC","WenQuanYi Micro Hei",sans-serif}
-  .heading{font-weight:700;font-size:43px}
-  .step{font-weight:650;font-size:26px}
-  .body{font-size:21px}
-  .num{font-family:Arial,sans-serif;font-weight:700;font-size:20px}
-  .out{font-size:25px;font-weight:650}
-  .cap{font-size:19px;font-weight:550}
-  .meta{font-size:18px;font-weight:600;letter-spacing:1.4px}
-  .file{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:18px}
-  .bio{font-size:16px;font-weight:600}
-</style>
-<rect x="0" y="0" width="1200" height="1590" rx="18" fill="#FFFFFF"/>
-<g id="heading">
-<rect x="0" y="0" width="1200" height="132" rx="16" fill="#EAF6F1"/>
-<text class="meta" x="40" y="37" text-anchor="start" fill="#086959">PLANT miRNA PIPELINE    /    03–07</text>
-<text class="meta" x="1160" y="37" text-anchor="end" fill="#086959">v2.14.8</text>
-<text class="heading" x="37" y="96" text-anchor="start" fill="#142E39">从四款软件的候选到 miRScore 验证</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1980" viewBox="0 0 1120 1980" role="img" aria-labelledby="title desc">
+<title id="title">03–07 候选发现、验证与定量</title>
+<desc id="desc">四软件取完整双臂并集，交集只作统计。可选参考按学名和来源核对完整前体。两条路径经 05 合并后统一评分。链式冲突只比较直接邻居，再按完整序列取 03c 的整数。</desc>
+<style>text{font-family:Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif}.code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}</style>
+<rect x="0" y="0" width="1120" height="1980" rx="0" fill="#f6f9f8" stroke="#f6f9f8" stroke-width="1.4"/>
+<rect x="0" y="0" width="1120" height="158" rx="0" fill="#103f43" stroke="#103f43" stroke-width="1.4"/>
+<text x="43" y="39" font-size="18" font-weight="650" fill="#a6e7cb" text-anchor="start" data-width="640">PLANT  miRNA  PIPELINE     /     03–07     /     v2.15.2</text>
+<text x="41" y="94" font-size="42" font-weight="700" fill="#fff" text-anchor="start" data-width="775">候选从哪里来，怎样计数</text>
+<text x="44" y="133" font-size="21" font-weight="450" fill="#d3eae7" text-anchor="start" data-width="788">两条提名路径  /  统一的验证规则  /  一份非冗余表达矩阵</text>
+<g transform="translate(864 18) scale(0.99)">
+<path d="M8 114 C35 95 59 58 96 21" stroke="#aff1cb" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M53 72 C41 27 74 3 122 5 C119 55 93 76 53 72Z" stroke="#6ed6b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#6ed6b0"/>
+<path d="M31 94 C-1 96 -18 75 -18 41 C15 44 38 58 31 94Z" stroke="#a5e3d1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#a5e3d1"/>
+<path d="M49 79 Q76 45 110 17 M30 92 Q19 71 -7 54" stroke="#103f43" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M63 62L67 36 M79 45L104 41 M20 77L19 62" stroke="#103f43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
-<g id="references">
-<text class="step" x="41" y="181" text-anchor="start" fill="#142E39">03a    登记参考文件</text>
-<text class="cap" x="787" y="181" text-anchor="start" fill="#58707A">同一组装，独立填写路径</text>
-<rect x="40" y="205" width="362" height="157" rx="12" fill="#F0F6FC" stroke="#BAD1E4" stroke-width="1.6"/>
-<text class="out" x="58" y="240" text-anchor="start" fill="#175BA0" style="font-size:23px">核基因组与基因注释</text>
-<text class="file" x="58" y="276" text-anchor="start" fill="#175BA0">genome  /  [annotations]</text>
-<text class="body" x="58" y="310" text-anchor="start" fill="#3E5560">FASTA 与同版基因 GFF3。</text>
-<text class="body" x="58" y="340" text-anchor="start" fill="#3E5560">04 使用组装与索引。</text>
-<rect x="418" y="205" width="360" height="157" rx="12" fill="#FFF8EB" stroke="#C49C63" stroke-width="1.6" stroke-dasharray="5 7"/>
-<text class="out" x="436" y="240" text-anchor="start" fill="#6F460B" style="font-size:23px">重复序列与转座子 GFF</text>
-<text class="bio" x="762" y="239" text-anchor="end" fill="#6F460B">可选</text>
-<text class="file" x="436" y="276" text-anchor="start" fill="#6F460B">te</text>
-<text class="body" x="436" y="310" text-anchor="start" fill="#3E5560">03c、05b 统计区间覆盖。</text>
-<text class="body" x="436" y="340" text-anchor="start" fill="#3E5560">07d 可读取 GFF 自带分类。</text>
-<rect x="794" y="205" width="366" height="157" rx="12" fill="#FFF8EB" stroke="#C49C63" stroke-width="1.6" stroke-dasharray="5 7"/>
-<text class="out" x="812" y="240" text-anchor="start" fill="#6F460B" style="font-size:23px">重复家族共识 FASTA</text>
-<text class="bio" x="1144" y="239" text-anchor="end" fill="#6F460B">可选</text>
-<text class="file" x="812" y="276" text-anchor="start" fill="#6F460B">repeat_families</text>
-<text class="body" x="812" y="310" text-anchor="start" fill="#3E5560">需配套 GFF，按家族 ID 关联。</text>
-<text class="body" x="812" y="340" text-anchor="start" fill="#3E5560">07d 读取标题中的分类。</text>
+<g transform="translate(981 102) scale(0.8)">
+<path d="M0 6v25" stroke="#efbe67" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="0" cy="4" r="4.3" fill="#efbe67" stroke="#efbe67" stroke-width="1"/>
+<circle cx="0" cy="33" r="4.3" fill="#efbe67" stroke="#efbe67" stroke-width="1"/>
+<path d="M13 9.133307638509933v25" stroke="#8ad2ba" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="13" cy="7.133307638509933" r="4.3" fill="#8ad2ba" stroke="#8ad2ba" stroke-width="1"/>
+<circle cx="13" cy="36.13330763850993" r="4.3" fill="#8ad2ba" stroke="#8ad2ba" stroke-width="1"/>
+<path d="M26 9.89539052351278v25" stroke="#e6f6f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="26" cy="7.895390523512781" r="4.3" fill="#e6f6f0" stroke="#e6f6f0" stroke-width="1"/>
+<circle cx="26" cy="36.89539052351278" r="4.3" fill="#e6f6f0" stroke="#e6f6f0" stroke-width="1"/>
+<path d="M39 7.709519520935319v25" stroke="#8ad2ba" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="39" cy="5.709519520935319" r="4.3" fill="#8ad2ba" stroke="#8ad2ba" stroke-width="1"/>
+<circle cx="39" cy="34.70951952093532" r="4.3" fill="#8ad2ba" stroke="#8ad2ba" stroke-width="1"/>
+<path d="M52 4.22991822682059v25" stroke="#efbe67" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="52" cy="2.2299182268205904" r="4.3" fill="#efbe67" stroke="#efbe67" stroke-width="1"/>
+<circle cx="52" cy="31.22991822682059" r="4.3" fill="#efbe67" stroke="#efbe67" stroke-width="1"/>
+<path d="M65 2.089879529339612v25" stroke="#efbe67" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="65" cy="0.08987952933961196" r="4.3" fill="#efbe67" stroke="#efbe67" stroke-width="1"/>
+<circle cx="65" cy="29.089879529339612" r="4.3" fill="#efbe67" stroke="#efbe67" stroke-width="1"/>
+<path d="M78 2.9089420497760514v25" stroke="#8ad2ba" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="78" cy="0.9089420497760514" r="4.3" fill="#8ad2ba" stroke="#8ad2ba" stroke-width="1"/>
+<circle cx="78" cy="29.90894204977605" r="4.3" fill="#8ad2ba" stroke="#8ad2ba" stroke-width="1"/>
+<path d="M91 6.067255601937399v25" stroke="#e6f6f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="91" cy="4.067255601937399" r="4.3" fill="#e6f6f0" stroke="#e6f6f0" stroke-width="1"/>
+<circle cx="91" cy="33.0672556019374" r="4.3" fill="#e6f6f0" stroke="#e6f6f0" stroke-width="1"/>
+<path d="M104 9.174671455396613v25" stroke="#8ad2ba" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="104" cy="7.174671455396613" r="4.3" fill="#8ad2ba" stroke="#8ad2ba" stroke-width="1"/>
+<circle cx="104" cy="36.17467145539661" r="4.3" fill="#8ad2ba" stroke="#8ad2ba" stroke-width="1"/>
+<circle cx="115.1547348681454" cy="-1.7616870198861143" r="4" fill="#efbe67" stroke="#efbe67" stroke-width="1"/>
+<circle cx="124.21534487874156" cy="1.9182743994231508" r="4" fill="#8ad2ba" stroke="#8ad2ba" stroke-width="1"/>
+<circle cx="130.62689337836497" cy="9.302637313628859" r="4" fill="#e6f6f0" stroke="#e6f6f0" stroke-width="1"/>
+<circle cx="132.99895000874997" cy="18.7900034999825" r="4" fill="#8ad2ba" stroke="#8ad2ba" stroke-width="1"/>
+<circle cx="130.81710244803602" cy="28.322910246275914" r="4" fill="#efbe67" stroke="#efbe67" stroke-width="1"/>
+<circle cx="124.55451362803326" cy="35.83401875855932" r="4" fill="#efbe67" stroke="#efbe67" stroke-width="1"/>
+<circle cx="115.56931000090506" cy="39.69444432975766" r="4" fill="#8ad2ba" stroke="#8ad2ba" stroke-width="1"/>
+<path d="M-18 -4 L-9 0 M-18 40L-9 36" stroke="#b9e4d6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
-<g id="tool-flow">
-<text class="step" x="41" y="417" text-anchor="start" fill="#142E39">04    对同批 PASS 文库独立预测</text>
-<text class="cap" x="745" y="417" text-anchor="start" fill="#58707A">统一染色体、链、双臂坐标和完整序列</text>
-<rect x="40" y="442" width="268" height="58" rx="10" fill="#F0F6FC" stroke="#BAD1E4" stroke-width="1.6"/>
-<text class="out" x="174" y="480" text-anchor="middle" fill="#175BA0" style="font-size:21px">ShortStack · 逐图核验</text>
-<path d="M174 501L174 522" fill="none" stroke="#638DB3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="324" y="442" width="268" height="58" rx="10" fill="#F0F6FC" stroke="#BAD1E4" stroke-width="1.6"/>
-<text class="out" x="458" y="480" text-anchor="middle" fill="#175BA0">miRador</text>
-<path d="M458 501L458 522" fill="none" stroke="#638DB3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="608" y="442" width="268" height="58" rx="10" fill="#F0F6FC" stroke="#BAD1E4" stroke-width="1.6"/>
-<text class="out" x="742" y="480" text-anchor="middle" fill="#175BA0">miRDeep-P2</text>
-<path d="M742 501L742 522" fill="none" stroke="#638DB3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="892" y="442" width="268" height="58" rx="10" fill="#F0F6FC" stroke="#BAD1E4" stroke-width="1.6"/>
-<text class="out" x="1026" y="480" text-anchor="middle" fill="#175BA0">sRNAminer</text>
-<path d="M1026 501L1026 522" fill="none" stroke="#638DB3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M174 522L1026 522" fill="none" stroke="#638DB3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M364 522L364 540" fill="none" stroke="#175BA0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M359 538 l5 8 5 -8Z" fill="#175BA0" stroke="#175BA0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M935 522L935 540" fill="none" stroke="#58707A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 7"/>
-<path d="M930 538 l5 8 5 -8Z" fill="#58707A" stroke="#58707A" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="40" y="550" width="648" height="144" rx="13" fill="#164F84"/>
-<text class="step" x="62" y="591" text-anchor="start" fill="#FFFFFF">主流程    完整双臂取并集</text>
-<text class="body" x="62" y="632" text-anchor="start" fill="#FFFFFF">同一工具重复报告只算一次。单软件候选同样保留。</text>
-<text class="body" x="62" y="666" text-anchor="start" fill="#FFFFFF">同一对双臂的主臂互换或前体外缘差异不增加计数。</text>
-<path d="M364 695L364 724" fill="none" stroke="#175BA0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M359 722 l5 8 5 -8Z" fill="#175BA0" stroke="#175BA0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="40" y="734" width="648" height="109" rx="12" fill="#F0F6FC" stroke="#BAD1E4" stroke-width="1.6"/>
-<text class="step" x="62" y="775" text-anchor="start" fill="#175BA0">04 / 09_evidence    关联 03c 读数</text>
-<text class="body" x="62" y="815" text-anchor="start" fill="#3E5560">按完整臂序列关联各文库的计数，保留软件来源。</text>
-<path d="M364 844L364 873" fill="none" stroke="#175BA0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M359 871 l5 8 5 -8Z" fill="#175BA0" stroke="#175BA0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g id="support-example">
-<rect x="710" y="550" width="450" height="533" rx="13" fill="#F7F9FB" stroke="#94AEBF" stroke-width="1.6" stroke-dasharray="7 5"/>
-<text class="step" x="731" y="591" text-anchor="start" fill="#142E39">交集只作统计</text>
-<text class="cap" x="1138" y="591" text-anchor="end" fill="#58707A">虚构示例</text>
-<text class="cap" x="731" y="630" text-anchor="start" fill="#3E5560">每列一对双臂，实心圆表示软件检出。</text>
-<text class="out" x="882" y="678" text-anchor="middle" fill="#175BA0">A</text>
-<text class="out" x="956" y="678" text-anchor="middle" fill="#175BA0">B</text>
-<text class="out" x="1030" y="678" text-anchor="middle" fill="#175BA0">C</text>
-<text class="out" x="1104" y="678" text-anchor="middle" fill="#175BA0">D</text>
-<path d="M731 693L1139 693" fill="none" stroke="#D7E2E4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="cap" x="731" y="722" text-anchor="start" fill="#142E39">ShortStack</text>
-<circle cx="882" cy="715" r="8" fill="#175BA0" stroke="#175BA0" stroke-width="1.8"/>
-<circle cx="956" cy="715" r="8" fill="#175BA0" stroke="#175BA0" stroke-width="1.8"/>
-<circle cx="1030" cy="715" r="8" fill="#175BA0" stroke="#175BA0" stroke-width="1.8"/>
-<circle cx="1104" cy="715" r="8" fill="#175BA0" stroke="#175BA0" stroke-width="1.8"/>
-<text class="cap" x="731" y="762" text-anchor="start" fill="#142E39">miRador</text>
-<circle cx="882" cy="755" r="8" fill="#FFFFFF" stroke="#B3C6D3" stroke-width="1.8"/>
-<circle cx="956" cy="755" r="8" fill="#175BA0" stroke="#175BA0" stroke-width="1.8"/>
-<circle cx="1030" cy="755" r="8" fill="#175BA0" stroke="#175BA0" stroke-width="1.8"/>
-<circle cx="1104" cy="755" r="8" fill="#175BA0" stroke="#175BA0" stroke-width="1.8"/>
-<text class="cap" x="731" y="802" text-anchor="start" fill="#142E39">miRDeep-P2</text>
-<circle cx="882" cy="795" r="8" fill="#FFFFFF" stroke="#B3C6D3" stroke-width="1.8"/>
-<circle cx="956" cy="795" r="8" fill="#FFFFFF" stroke="#B3C6D3" stroke-width="1.8"/>
-<circle cx="1030" cy="795" r="8" fill="#175BA0" stroke="#175BA0" stroke-width="1.8"/>
-<circle cx="1104" cy="795" r="8" fill="#175BA0" stroke="#175BA0" stroke-width="1.8"/>
-<text class="cap" x="731" y="842" text-anchor="start" fill="#142E39">sRNAminer</text>
-<circle cx="882" cy="835" r="8" fill="#FFFFFF" stroke="#B3C6D3" stroke-width="1.8"/>
-<circle cx="956" cy="835" r="8" fill="#FFFFFF" stroke="#B3C6D3" stroke-width="1.8"/>
-<circle cx="1030" cy="835" r="8" fill="#FFFFFF" stroke="#B3C6D3" stroke-width="1.8"/>
-<circle cx="1104" cy="835" r="8" fill="#175BA0" stroke="#175BA0" stroke-width="1.8"/>
-<path d="M731 862L1139 862" fill="none" stroke="#D7E2E4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="cap" x="731" y="896" text-anchor="start" fill="#142E39">支持数</text>
-<text class="num" x="882" y="896" text-anchor="middle" fill="#175BA0">1</text>
-<text class="num" x="956" y="896" text-anchor="middle" fill="#175BA0">2</text>
-<text class="num" x="1030" y="896" text-anchor="middle" fill="#175BA0">3</text>
-<text class="num" x="1104" y="896" text-anchor="middle" fill="#175BA0">4</text>
-<rect x="729" y="920" width="412" height="50" rx="8" fill="#E3EDF9"/>
-<text class="cap" x="744" y="951" text-anchor="start" fill="#175BA0">并集  A、B、C、D</text>
-<text class="cap" x="959" y="951" text-anchor="start" fill="#175BA0">四者交集  D</text>
-<text class="cap" x="731" y="1010" text-anchor="start" fill="#3E5560">四对均进入 05。六组两两交集会</text>
-<text class="cap" x="731" y="1041" text-anchor="start" fill="#3E5560">重复包含 D，不能相加作为并集。</text>
-</g>
-<g id="merge">
-<rect x="40" y="883" width="648" height="200" rx="12" fill="#F0F6FC" stroke="#BAD1E4" stroke-width="1.6"/>
-<text class="step" x="62" y="925" text-anchor="start" fill="#175BA0">05    区分精确双臂、位点和前体窗口</text>
-<text class="body" x="62" y="970" text-anchor="start" fill="#3E5560">缺另一臂的记录单列。边界相差 1 nt 的双臂各自保留，</text>
-<text class="body" x="62" y="1003" text-anchor="start" fill="#3E5560">即使归到同一暂定位点，也分别准备前体窗口。</text>
-<text class="body" x="62" y="1048" text-anchor="start" fill="#3E5560">同一双臂可有多个窗口。未导出时记录原因。</text>
-<path d="M364 1084L364 1113" fill="none" stroke="#175BA0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M359 1111 l5 8 5 -8Z" fill="#175BA0" stroke="#175BA0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g id="validation">
-<rect x="40" y="1123" width="648" height="184" rx="12" fill="#ECF7F3" stroke="#97C6B8" stroke-width="1.6"/>
-<text class="step" x="62" y="1164" text-anchor="start" fill="#086959">06    miRScore 逐窗口验证</text>
-<text class="body" x="62" y="1204" text-anchor="start" fill="#3E5560">06a 逐窗评分，核对双臂图与覆盖图。06b 逐库查</text>
-<text class="body" x="62" y="1238" text-anchor="start" fill="#3E5560">双臂读数、加工与定位证据。06c 按精确双臂</text>
-<text class="body" x="62" y="1272" text-anchor="start" fill="#3E5560">整合为 Tier1–3，未能评分的另列 NOT_SCORED。</text>
-<path d="M364 1308L364 1337" fill="none" stroke="#086959" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M359 1335 l5 8 5 -8Z" fill="#086959" stroke="#086959" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="40" y="1347" width="648" height="144" rx="12" fill="#ECF7F3" stroke="#97C6B8" stroke-width="1.6"/>
-<text class="step" x="62" y="1388" text-anchor="start" fill="#086959">07    按完整臂序列计数</text>
-<text class="body" x="62" y="1428" text-anchor="start" fill="#3E5560">序列等级与位点证据分列。跨软件、窗口和多拷贝</text>
-<text class="body" x="62" y="1461" text-anchor="start" fill="#3E5560">共享的同一序列，在每个文库只记一份原始丰度。</text>
-</g>
-<g id="repeat-annotation">
-<rect x="710" y="1123" width="450" height="368" rx="13" fill="#FFF8EB" stroke="#C49C63" stroke-width="1.6" stroke-dasharray="7 5"/>
-<text class="step" x="731" y="1164" text-anchor="start" fill="#6F460B">重复与转座子证据</text>
-<text class="cap" x="731" y="1206" text-anchor="start" fill="#6F460B">06c  ·  te24.tsv</text>
-<text class="cap" x="731" y="1242" text-anchor="start" fill="#3E5560">任一臂为 24 nt 且两臂均被 GFF 区间</text>
-<text class="cap" x="731" y="1272" text-anchor="start" fill="#3E5560">完整覆盖。家族分类可未知。</text>
-<path d="M731 1299L1139 1299" fill="none" stroke="#E4CEAD" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="cap" x="731" y="1339" text-anchor="start" fill="#6F460B">07d  ·  可选家族注释</text>
-<text class="cap" x="731" y="1376" text-anchor="start" fill="#3E5560">repeat_nt 为所有重复区间的覆盖长度，</text>
-<text class="cap" x="731" y="1407" text-anchor="start" fill="#3E5560">te_nt 仅计已分类为转座子的部分。</text>
-<text class="cap" x="731" y="1458" text-anchor="start" fill="#6F460B">不据此删除读段或改变分级。</text>
-</g>
-<path d="M40 1518L1160 1518" fill="none" stroke="#D7E2E4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="cap" x="40" y="1556" text-anchor="start" fill="#3E5560">各步独立运行。进入 08 时使用 07b 整数矩阵，检出的 S1 和 S2 进入 09 靶标预测。</text>
-<text class="cap" x="1160" y="1556" text-anchor="end" fill="#086959">03–07 详图</text>
+<rect x="40" y="186" width="1040" height="185" rx="14" fill="#fff" stroke="#cbdeda" stroke-width="1.4"/>
+<rect x="62" y="205" width="58" height="38" rx="10" fill="#006755" stroke="#006755" stroke-width="1.4"/>
+<text x="91" y="231" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" data-width="52">03</text>
+<text x="138" y="232" font-size="26" font-weight="700" fill="#113039" text-anchor="start" data-width="860">参考和计数按同一组装衔接</text>
+<text x="63" y="274" font-size="20" font-weight="500" fill="#405d66" text-anchor="start" data-width="471">03a   核组装 FASTA，09 另需基因 GFF3</text>
+<text x="569" y="274" font-size="21" font-weight="500" fill="#405d66" text-anchor="start" data-width="484">03b   植物 miRNA 与其他 RNA 参考库</text>
+<text x="63" y="313" font-size="21" font-weight="400" fill="#405d66" text-anchor="start" data-width="985">03c   按完整序列保存放行文库的逐库整数及多来源标签。</text>
+<text x="63" y="350" font-size="20" font-weight="550" fill="#8c570b" text-anchor="start" data-width="982">可选   重复与转座子区间 GFF 提供位置，配套家族 FASTA 仅用于关联分类。</text>
+<path d="M560 373V390M294 390H826" stroke="#006755" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M294 390V403" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M288 398l6 8 6 -8" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M826 390V403" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M820 398l6 8 6 -8" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="40" y="410" width="507" height="457" rx="14" fill="#fff" stroke="#cbdeda" stroke-width="1.4"/>
+<rect x="573" y="410" width="507" height="457" rx="14" fill="#eaf3fb" stroke="#bad0df" stroke-width="1.4"/>
+<rect x="60" y="432" width="58" height="38" rx="10" fill="#006755" stroke="#006755" stroke-width="1.4"/>
+<text x="89" y="458" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" data-width="52">04</text>
+<text x="135" y="459" font-size="25" font-weight="700" fill="#113039" text-anchor="start" data-width="364">四软件取并集</text>
+<rect x="352" y="433" width="174" height="34" rx="8" fill="#e6f5ef" stroke="#e6f5ef" stroke-width="1.4"/>
+<text x="439" y="457" font-size="17" font-weight="600" fill="#006755" text-anchor="middle" data-width="162">示例 · 每列一对</text>
+<text x="62" y="502" font-size="20" font-weight="400" fill="#405d66" text-anchor="start" data-width="462">miRDeep-P2 固定 C 排序，前体分段即停。</text>
+<text x="278" y="540" font-size="19" font-weight="600" fill="#405d66" text-anchor="middle" data-width="65">A</text>
+<text x="353" y="540" font-size="19" font-weight="600" fill="#405d66" text-anchor="middle" data-width="65">B</text>
+<text x="427" y="540" font-size="19" font-weight="600" fill="#405d66" text-anchor="middle" data-width="65">C</text>
+<text x="500" y="540" font-size="19" font-weight="600" fill="#405d66" text-anchor="middle" data-width="65">D</text>
+<text x="64" y="578" font-size="20" font-weight="550" fill="#113039" text-anchor="start" data-width="190">ShortStack</text>
+<circle cx="278" cy="571" r="8" fill="#006755" stroke="#006755" stroke-width="1.6"/>
+<circle cx="353" cy="571" r="8" fill="#006755" stroke="#006755" stroke-width="1.6"/>
+<circle cx="427" cy="571" r="8" fill="#006755" stroke="#006755" stroke-width="1.6"/>
+<circle cx="500" cy="571" r="8" fill="#006755" stroke="#006755" stroke-width="1.6"/>
+<text x="64" y="615" font-size="20" font-weight="550" fill="#113039" text-anchor="start" data-width="190">miRador</text>
+<circle cx="278" cy="608" r="8" fill="#fff" stroke="#b4c9c6" stroke-width="1.6"/>
+<circle cx="353" cy="608" r="8" fill="#006755" stroke="#006755" stroke-width="1.6"/>
+<circle cx="427" cy="608" r="8" fill="#006755" stroke="#006755" stroke-width="1.6"/>
+<circle cx="500" cy="608" r="8" fill="#006755" stroke="#006755" stroke-width="1.6"/>
+<text x="64" y="652" font-size="20" font-weight="550" fill="#113039" text-anchor="start" data-width="190">miRDeep-P2</text>
+<circle cx="278" cy="645" r="8" fill="#fff" stroke="#b4c9c6" stroke-width="1.6"/>
+<circle cx="353" cy="645" r="8" fill="#fff" stroke="#b4c9c6" stroke-width="1.6"/>
+<circle cx="427" cy="645" r="8" fill="#006755" stroke="#006755" stroke-width="1.6"/>
+<circle cx="500" cy="645" r="8" fill="#006755" stroke="#006755" stroke-width="1.6"/>
+<text x="64" y="689" font-size="20" font-weight="550" fill="#113039" text-anchor="start" data-width="190">sRNAminer</text>
+<circle cx="278" cy="682" r="8" fill="#fff" stroke="#b4c9c6" stroke-width="1.6"/>
+<circle cx="353" cy="682" r="8" fill="#fff" stroke="#b4c9c6" stroke-width="1.6"/>
+<circle cx="427" cy="682" r="8" fill="#fff" stroke="#b4c9c6" stroke-width="1.6"/>
+<circle cx="500" cy="682" r="8" fill="#006755" stroke="#006755" stroke-width="1.6"/>
+<path d="M62 713h462" stroke="#cbdeda" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="64" y="746" font-size="20" font-weight="600" fill="#405d66" text-anchor="start" data-width="180">支持软件数</text>
+<text x="278" y="746" font-size="20" font-weight="700" fill="#006755" text-anchor="middle" data-width="49">1</text>
+<text x="353" y="746" font-size="20" font-weight="700" fill="#006755" text-anchor="middle" data-width="49">2</text>
+<text x="427" y="746" font-size="20" font-weight="700" fill="#006755" text-anchor="middle" data-width="49">3</text>
+<text x="500" y="746" font-size="20" font-weight="700" fill="#006755" text-anchor="middle" data-width="49">4</text>
+<text x="64" y="791" font-size="21" font-weight="700" fill="#006755" text-anchor="start" data-width="465">并集 A、B、C、D 全部进入 05。</text>
+<text x="64" y="832" font-size="20" font-weight="400" fill="#405d66" text-anchor="start" data-width="465">四者交集 D 只作统计，保留单软件候选。</text>
+<rect x="593" y="432" width="58" height="38" rx="10" fill="#25567c" stroke="#25567c" stroke-width="1.4"/>
+<text x="622" y="458" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" data-width="52">04</text>
+<text x="668" y="459" font-size="25" font-weight="700" fill="#113039" text-anchor="start" data-width="250">同种参考提名</text>
+<rect x="941" y="434" width="116" height="34" rx="8" fill="#fff" stroke="#fff" stroke-width="1.4"/>
+<text x="999" y="458" font-size="18" font-weight="600" fill="#25567c" text-anchor="middle" data-width="104">可选</text>
+<circle cx="617" cy="504" r="15" fill="#25567c" stroke="#25567c" stroke-width="1"/>
+<text x="617" y="510" font-size="16" font-weight="700" fill="#fff" text-anchor="middle" data-width="23">1</text>
+<text x="646" y="511" font-size="21" font-weight="650" fill="#113039" text-anchor="start" data-width="411">选择学名与来源</text>
+<text x="646" y="542" font-size="19" font-weight="400" fill="#405d66" text-anchor="start" data-width="407">亚种须明确列出。未选记录仅登记。</text>
+<circle cx="617" cy="582" r="15" fill="#25567c" stroke="#25567c" stroke-width="1"/>
+<text x="617" y="588" font-size="16" font-weight="700" fill="#fff" text-anchor="middle" data-width="23">2</text>
+<text x="646" y="589" font-size="21" font-weight="650" fill="#113039" text-anchor="start" data-width="411">检查成熟体的可测范围</text>
+<text x="646" y="620" font-size="19" font-weight="400" fill="#405d66" text-anchor="start" data-width="407">含模糊碱基或超长、过短时单列原因。</text>
+<circle cx="617" cy="660" r="15" fill="#25567c" stroke="#25567c" stroke-width="1"/>
+<text x="617" y="666" font-size="16" font-weight="700" fill="#fff" text-anchor="middle" data-width="23">3</text>
+<text x="646" y="667" font-size="21" font-weight="650" fill="#113039" text-anchor="start" data-width="411">定位完整亲本</text>
+<text x="646" y="698" font-size="19" font-weight="400" fill="#405d66" text-anchor="start" data-width="407">按学名、来源、编号核对全部精确位置。</text>
+<circle cx="617" cy="738" r="15" fill="#25567c" stroke="#25567c" stroke-width="1"/>
+<text x="617" y="744" font-size="16" font-weight="700" fill="#fff" text-anchor="middle" data-width="23">4</text>
+<text x="646" y="745" font-size="21" font-weight="650" fill="#113039" text-anchor="start" data-width="411">构建并核查两臂</text>
+<text x="646" y="776" font-size="19" font-weight="400" fill="#405d66" text-anchor="start" data-width="407">保留构建依据，推断臂需验证实测读数。</text>
+<path d="M597 800h457" stroke="#cbdeda" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="598" y="836" font-size="20" font-weight="650" fill="#25567c" text-anchor="start" data-width="457">无双臂的可测成熟体经 05a 登记，在 07 单列。</text>
+<path d="M294 868V883H826V868" stroke="#006755" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M539 883V896" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M533 891l6 8 6 -8" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="40" y="903" width="997" height="157" rx="14" fill="#fff" stroke="#cbdeda" stroke-width="1.4"/>
+<rect x="60" y="925" width="58" height="38" rx="10" fill="#006755" stroke="#006755" stroke-width="1.4"/>
+<text x="89" y="951" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" data-width="52">05</text>
+<text x="138" y="952" font-size="25" font-weight="700" fill="#113039" text-anchor="start" data-width="858">合并精确双臂，保留不同边界和前体</text>
+<text x="62" y="993" font-size="20" font-weight="400" fill="#405d66" text-anchor="start" data-width="951">同染色体、同链且两臂起止与全序列相同，才合为一对。参考来源不增加软件票数。</text>
+<text x="62" y="1032" font-size="19" font-weight="660" fill="#006755" text-anchor="start" data-width="158">逐条来源</text>
+<path d="M179 1025H233" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M227 1019l8 6 -8 6" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="267" y="1032" font-size="19" font-weight="660" fill="#006755" text-anchor="start" data-width="226">双臂和暂定位点</text>
+<path d="M455 1025H514" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M508 1019l8 6 -8 6" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="548" y="1032" font-size="19" font-weight="660" fill="#006755" text-anchor="start" data-width="170">可提交窗口</text>
+<path d="M698 1025H757" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M751 1019l8 6 -8 6" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="791" y="1032" font-size="19" font-weight="650" fill="#006755" text-anchor="start" class="code" data-width="197">id_map.tsv</text>
+<path d="M539 1062V1081" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M533 1076l6 8 6 -8" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="40" y="1088" width="997" height="354" rx="14" fill="#fff" stroke="#cbdeda" stroke-width="1.4"/>
+<rect x="60" y="1108" width="58" height="38" rx="10" fill="#006755" stroke="#006755" stroke-width="1.4"/>
+<text x="89" y="1134" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" data-width="52">06</text>
+<text x="138" y="1135" font-size="25" font-weight="700" fill="#113039" text-anchor="start" data-width="871">统一验证，不以支持软件数或参考名称定级</text>
+<text x="62" y="1180" font-size="20" font-weight="450" fill="#405d66" text-anchor="start" data-width="952">06a   miRScore 逐窗口评分，核对结构图。06b   逐库核对两臂端点、加工精确度和定位。</text>
+<path d="M62 1202h949" stroke="#cbdeda" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="62" y="1241" font-size="23" font-weight="700" fill="#113039" text-anchor="start" data-width="774">06c   链式冲突只比较直接邻居</text>
+<path d="M150 1304H421" stroke="#405d66" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="150" cy="1304" r="25" fill="#e6f5ef" stroke="#006755" stroke-width="2"/>
+<text x="150" y="1312" font-size="23" font-weight="700" fill="#006755" text-anchor="middle" data-width="36">X</text>
+<text x="150" y="1363" font-size="18" font-weight="580" fill="#006755" text-anchor="middle" data-width="128">通过且复现</text>
+<circle cx="285" cy="1304" r="25" fill="#fff3de" stroke="#8c570b" stroke-width="2"/>
+<text x="285" y="1312" font-size="23" font-weight="700" fill="#8c570b" text-anchor="middle" data-width="36">Y</text>
+<text x="285" y="1363" font-size="18" font-weight="580" fill="#8c570b" text-anchor="middle" data-width="128">未通过</text>
+<circle cx="421" cy="1304" r="25" fill="#e6f5ef" stroke="#006755" stroke-width="2"/>
+<text x="421" y="1312" font-size="23" font-weight="700" fill="#006755" text-anchor="middle" data-width="36">Z</text>
+<text x="421" y="1363" font-size="18" font-weight="580" fill="#006755" text-anchor="middle" data-width="128">通过且复现</text>
+<text x="509" y="1286" font-size="20" font-weight="400" fill="#405d66" text-anchor="start" data-width="495">示意　X 与 Y 相邻，Y 与 Z 相邻。</text>
+<text x="509" y="1324" font-size="20" font-weight="400" fill="#405d66" text-anchor="start" data-width="493">X 与 Z 不直接相邻，不能借 Y 互相否决。</text>
+<text x="509" y="1362" font-size="20" font-weight="400" fill="#405d66" text-anchor="start" data-width="492">有效竞争须评分齐全且至少两套通过并复现。</text>
+<rect x="64" y="1385" width="941" height="34" rx="8" fill="#fff3de" stroke="#fff3de" stroke-width="1.4"/>
+<text x="534.5" y="1409" font-size="19" font-weight="600" fill="#8c570b" text-anchor="middle" data-width="929">评分失败、复现不足和未评分分别登记。证据不全时不强选边界。</text>
+<path d="M539 1444V1464" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M533 1459l6 8 6 -8" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M1080 801H1098V1586H1041" stroke="#25567c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="7 7"/>
+<path d="M1050 1579L1040 1586L1050 1593" stroke="#25567c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="40" y="1471" width="997" height="224" rx="14" fill="#103f43" stroke="#103f43" stroke-width="1.4"/>
+<rect x="60" y="1491" width="58" height="38" rx="10" fill="#216e65" stroke="#216e65" stroke-width="1.4"/>
+<text x="89" y="1517" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" data-width="52">07</text>
+<text x="138" y="1519" font-size="25" font-weight="700" fill="#fff" text-anchor="start" data-width="846">按完整序列合并，逐库只取一份原始计数</text>
+<text x="63" y="1561" font-size="20" font-weight="400" fill="#d1ebe2" text-anchor="start" data-width="948">序列可信度 S 与位置证据 L 分开记录。相同序列跨软件、前体或位点不分摊、不累加。</text>
+<path d="M64 1580H1014" stroke="#3e6c68" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="63" y="1622" font-size="20" font-weight="650" fill="#acedd8" text-anchor="start" class="code" data-width="272">counts_all.tsv</text>
+<text x="380" y="1622" font-size="21" font-weight="480" fill="#fff" text-anchor="start" data-width="637">总目录。无关联双臂的可测参考成熟体为 NA。</text>
+<text x="63" y="1666" font-size="20" font-weight="650" fill="#acedd8" text-anchor="start" class="code" data-width="269">counts.tsv</text>
+<text x="380" y="1666" font-size="21" font-weight="480" fill="#fff" text-anchor="start" data-width="637">S1、S2、S3 子集。08a 再决定检验资格。</text>
+<rect x="40" y="1721" width="507" height="164" rx="14" fill="#fff" stroke="#cbdeda" stroke-width="1.4"/>
+<rect x="573" y="1721" width="507" height="164" rx="14" fill="#fff" stroke="#cbdeda" stroke-width="1.4"/>
+<text x="61" y="1762" font-size="23" font-weight="700" fill="#113039" text-anchor="start" data-width="468">07c   边界清单与报告</text>
+<text x="61" y="1805" font-size="20" font-weight="400" fill="#405d66" text-anchor="start" data-width="466">直接邻居、有效竞争、链式冲突分别筛选。</text>
+<text x="61" y="1843" font-size="20" font-weight="400" fill="#405d66" text-anchor="start" data-width="466">未做的可选检查显示为未评估。</text>
+<text x="594" y="1762" font-size="23" font-weight="700" fill="#113039" text-anchor="start" data-width="468">07d   可选重复家族注释</text>
+<text x="594" y="1805" font-size="20" font-weight="400" fill="#405d66" text-anchor="start" data-width="462">重复区间覆盖与已分类转座子分开统计。</text>
+<text x="594" y="1843" font-size="20" font-weight="400" fill="#405d66" text-anchor="start" data-width="462">保留未知类别，不据此删去序列。</text>
+<path d="M294 1696V1714" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M288 1709l6 8 6 -8" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M826 1696V1714" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M820 1709l6 8 6 -8" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="560" y="1924" font-size="19" font-weight="470" fill="#405d66" text-anchor="middle" data-width="1045">蓝色虚线标明无双臂参考成熟体的去向。所有示例仅说明规则。</text>
+<text x="560" y="1959" font-size="18" font-weight="580" fill="#006755" text-anchor="middle" data-width="970">每一步均独立执行，完成后停在本步。</text>
 </svg>

@@ -7,7 +7,7 @@ import re
 import subprocess
 
 from tables import fasta, indexed
-from processing import official_side
+from processing import invalid_structure, official_side
 
 
 @dataclass(frozen=True)
@@ -55,7 +55,7 @@ def expected(run):
             raise ValueError((k, "两臂相交或方向颠倒"))
         # 06b 同一套坐标校验。mSeq 可能在任意一臂，不能按输入先后指定。
         side = official_side(r, duplex, positions, seq)
-        if r["flags"] == "Hairpin structure invalid":
+        if invalid_structure(r):
             if r["result"] != "Fail" or any(r[f] != "NA" for f in ("mReads","msReads","totReads")):
                 raise ValueError((k, "无效结构却有有效评分"))
             yield Plot(k, seq, "Fail", "", (), ())

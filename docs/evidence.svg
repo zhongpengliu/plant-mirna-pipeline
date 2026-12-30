@@ -9,7 +9,7 @@ text{font-family:Arial,"PingFang SC","Microsoft YaHei","Source Han Sans SC","Not
 <rect x="0" y="0" width="1200" height="1586" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
 <rect x="0" y="0" width="1200" height="146" rx="0" fill="#EAF6F2" stroke="none" stroke-width="1.5"/>
 <text x="40" y="38" fill="#086959" font-size="19" font-weight="700" text-anchor="start">PLANT miRNA PIPELINE     /     08–12</text>
-<text x="1160" y="38" fill="#086959" font-size="20" font-weight="700" text-anchor="end">v2.14.8</text>
+<text x="1160" y="38" fill="#086959" font-size="20" font-weight="700" text-anchor="end">v2.15.2</text>
 <text x="40" y="91" fill="#142F3D" font-size="42" font-weight="700" text-anchor="start">从表达与靶标预测到验证优先级</text>
 <text x="42" y="126" fill="#405866" font-size="22" font-weight="400" text-anchor="start">把差异检验、靶标预测和降解证据分开核对，再按同一比较汇总。</text>
 <path d="M886 117 v-36" fill="none" stroke="#7BB9AF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
@@ -20,8 +20,8 @@ text{font-family:Arial,"PingFang SC","Microsoft YaHei","Source Han Sans SC","Not
 <path d="M1131 117 v-27" fill="none" stroke="#7BB9AF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M859 122 H1158" fill="none" stroke="#086959" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="40" y="173" width="1120" height="64" rx="14" fill="#F0F6FC" stroke="#C4DCEF" stroke-width="1.5"/>
-<text x="66" y="214" fill="#185484" font-size="25" font-weight="700" text-anchor="start">07　非冗余目录与原始整数计数</text>
-<text x="1133" y="212" fill="#185484" font-size="21" font-weight="500" text-anchor="end">每条完整成熟序列一行，多拷贝不重复计数</text>
+<text x="66" y="214" fill="#185484" font-size="25" font-weight="700" text-anchor="start">07　双臂序列目录与原始整数</text>
+<text x="1133" y="212" fill="#185484" font-size="21" font-weight="500" text-anchor="end">counts.tsv 交给 08a，参考单列的 NA 不进入检验</text>
 <path d="M309 237V268" fill="none" stroke="#577884" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M891 237V268" fill="none" stroke="#577884" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <rect x="40" y="271" width="541" height="264" rx="14" fill="#F6F2FC" stroke="#D7C8E9" stroke-width="1.5"/>
@@ -34,7 +34,7 @@ text{font-family:Arial,"PingFang SC","Microsoft YaHei","Source Han Sans SC","Not
 <text x="65" y="485" fill="#5D3990" font-size="22" font-weight="650" text-anchor="start">评估 P1 需要 08d 和两项 08f</text>
 <text x="65" y="516" fill="#5D3990" font-size="21" font-weight="400" text-anchor="start">留出文库、更换参照，08g 汇总稳定性</text>
 <text x="644" y="313" fill="#185484" font-size="27" font-weight="700" text-anchor="start">09　哪些序列可能调控靶标？</text>
-<text x="644" y="355" fill="#405866" font-size="22" font-weight="400" text-anchor="start">09a 检出的 S1 和 S2 全查，标注检验资格</text>
+<text x="644" y="355" fill="#405866" font-size="22" font-weight="400" text-anchor="start">09a 结合 08a 资格表，查询检出的 S1 和 S2</text>
 <text x="644" y="390" fill="#405866" font-size="22" font-weight="400" text-anchor="start">与 03a 完整转录本配对，09b 三工具预测</text>
 <text x="644" y="425" fill="#405866" font-size="22" font-weight="400" text-anchor="start">09c 同序列、同转录本、同切点才合票</text>
 <path d="M644 451H1135" fill="none" stroke="#C4DCEF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>

@@ -1,5 +1,7 @@
 """05a 仅用 04 的 all 组。恢复原始前体，核实两臂，给精确组合编号。"""
+import argparse
 import csv
+from shutil import copyfile
 from collections import defaultdict
 import filecmp
 from pathlib import Path
@@ -127,9 +129,17 @@ def verify(p, raw, genome):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="先核对四软件并集，再按需加入 04 的本物种参考。")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--reference", action="store_true", help="读取 04/reference 的候选及全体参考计数")
+    mode.add_argument("--prediction-only", action="store_true", help="明确选择四软件对照")
+    args = parser.parse_args()
     out = Path("05a")
     if out.exists():
         raise FileExistsError(out)
+    ref = DISCOVERY/"reference"
+    if not args.reference and not args.prediction_only and (ref.exists() or ref.is_symlink()):
+        raise ValueError("发现 04/reference，请选择 --reference 或 --prediction-only，避免忽略参考输入")
     # 04 链接了 03a 的组装并复制了索引。等长的不同版本也不能混用。
     inputs = DISCOVERY / "inputs"
     if (not (inputs/"genome.fa").samefile(REFERENCE/"genome.fa")
@@ -158,23 +168,34 @@ def main():
         verify(p, pre, genome)
         first = "5p" if arm(r, "first") == p.p5 else "3p"
         groups[p].append((tool, lib, name, first, *pre[2:], basis))
-    genome.file.close()
-
     expected = {pair(r, "left", "right"): set(r["all"].split(","))
                 for r in table(DISCOVERY/"comparison/duplex.tsv") if r["all"]}
     if {p: {r[0] for r in items} for p, items in groups.items()} != expected:
         raise ValueError("与 04 主分析的双臂或支持软件不符")
+    predicted = len(groups)
+    if args.reference:
+        from reference_join import add_reference
+        panel = add_reference(groups,genome,verify,samples)
+    genome.file.close()
     result = []
     for n, p in enumerate(sorted(groups), 1):
         for record in sorted(groups[p]):
             result.append([f"R{len(result)+1:06d}", f"D{n:05d}", *p.fields(), *record])
+            if args.reference:
+                result[-1].append("prediction" if record[0] else "reference")
     out.mkdir()
+    if args.reference:
+        copyfile(panel,out/"reference.tsv")
+        for name in ("scope.tsv","scope_records.tsv"):
+            copyfile(panel.parent/name,out/("reference_"+name))
+        print("四软件精确双臂", predicted, "参考净新增", len(groups)-predicted)
     write(out/"mirador_ids.tsv", "final_id precursor_id basis", links)
     write(out/"sources.tsv", "source_id duplex_id "+PAIR_FIELDS+
-          " tool library original_id primary_arm pre_start pre_end pre_seq coordinate_basis", result)
+          " tool library original_id primary_arm pre_start pre_end pre_seq coordinate_basis"+
+          (" source_type" if args.reference else ""), result)
     if unpaired:
         write(out/"unpaired.tsv", list(rows[0]), unpaired)
-    print("文库", len(samples), "原生记录", len(rows), "已核验", len(result),
+    print("文库", len(samples), "原生记录", len(rows), "已核验", len(rows)-len(unpaired),
           "缺另一臂另存", len(unpaired), "精确双臂", len(groups))
 
 

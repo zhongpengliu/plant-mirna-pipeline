@@ -1,5 +1,13 @@
 # 03b · 植物 small RNA 参考库
 
+[作业与资源](../docs/jobs.md#03b-小-rna-参考库) · [输入输出清单](../docs/inputs-outputs.md) · [Pixi 配置](pixi.toml) · [版本锁定](pixi.lock)
+
+| 开始和交付 | 在 `03b/` 目录操作 |
+|---|---|
+| 初次安装 | `pixi install --locked` |
+| 输入 | 按 `database.toml` 准备 miRBase、PmiREN、Rfam 和四个 CM 模型。物种特异参考使用 03a 已核实的核组装。 |
+| 验收 | 按 `check/databases.tsv` 核对角色、版本、基数和文件。将 `miRNA/` 的三类 FASTA 与 `annotation.tsv` 保持配套。`shared.tsv` 是多来源审查入口，重叠序列仍进入 03c。 |
+
 本模块只处理参考文件。每次从 03b 目录单独提交一个作业，查看输出后再选择下一项。不会处理样本、修改 Cleandata、删除 reads 或运行下游分析。
 
 `trna.slurm` 在同一 Pixi 环境查找 `EukHighConfidenceFilter` 并显式调用 `perl -w`，避免部分 Linux 节点把脚本首行的解释器与参数当成一个文件名。保留扫描与分级参数，须检查 `trna_scan/nuclear.out` 后再建表。

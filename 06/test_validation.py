@@ -6,7 +6,8 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from genomic import support
-from grade import choose, dominant, grade, main as grade_inputs, resolve, te_class
+from boundaries import resolve
+from grade import choose, dominant, grade, main as grade_inputs, te_class
 from homology import distance, nearest, seeds
 from order_check import audit_counts, inferred
 from prepare import prepare

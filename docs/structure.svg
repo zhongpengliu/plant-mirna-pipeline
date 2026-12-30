@@ -17,7 +17,7 @@
 <rect width="1120" height="1500" fill="#fff"/>
 <rect width="1120" height="134" rx="16" fill="#eaf6f1"/>
 <text class="tag" x="40" y="39">PLANT miRNA PIPELINE  /  04–07</text>
-<text class="tag" x="1080" y="39" text-anchor="end">v2.14.8</text>
+<text class="tag" x="1080" y="39" text-anchor="end">v2.15.2</text>
 <text class="headline" x="38" y="97">从结构图核验到候选分级</text>
 <text class="body green" x="1080" y="94" text-anchor="end">逐簇 → 逐窗 → 逐库 → 精确双臂</text>
 
@@ -25,7 +25,7 @@
  <text class="step blue" x="40" y="187">04　ShortStack 逐簇核对</text>
  <text class="file" x="1080" y="185" text-anchor="end">shortstack/&lt;组合&gt;/structure_check.tsv</text>
  <text class="body" x="40" y="229">各文库组合使用独立工作目录。按预测表中 MIRNA=Y 的簇核对序列、坐标、折叠文本及 PDF。</text>
- <text class="body" x="40" y="265">本次结果汇总前重读原图。四款软件的完整双臂取并集，交集只作统计。</text>
+ <text class="body" x="40" y="265">汇总前重读原图。四软件取并集，交集只作统计。参考提名可在 05a 汇合。</text>
  <path class="rule" d="M40 296H1080"/>
 </g>
 <g id="window">
@@ -89,7 +89,7 @@
  <text class="label green" x="40" y="1303">06b</text>
  <text class="body" x="131" y="1303">重读原图。按窗口和文库核对双臂读数、加工精确度及定位证据。</text>
  <text class="label green" x="40" y="1351">06c</text>
- <text class="body" x="131" y="1351">按精确双臂整合证据，逐库投票判定优势臂。图例与投票结果可以不同。</text>
+ <text class="body" x="131" y="1351">按精确双臂整合，逐库投票判断优势臂。边界裁决使用直接邻居。</text>
  <text class="label green" x="40" y="1399">07</text>
  <text class="body" x="131" y="1399">分开报告序列与位点证据。同一完整序列在每个文库只计一次原始丰度。</text>
  <path class="rule" d="M40 1430H1080"/>

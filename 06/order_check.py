@@ -37,7 +37,7 @@ def audit_counts(reversed_scores):
     skipped = Counter()
     for key, sample in lib.keys()-observed:
         r = reversed_scores[key]
-        if r["result"] != "Fail" or "Hairpin structure invalid" not in r["flags"]:
+        if r["result"] != "Fail" or "Hairpin structure invalid" not in r["flags"].split(";"):
             raise ValueError((key,sample,"顺序对照缺少文库行"))
         skipped[key] += 1
     if any(n != len(samples) for n in skipped.values()):

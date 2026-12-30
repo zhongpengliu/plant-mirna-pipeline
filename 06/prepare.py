@@ -30,6 +30,11 @@ def scoring_copy(folder):
     with (folder/"strucVis_layout.pl").open("x") as out:
         out.write(vis.replace(marker, layout))
     # miRScore 在输出目录 mirscore/ 内调用绘图程序。
+    # 只修改写完最终结果后的 strucVis 出图条件。无效结构标记可与其他原因共存。
+    guard = 'if mirna_dict[x][11]!="Hairpin structure invalid":'
+    if before.count(guard)!=1 or before.index(guard)<before.index('swap_mirnas("Results.csv")'):
+        raise ValueError("miRScore 覆盖图条件已变")
+    before = before.replace(guard, 'if "Hairpin structure invalid" not in mirna_dict[x][11].split(";"):')
     before = before.replace('cmd="strucVis -b ', 'cmd="perl ../strucVis_layout.pl -b ')
     with (folder/"miRScore_scoring.py").open("x") as out:
         out.write(before + "    # RNAplots: see plot_arms.py after scoring.\n" + end + after)

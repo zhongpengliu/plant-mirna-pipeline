@@ -5,5 +5,5 @@
 #SBATCH --time=00:45:00
 #SBATCH --output=logs/07b.%j.log
 set -euo pipefail
-# 扫描 03c 的全部计数行，按 07a 的序列提取。查看 07b/counts.tsv 和 rpm.tsv。
+# 扫描 03c 全部计数，按 07a 取数。核对 counts_all.tsv 及其双臂子集 counts.tsv。
 pixi run --as-is python -B -u quantify.py

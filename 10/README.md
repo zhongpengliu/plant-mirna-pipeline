@@ -1,5 +1,13 @@
 # 10　降解组的定位与切割证据
 
+[作业与资源](../docs/jobs.md#10-降解组核验) · [输入输出清单](../docs/inputs-outputs.md) · [Pixi 配置](pixi.toml) · [版本锁定](pixi.lock)
+
+| 开始和交付 | 在 `10/` 目录操作 |
+|---|---|
+| 初次安装 | `pixi install --locked --all` |
+| 输入 | 每行登记一份独立降解文库，使用对应的接头信息、09a 全部查询与转录本、09c 切点和配对表。先核实 10c 查询长度与 Workbench。 |
+| 验收 | `10e/summary.tsv` 须覆盖每个登记文库。峰按 `library + genomic_bond` 计，候选表保留全部解释。将 10d 峰数据和 10e 证据一并留给 11–12。 |
+
 从 10 目录执行。需要同一版本的 `../09/09a/{mature.fa,mirnas.tsv,transcripts.fa,transcripts.tsv}` 和 `../09/09c/{sites,pairs}.tsv`。查询覆盖 09 的全部成熟序列，不能用差异名单代替。**先核对 09a 中的查询长度。** 10c 只接受全部落在 19–24 nt 的查询，有超范围序列时会停止，不会静默删除。
 
 ## 准备

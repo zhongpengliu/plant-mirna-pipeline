@@ -1,6 +1,14 @@
 # 12　最终表格和离线报告
 
-在 12 目录运行 `pixi install --locked`。使用 Python 标准库。依赖同版 06c、07a–07c、08c、09a、09c、09d、10d、10e、11a–11c 的结果和 09 的 tables.py。若提供 01–02 的 release.tsv 和 08e 的图件，报告会一并嵌入。
+[作业与资源](../docs/jobs.md#12-正式表与离线报告) · [输入输出清单](../docs/inputs-outputs.md) · [Pixi 配置](pixi.toml) · [版本锁定](pixi.lock)
+
+| 开始和交付 | 在 `12/` 目录操作 |
+|---|---|
+| 初次安装 | `pixi install --locked` |
+| 输入 | 准备同批 06–11 的正式表、10d 的标签与峰数据。若有 01–02 放行表或 08e 图件，应与当前文库一致。 |
+| 验收 | 用 `12a/primary_pairs.tsv` 回查 `12a/validation_priority.tsv`。核对峰高、未评估状态和比较方向，再打开 `report.html`。表与页面含实际项目数据，单独私有保存。 |
+
+使用 Python 标准库。依赖同版 06c、07a–07c、08c、09a、09c、09d、10d、10e、11a–11c 的结果和 09 的 tables.py。若提供 01–02 的 release.tsv 和 08e 的图件，报告会一并嵌入。
 
 | 单独提交 | 目的与输出 |
 |---|---|
@@ -11,9 +19,13 @@
 
 **保留上游输入**　12a 对照 11c 逐比较汇总、优先级全表和 S1 主表，并按库和切割键核对证据行数。12b 还会回读同批 06–11 的汇总、[10d](../10/README.md) 各库长度表和 10e 峰图数据。若提供 01–02 放行表，PASS 样本、分组和清洗读数须与 07 一致。缺少对应峰或读数不符时停止。生成网页后才可脱离运行目录浏览。网页和正式表都包含项目结果，须与通用源码分开存放。
 
+**总目录交付**　`12a/miRNA_catalog.tsv` 和 `miRNA_counts.tsv` 来自 07 的双臂目录。若要完整交付无可用双臂的参考成熟体，另附 `../07/07a/sequence_evidence.tsv` 和 `../07/07b/counts_all.tsv`，保留 NA 的原始含义。
+
 ## 独立运行对照
 
 两套结果均完成后，可在本目录单独运行 `pixi run --as-is python -B compare_runs.py ../../baseline ../../candidate`。参数为两个项目根目录，逐表检查各步交接与最终结果，输出到标准输出。详见[状态说明](../docs/validation.md#两次完整运行的只读对照)和[证据边界](../docs/validation.md#判断一条调控关系)。
+
+比较程序核对其 `REQUIRED` 和 `OPTIONAL` 中列出的表。还需按[扩展表核验](../docs/validation.md#扩展表核验)检查 04–07 新增的范围、总矩阵和边界名单。
 
 ## 交付前核对
 

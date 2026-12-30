@@ -3,9 +3,37 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 from tables import indexed, new_folder, table, write
+from full_catalog import full_catalog
 
 
 LOCATION = {"local_support_limited", "unique_or_strand_limited"}
+BOUNDARY = ("conflict_id guide_difference candidate_count pass_count replicated_count "
+            "unscored_count candidate_ids replicated_ids").split()
+
+
+def check_boundary(d, pairs):
+    """核对 06c 传来的比较范围及有效模型。不能把其他位点的优先模型借来支持本位点。"""
+    key = d["duplex_id"]
+    if not all(k in d for k in BOUNDARY):
+        raise ValueError((key, "缺少边界证据，请先用配套版本完成 06c"))
+    ids = d["candidate_ids"].split(",")
+    if key not in ids or len(set(ids)) != len(ids) or not set(ids) <= pairs.keys():
+        raise ValueError((key, "相邻候选编号错误"))
+    rows = [pairs[k] for k in ids]
+    for peer in rows:
+        if (key not in peer["candidate_ids"].split(",") or peer["conflict_id"] != d["conflict_id"]
+                or (peer["locus_id"] != d["locus_id"] and not d["conflict_id"])):
+            raise ValueError((key,peer["duplex_id"],"直接相邻关系不对称或冲突组不符"))
+    strong = [r["duplex_id"] for r in rows if r["result"] == "Pass"
+              and int(r["exact_n"]) >= (4 if r["long_review"] == "1" else 2)]
+    missing = sum(r["result"] == "NOT_SCORED" for r in rows)
+    if (len(ids) != int(d["candidate_count"]) or missing != int(d["unscored_count"])
+            or sum(r["result"] == "Pass" for r in rows) != int(d["pass_count"])
+            or len(strong) != int(d["replicated_count"]) or join(strong) != d["replicated_ids"]):
+        raise ValueError((key, "06c 相邻模型的评分或重复证据不符"))
+    preferred = strong[0] if len(strong) == 1 and not missing and pairs[strong[0]]["locus_id"] == d["locus_id"] else ""
+    if d["preferred"] != preferred:
+        raise ValueError((key, "06c 优先边界与直接相邻证据不符"))
 
 
 def local_only(pair):
@@ -48,8 +76,9 @@ def links(pairs, seqs, windows, order):
     rows = []
     keep = ("duplex_id locus_id chrom strand tier reasons result flags representative preferred boundary "
             "dominant strict_n exact_n placed_n anchored_n anchored_samples median_p0 median_p1 "
-            "te te24 long_review").split()
+            "te te24 long_review").split() + BOUNDARY
     for key, d in pairs.items():
+        check_boundary(d, pairs)
         if len(windows[key]) != int(d["submitted"]) or (d["representative"] and d["representative"] not in windows[key]):
             raise ValueError((key, "06 评分窗口不完整"))
         for arm in ("5p", "3p"):
@@ -129,6 +158,11 @@ def main():
     for r in rows:
         by_seq[r["sequence_id"]].append(r)
     features = [sequence_record(s,by_seq[k],refs[k]) for k,s in seqs.items()]
+    combined,scope = full_catalog(features,pairs)
+    if scope:
+        write(out/"reference_scope.tsv",scope)
+    write(out/"sequence_evidence.tsv",combined)
+    print("总目录",len(combined),"仅成熟体参考且无双臂",len(combined)-len(features))
     write(out/"mirna_sequences.tsv",features)
     write(out/"mirna_loci.tsv",rows)
     with (out/"mirna.fa").open("x") as fa:

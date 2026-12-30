@@ -1,4 +1,10 @@
 # 替换为本物种的 miRBase 代码和相对于 04 的路径或绝对路径。rfam_index 为 Bowtie 1 索引前缀。
 species_code = "ath"
+# 可选。03b 物种表没有该代码时要填写数据库使用的完整学名，有代码时二者须一致。
+# reference_taxon = "Arabidopsis thaliana"
+# 可选。默认只用目标物种精确学名。亚种要完整列出，以 03b 的 taxon 为准。
+reference_subspecies = []
+# 两库默认均纳入。可明确选择其中一库，不能用空清单代替 --prediction-only。
+reference_sources = ["miRBase", "PmiREN"]
 mirador_source = "tools/miRador"
 rfam_index = "rfam_index/rfam_index"

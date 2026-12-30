@@ -1,393 +1,197 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="1884" viewBox="0 0 1120 1884" role="img" aria-labelledby="title desc">
-<title id="title">植物 small RNA 分析技术路线</title>
-<desc id="desc">单端 small RNA 经 01a 质控。01b 由 A 提名、B 锁定、C 验证，同查读段及参考种类的支持，02 分库放行或隔离。03a 分开登记核基因组、基因 GFF3、可选的重复及转座子区间 GFF 和配套的家族共识 FASTA。04 四款软件的候选取并集，交集只作统计。05 保留双臂不同边界，06 对前体窗口做 miRScore 验证，核对图件并逐库复核。07 生成整数矩阵，可选 07d 分类重复家族。08–09 检验差异、预测靶标。有降解组和功能注释时继续至 12 交付离线报告。</desc>
-<style>
-  text{font-family:Arial,"PingFang SC","Microsoft YaHei","Source Han Sans SC","Noto Sans CJK SC","WenQuanYi Micro Hei",sans-serif}
-  .heading{font-weight:700;font-size:43px}
-  .step{font-weight:650;font-size:26px}
-  .body{font-size:21px}
-  .num{font-family:Arial,sans-serif;font-weight:700;font-size:20px}
-  .out{font-size:25px;font-weight:650}
-  .cap{font-size:19px;font-weight:550}
-  .meta{font-size:18px;font-weight:600;letter-spacing:1.4px}
-  .file{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:18px}
-  .bio{font-size:16px;font-weight:600}
-</style>
-<rect x="0" y="0" width="1120" height="1884" rx="18" fill="#FFFFFF"/>
-<g id="heading">
-<path d="M18 0H1102Q1120 0 1120 18V143H0V18Q0 0 18 0Z" fill="#ECF6F2" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="meta" x="46" y="37" text-anchor="start" fill="#086959">PLANT miRNA PIPELINE</text>
-<path d="M298 23L298 40" fill="none" stroke="#9FBCB6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="meta" x="316" y="37" text-anchor="start" fill="#086959">v2.14.8</text>
-<text class="heading" x="43" y="91" text-anchor="start" fill="#142E39">植物 small RNA 分析技术路线</text>
-<text class="body" x="47" y="126" text-anchor="start" fill="#3E5560">从单端 FASTQ 到 miRNA 调控网络</text>
-<g id="leaf-and-rna">
-<path d="M716 121C758 111 791 82 808 40C801 96 773 126 716 121Z" fill="#8DCAA9" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M738 116C763 98 778 86 794 67" fill="none" stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M743 105Q773 39 855 30C850 79 818 112 743 105Z" fill="#1C8873" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M754 103Q800 80 842 41M786 86L795 61M806 72L832 72M773 94L796 95" fill="none" stroke="#A6E7BD" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M721 119C770 94 818 93 862 100S933 119 972 91" fill="none" stroke="#086959" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M835 97C848 70 876 58 916 66C899 95 873 105 835 97Z" fill="#7ABD81" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M831 97Q866 88 902 70M874 83L888 85" fill="none" stroke="#E1F7DE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M951 101C972 94 980 73 992 63L1015 40C1037 18 1077 33 1073 64C1070 82 1055 93 1036 95L990 101Q970 104 959 121" fill="none" stroke="#086959" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M968 93L983 103" fill="none" stroke="#70AFA0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M978 82L995 100" fill="none" stroke="#70AFA0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M986 71L1007 98" fill="none" stroke="#70AFA0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M994 61L1018 97" fill="none" stroke="#70AFA0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1002 53L1030 96" fill="none" stroke="#70AFA0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1010 45L1041 94" fill="none" stroke="#70AFA0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M975 86L989 66L1016 39" fill="none" stroke="#086959" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M989 101L1036 95" fill="none" stroke="#DA8136" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="1070" cy="45" r="5" fill="#DA8136"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="2010" viewBox="0 0 1120 2010" role="img" aria-labelledby="title desc">
+<title id="title">植物 small RNA 分析技术路线 · v2.15.2</title>
+<desc id="desc">单端读段按库验收。核组装、基因结构、可选重复区间和家族 FASTA 分别登记。03c 对完整序列计数。04 四软件预测取并集，另按完整学名提名参考。双臂汇入 05 与 06 验证，可测但无可用双臂的参考成熟体进入 07 总表，标 NA。08 读取双臂目录的整数矩阵。09 查询检出的 S1 和 S2，无降解组可在 09d 结束。10–12 按切割键及基因核实关系。</desc>
+<style>text{font-family:Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",sans-serif}.code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace}</style>
+<rect x="0" y="0" width="1120" height="2010" rx="0" fill="#f6f9f8" stroke="#f6f9f8" stroke-width="1.4"/>
+<rect x="0" y="0" width="1120" height="158" rx="0" fill="#103f43" stroke="#103f43" stroke-width="1.4"/>
+<text x="43" y="39" font-size="18" font-weight="650" fill="#a6e7cb" text-anchor="start" data-width="640">PLANT  miRNA  PIPELINE     /     v2.15.2</text>
+<text x="41" y="94" font-size="42" font-weight="700" fill="#fff" text-anchor="start" data-width="775">植物 small RNA 分析技术路线</text>
+<text x="44" y="133" font-size="21" font-weight="450" fill="#d3eae7" text-anchor="start" data-width="788">单端 FASTQ   →   miRNA 目录与整数矩阵   →   切割证据和调控网络</text>
+<g transform="translate(864 18) scale(0.99)">
+<path d="M8 114 C35 95 59 58 96 21" stroke="#aff1cb" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M53 72 C41 27 74 3 122 5 C119 55 93 76 53 72Z" stroke="#6ed6b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#6ed6b0"/>
+<path d="M31 94 C-1 96 -18 75 -18 41 C15 44 38 58 31 94Z" stroke="#a5e3d1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#a5e3d1"/>
+<path d="M49 79 Q76 45 110 17 M30 92 Q19 71 -7 54" stroke="#103f43" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M63 62L67 36 M79 45L104 41 M20 77L19 62" stroke="#103f43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
+<g transform="translate(981 102) scale(0.8)">
+<path d="M0 6v25" stroke="#efbe67" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="0" cy="4" r="4.3" fill="#efbe67" stroke="#efbe67" stroke-width="1"/>
+<circle cx="0" cy="33" r="4.3" fill="#efbe67" stroke="#efbe67" stroke-width="1"/>
+<path d="M13 9.133307638509933v25" stroke="#8ad2ba" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="13" cy="7.133307638509933" r="4.3" fill="#8ad2ba" stroke="#8ad2ba" stroke-width="1"/>
+<circle cx="13" cy="36.13330763850993" r="4.3" fill="#8ad2ba" stroke="#8ad2ba" stroke-width="1"/>
+<path d="M26 9.89539052351278v25" stroke="#e6f6f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="26" cy="7.895390523512781" r="4.3" fill="#e6f6f0" stroke="#e6f6f0" stroke-width="1"/>
+<circle cx="26" cy="36.89539052351278" r="4.3" fill="#e6f6f0" stroke="#e6f6f0" stroke-width="1"/>
+<path d="M39 7.709519520935319v25" stroke="#8ad2ba" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="39" cy="5.709519520935319" r="4.3" fill="#8ad2ba" stroke="#8ad2ba" stroke-width="1"/>
+<circle cx="39" cy="34.70951952093532" r="4.3" fill="#8ad2ba" stroke="#8ad2ba" stroke-width="1"/>
+<path d="M52 4.22991822682059v25" stroke="#efbe67" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="52" cy="2.2299182268205904" r="4.3" fill="#efbe67" stroke="#efbe67" stroke-width="1"/>
+<circle cx="52" cy="31.22991822682059" r="4.3" fill="#efbe67" stroke="#efbe67" stroke-width="1"/>
+<path d="M65 2.089879529339612v25" stroke="#efbe67" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="65" cy="0.08987952933961196" r="4.3" fill="#efbe67" stroke="#efbe67" stroke-width="1"/>
+<circle cx="65" cy="29.089879529339612" r="4.3" fill="#efbe67" stroke="#efbe67" stroke-width="1"/>
+<path d="M78 2.9089420497760514v25" stroke="#8ad2ba" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="78" cy="0.9089420497760514" r="4.3" fill="#8ad2ba" stroke="#8ad2ba" stroke-width="1"/>
+<circle cx="78" cy="29.90894204977605" r="4.3" fill="#8ad2ba" stroke="#8ad2ba" stroke-width="1"/>
+<path d="M91 6.067255601937399v25" stroke="#e6f6f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="91" cy="4.067255601937399" r="4.3" fill="#e6f6f0" stroke="#e6f6f0" stroke-width="1"/>
+<circle cx="91" cy="33.0672556019374" r="4.3" fill="#e6f6f0" stroke="#e6f6f0" stroke-width="1"/>
+<path d="M104 9.174671455396613v25" stroke="#8ad2ba" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="104" cy="7.174671455396613" r="4.3" fill="#8ad2ba" stroke="#8ad2ba" stroke-width="1"/>
+<circle cx="104" cy="36.17467145539661" r="4.3" fill="#8ad2ba" stroke="#8ad2ba" stroke-width="1"/>
+<circle cx="115.1547348681454" cy="-1.7616870198861143" r="4" fill="#efbe67" stroke="#efbe67" stroke-width="1"/>
+<circle cx="124.21534487874156" cy="1.9182743994231508" r="4" fill="#8ad2ba" stroke="#8ad2ba" stroke-width="1"/>
+<circle cx="130.62689337836497" cy="9.302637313628859" r="4" fill="#e6f6f0" stroke="#e6f6f0" stroke-width="1"/>
+<circle cx="132.99895000874997" cy="18.7900034999825" r="4" fill="#8ad2ba" stroke="#8ad2ba" stroke-width="1"/>
+<circle cx="130.81710244803602" cy="28.322910246275914" r="4" fill="#efbe67" stroke="#efbe67" stroke-width="1"/>
+<circle cx="124.55451362803326" cy="35.83401875855932" r="4" fill="#efbe67" stroke="#efbe67" stroke-width="1"/>
+<circle cx="115.56931000090506" cy="39.69444432975766" r="4" fill="#8ad2ba" stroke="#8ad2ba" stroke-width="1"/>
+<path d="M-18 -4 L-9 0 M-18 40L-9 36" stroke="#b9e4d6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
 </g>
-<path d="M41 358L1080 358" fill="none" stroke="#D7E2E4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M41 1260L1080 1260" fill="none" stroke="#D7E2E4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<g id="step-01">
-<path d="M69 223L69 259" fill="none" stroke="#90A7AE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M63 258l6 7 6 -7" fill="none" stroke="#6A8790" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="69" cy="198" r="24" fill="#086959"/>
-<text class="num" x="69" y="205" text-anchor="middle" fill="#FFFFFF">01</text>
-<text class="step" x="116" y="197" text-anchor="start" fill="#142E39">原始质控与接头、结构判定</text>
-<text class="body" x="116" y="230" text-anchor="start" fill="#3E5560">A 提名接头，B 锁定切点，C 独立核实切点与间隔</text>
-</g>
-<g id="step-02">
-<path d="M69 321L69 368" fill="none" stroke="#90A7AE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M63 367l6 7 6 -7" fill="none" stroke="#6A8790" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="69" cy="296" r="24" fill="#086959"/>
-<text class="num" x="69" y="303" text-anchor="middle" fill="#FFFFFF">02</text>
-<text class="step" x="116" y="295" text-anchor="start" fill="#142E39">清洗与逐库验收</text>
-<text class="body" x="116" y="328" text-anchor="start" fill="#3E5560">两轮 Cutadapt，逐条对账。PASS 放行，FAIL 隔离</text>
-</g>
-<g id="step-03">
-<path d="M69 430L69 589" fill="none" stroke="#90A7AE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M63 588l6 7 6 -7" fill="none" stroke="#6A8790" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="69" cy="405" r="24" fill="#175BA0"/>
-<text class="num" x="69" y="412" text-anchor="middle" fill="#FFFFFF">03</text>
-<text class="step" x="116" y="404" text-anchor="start" fill="#142E39">参考准备与序列来源注释</text>
-<text class="body" x="116" y="437" text-anchor="start" fill="#3E5560">03a 核对组装与注释，03b 整理 miRNA 与本物种 tRNA、rRNA 等参考，03c 计数并标记来源。</text>
-</g>
-<g id="step-04">
-<path d="M69 651L69 857" fill="none" stroke="#90A7AE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M63 856l6 7 6 -7" fill="none" stroke="#6A8790" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="69" cy="626" r="24" fill="#175BA0"/>
-<text class="num" x="69" y="633" text-anchor="middle" fill="#FFFFFF">04</text>
-<text class="step" x="116" y="625" text-anchor="start" fill="#142E39">四款软件独立预测候选</text>
-</g>
-<g id="step-05">
-<path d="M69 919L69 977" fill="none" stroke="#90A7AE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M63 976l6 7 6 -7" fill="none" stroke="#6A8790" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="69" cy="894" r="24" fill="#175BA0"/>
-<text class="num" x="69" y="901" text-anchor="middle" fill="#FFFFFF">05</text>
-<text class="step" x="116" y="893" text-anchor="start" fill="#142E39">按精确双臂整合候选</text>
-<text class="body" x="116" y="926" text-anchor="start" fill="#3E5560">核对来源编号、链、双臂坐标与完整序列。</text>
-<text class="body" x="116" y="956" text-anchor="start" fill="#3E5560">保留相差 1 nt 的边界，分别准备前体窗口。</text>
-</g>
-<g id="step-06">
-<path d="M69 1039L69 1091" fill="none" stroke="#90A7AE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M63 1090l6 7 6 -7" fill="none" stroke="#6A8790" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="69" cy="1014" r="24" fill="#175BA0"/>
-<text class="num" x="69" y="1021" text-anchor="middle" fill="#FFFFFF">06</text>
-<text class="step" x="116" y="1013" text-anchor="start" fill="#142E39">miRScore 验证与证据分级</text>
-<text class="body" x="116" y="1046" text-anchor="start" fill="#3E5560">逐窗评分。按最终表核对双臂图与覆盖图。</text>
-<text class="body" x="116" y="1076" text-anchor="start" fill="#3E5560">逐库核查加工与定位，按精确双臂分级。</text>
-</g>
-<g id="step-07">
-<path d="M69 1153L69 1279" fill="none" stroke="#90A7AE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M63 1278l6 7 6 -7" fill="none" stroke="#6A8790" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="69" cy="1128" r="24" fill="#175BA0"/>
-<text class="num" x="69" y="1135" text-anchor="middle" fill="#FFFFFF">07</text>
-<text class="step" x="116" y="1127" text-anchor="start" fill="#142E39">非冗余定量</text>
-<text class="body" x="116" y="1160" text-anchor="start" fill="#3E5560">相同成熟序列共用一行，保留原始读段丰度。</text>
-</g>
-<g id="step-08">
-<path d="M69 1341L69 1377" fill="none" stroke="#90A7AE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M63 1376l6 7 6 -7" fill="none" stroke="#6A8790" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="69" cy="1316" r="24" fill="#63409B"/>
-<text class="num" x="69" y="1323" text-anchor="middle" fill="#FFFFFF">08</text>
-<text class="step" x="116" y="1315" text-anchor="start" fill="#142E39">差异表达与稳定性分析</text>
-<text class="body" x="116" y="1348" text-anchor="start" fill="#3E5560">DESeq2 分层检验，S1 为主。评估 P1 需 08g 稳定性</text>
-</g>
-<g id="step-09">
-<path d="M69 1439L69 1537" fill="none" stroke="#A0421B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 7"/>
-<path d="M63 1536l6 7 6 -7" fill="none" stroke="#A0421B" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="69" cy="1414" r="24" fill="#63409B"/>
-<text class="num" x="69" y="1421" text-anchor="middle" fill="#FFFFFF">09</text>
-<text class="step" x="116" y="1413" text-anchor="start" fill="#142E39">预测靶基因与切割位点</text>
-<text class="body" x="116" y="1446" text-anchor="start" fill="#3E5560">检出的 S1、S2 全部查询，按精确切点合票再关联差异</text>
-</g>
-<g id="step-10">
-<path d="M69 1599L69 1633" fill="none" stroke="#90A7AE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M63 1632l6 7 6 -7" fill="none" stroke="#6A8790" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="69" cy="1574" r="24" fill="#A0421B"/>
-<text class="num" x="69" y="1581" text-anchor="middle" fill="#FFFFFF">10</text>
-<text class="step" x="116" y="1573" text-anchor="start" fill="#142E39">核对降解组切割证据</text>
-<text class="body" x="116" y="1606" text-anchor="start" fill="#3E5560">PAREsnip2 逐库核查，区分标签多重比对和切点共享</text>
-</g>
-<g id="step-11">
-<path d="M69 1695L69 1729" fill="none" stroke="#90A7AE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M63 1728l6 7 6 -7" fill="none" stroke="#6A8790" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="69" cy="1670" r="24" fill="#A0421B"/>
-<text class="num" x="69" y="1677" text-anchor="middle" fill="#FFFFFF">11</text>
-<text class="step" x="116" y="1669" text-anchor="start" fill="#142E39">功能富集与调控网络</text>
-<text class="body" x="116" y="1702" text-anchor="start" fill="#3E5560">按比较核对背景、表达和切割证据，分为 P1–P4</text>
-</g>
-<g id="step-12">
-<circle cx="69" cy="1766" r="24" fill="#A0421B"/>
-<text class="num" x="69" y="1773" text-anchor="middle" fill="#FFFFFF">12</text>
-<text class="step" x="116" y="1765" text-anchor="start" fill="#142E39">汇总结果与离线报告</text>
-<text class="body" x="116" y="1798" text-anchor="start" fill="#3E5560">按序列与基因去重，保留各比较的等级和峰图</text>
-</g>
-<g id="input-files">
-<rect x="115" y="460" width="290" height="118" rx="12" fill="#F0F6FC" stroke="#ADCCEB" stroke-width="1.6"/>
-<text class="out" x="131" y="492" text-anchor="start" fill="#175BA0" style="font-size:22px">主参考</text>
-<text class="body" x="131" y="527" text-anchor="start" fill="#142E39">核基因组 FASTA</text>
-<text class="body" x="131" y="558" text-anchor="start" fill="#3E5560">同一组装的基因 GFF3</text>
-<rect x="420" y="460" width="316" height="118" rx="12" fill="#FFFAEE" stroke="#CB9F58" stroke-width="1.6" stroke-dasharray="6 5"/>
-<text class="out" x="436" y="492" text-anchor="start" fill="#855311" style="font-size:22px">重复序列与转座子 GFF</text>
-<text class="bio" x="720" y="491" text-anchor="end" fill="#855311">可选</text>
-<text class="body" x="436" y="527" text-anchor="start" fill="#142E39">te  ·  区间坐标</text>
-<text class="body" x="436" y="558" text-anchor="start" fill="#3E5560">03c、05b 统计覆盖</text>
-<rect x="751" y="460" width="329" height="118" rx="12" fill="#FFFAEE" stroke="#CB9F58" stroke-width="1.6" stroke-dasharray="6 5"/>
-<text class="out" x="767" y="492" text-anchor="start" fill="#855311" style="font-size:22px">重复家族共识 FASTA</text>
-<text class="bio" x="1064" y="491" text-anchor="end" fill="#855311">可选</text>
-<text class="file" x="767" y="527" text-anchor="start" fill="#142E39">repeat_families</text>
-<text class="body" x="767" y="558" text-anchor="start" fill="#3E5560">07d 按 ID 关联，需配套 GFF</text>
-</g>
-<g id="discovery">
-<rect x="116" y="649" width="230" height="50" rx="9" fill="#F3F8FD" stroke="#A7C8E5" stroke-width="1.6"/>
-<text class="out" x="231" y="681" text-anchor="middle" fill="#175BA0" style="font-size:20px">ShortStack · 逐图核验</text>
-<path d="M231 700L231 719" fill="none" stroke="#688FB5" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="360" y="649" width="230" height="50" rx="9" fill="#F3F8FD" stroke="#A7C8E5" stroke-width="1.6"/>
-<text class="out" x="475" y="681" text-anchor="middle" fill="#175BA0" style="font-size:23px">miRador</text>
-<path d="M475 700L475 719" fill="none" stroke="#688FB5" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="604" y="649" width="230" height="50" rx="9" fill="#F3F8FD" stroke="#A7C8E5" stroke-width="1.6"/>
-<text class="out" x="719" y="681" text-anchor="middle" fill="#175BA0" style="font-size:23px">miRDeep-P2</text>
-<path d="M719 700L719 719" fill="none" stroke="#688FB5" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="848" y="649" width="231" height="50" rx="9" fill="#F3F8FD" stroke="#A7C8E5" stroke-width="1.6"/>
-<text class="out" x="963.5" y="681" text-anchor="middle" fill="#175BA0" style="font-size:23px">sRNAminer</text>
-<path d="M963.5 700L963.5 719" fill="none" stroke="#688FB5" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M231 719L963.5 719" fill="none" stroke="#688FB5" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M380 719L380 735" fill="none" stroke="#175BA0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M375 733 l5 8 5 -8Z" fill="#175BA0" stroke="#175BA0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M884 719L884 735" fill="none" stroke="#758B9B" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M879 733 l5 8 5 -8Z" fill="#758B9B" stroke="#758B9B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="116" y="745" width="530" height="103" rx="12" fill="#164F84"/>
-<text class="step" x="137" y="782" text-anchor="start" fill="#FFFFFF">候选取并集</text>
-<text class="cap" x="624" y="781" text-anchor="end" fill="#FFFFFF">进入 05</text>
-<text class="body" x="137" y="823" text-anchor="start" fill="#F3F9FF">保留单软件候选，关联 03c 计数后进入整合。</text>
-<rect x="664" y="745" width="415" height="103" rx="12" fill="#F8FAFC" stroke="#ADBFC9" stroke-width="1.6" stroke-dasharray="6 5"/>
-<text class="step" x="684" y="782" text-anchor="start" fill="#142E39">统计交集</text>
-<text class="cap" x="1058" y="781" text-anchor="end" fill="#3E5560">仅作比较</text>
-<text class="body" x="684" y="823" text-anchor="start" fill="#3E5560">统计两两重叠和 1–4 款软件支持数。</text>
-<path d="M380 848L380 862" fill="none" stroke="#175BA0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M375 860 l5 8 5 -8Z" fill="#175BA0" stroke="#175BA0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g id="repeat-family">
-<rect x="115" y="1182" width="606" height="62" rx="10" fill="#FFF7E7"/>
-<text class="cap" x="130" y="1207" text-anchor="start" fill="#74470A">07d 可选  ·  按 GFF 计算重叠，按家族 ID 关联 FASTA。</text>
-<text class="cap" x="130" y="1232" text-anchor="start" fill="#74470A">重复区间与已分类转座子分开报告，不据此删除读段。</text>
-</g>
-<g id="conditional-extension">
-<rect x="103" y="1475" width="979" height="40" rx="9" fill="#FFF5E8"/>
-<text class="cap" x="118" y="1502" text-anchor="start" fill="#874014">无降解组时可在 09d 结束。10 需降解组，10c 仅接受 19–24 nt 查询，11–12 还需同版功能注释。</text>
-</g>
-<g id="deliverable-02c">
-<rect x="759" y="156" width="321" height="191" rx="13" fill="#EAF7F2"/>
-<path d="M682 296L740 296" fill="none" stroke="#086959" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M740 291l9 5 -9 5Z" fill="#086959" stroke="#086959" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="meta" x="660" y="302" text-anchor="end" fill="#086959">02c</text>
-<text class="out" x="919" y="302" text-anchor="middle" fill="#086959">合格读段</text>
-<text class="file" x="919" y="330" text-anchor="middle" fill="#3E5560">01-02/Cleandata/</text>
-</g>
-<g id="deliverable-07b–c">
-<rect x="759" y="869" width="321" height="380" rx="13" fill="#F0F5FD"/>
-<path d="M672 1147L740 1147" fill="none" stroke="#175BA0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M740 1142l9 5 -9 5Z" fill="#175BA0" stroke="#175BA0" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="meta" x="655" y="1153" text-anchor="end" fill="#175BA0">07b–c</text>
-<text class="out" x="919" y="1202" text-anchor="middle" fill="#175BA0">非冗余表达矩阵</text>
-<text class="file" x="919" y="1230" text-anchor="middle" fill="#3E5560">07/07b/counts.tsv</text>
-</g>
-<g id="deliverable-09d">
-<rect x="759" y="1271" width="321" height="191" rx="13" fill="#F4F0FB"/>
-<path d="M682 1414L740 1414" fill="none" stroke="#63409B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M740 1409l9 5 -9 5Z" fill="#63409B" stroke="#63409B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="meta" x="660" y="1420" text-anchor="end" fill="#63409B">09d</text>
-<text class="out" x="919" y="1420" text-anchor="middle" fill="#63409B">靶基因预测表</text>
-<text class="file" x="919" y="1448" text-anchor="middle" fill="#3E5560" style="font-size:16.4px">09/09d/pairs_by_contrast.tsv</text>
-</g>
-<g id="deliverable-12b">
-<rect x="759" y="1527" width="321" height="292" rx="13" fill="#FDF3E9"/>
-<path d="M682 1766L740 1766" fill="none" stroke="#A0421B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M740 1761l9 5 -9 5Z" fill="#A0421B" stroke="#A0421B" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="meta" x="660" y="1772" text-anchor="end" fill="#A0421B">12b</text>
-<text class="out" x="919" y="1772" text-anchor="middle" fill="#A0421B">离线报告</text>
-<text class="file" x="919" y="1800" text-anchor="middle" fill="#3E5560">12/report.html</text>
-</g>
-<g id="read-trimming">
-<rect x="809" y="185" width="151" height="9" rx="4.5" fill="#148671"/>
-<rect x="969" y="185" width="58" height="9" rx="4.5" fill="#EDB674"/>
-<rect x="851" y="203" width="109" height="9" rx="4.5" fill="#148671"/>
-<rect x="969" y="203" width="41" height="9" rx="4.5" fill="#EDB674"/>
-<rect x="825" y="221" width="135" height="9" rx="4.5" fill="#148671"/>
-<rect x="969" y="221" width="68" height="9" rx="4.5" fill="#EDB674"/>
-<rect x="865" y="239" width="95" height="9" rx="4.5" fill="#148671"/>
-<rect x="969" y="239" width="46" height="9" rx="4.5" fill="#EDB674"/>
-<path d="M964 175L964 255" fill="none" stroke="#A85C26" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
-<path d="M950 245l26 20M978 245l-26 20" fill="none" stroke="#086959" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="947" cy="267" r="5" fill="none" stroke="#086959" stroke-width="2.5"/>
-<circle cx="981" cy="267" r="5" fill="none" stroke="#086959" stroke-width="2.5"/>
-</g>
-<g transform="translate(0 400)">
-<g transform="translate(92 100) scale(.9)">
-<g id="hairpin">
-<path d="M821 465Q836 458 844 468T867 469L890 469Q898 459 909 469L975 469C990 469 995 453 1016 458C1042 464 1045 500 1021 509C999 517 988 496 975 496H913Q899 509 890 496H856Q845 496 836 506T817 505" fill="none" stroke="#7598BC" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M856 472L856 493" fill="none" stroke="#8EB4D7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M865 472L865 493" fill="none" stroke="#8EB4D7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M874 472L874 493" fill="none" stroke="#8EB4D7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M883 472L883 493" fill="none" stroke="#8EB4D7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M915 472L915 493" fill="none" stroke="#8EB4D7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M924 472L924 493" fill="none" stroke="#8EB4D7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M933 472L933 493" fill="none" stroke="#8EB4D7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M942 472L942 493" fill="none" stroke="#8EB4D7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M951 472L951 493" fill="none" stroke="#8EB4D7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M960 472L960 493" fill="none" stroke="#8EB4D7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M969 472L969 493" fill="none" stroke="#8EB4D7" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M853 471Q860 473 867 469H890Q898 459 909 469H974" fill="none" stroke="#175BA0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M855 496H890Q900 509 913 496H974" fill="none" stroke="#549FBC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="bio" x="792" y="469" text-anchor="start" fill="#175BA0">5′</text>
-<text class="bio" x="790" y="514" text-anchor="start" fill="#175BA0">3′</text>
-<text class="bio" x="916" y="451" text-anchor="middle" fill="#175BA0">miRNA</text>
-<path d="M920 531V551M914 545L920 551L926 545" fill="none" stroke="#6995BD" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="819" y="571" width="23" height="19" rx="2" fill="#679DD3"/>
-<rect x="845" y="571" width="23" height="19" rx="2" fill="#3A78B7"/>
-<rect x="871" y="571" width="23" height="19" rx="2" fill="#679DD3"/>
-<rect x="897" y="571" width="23" height="19" rx="2" fill="#C0D9F5"/>
-<rect x="923" y="571" width="23" height="19" rx="2" fill="#9FC9ED"/>
-<rect x="949" y="571" width="23" height="19" rx="2" fill="#C0D9F5"/>
-<rect x="975" y="571" width="23" height="19" rx="2" fill="#3A78B7"/>
-<rect x="1001" y="571" width="23" height="19" rx="2" fill="#1D5094"/>
-<path d="M792 580L807 580" fill="none" stroke="#6997C1" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="819" y="593" width="23" height="19" rx="2" fill="#9FC9ED"/>
-<rect x="845" y="593" width="23" height="19" rx="2" fill="#C0D9F5"/>
-<rect x="871" y="593" width="23" height="19" rx="2" fill="#9FC9ED"/>
-<rect x="897" y="593" width="23" height="19" rx="2" fill="#3A78B7"/>
-<rect x="923" y="593" width="23" height="19" rx="2" fill="#3A78B7"/>
-<rect x="949" y="593" width="23" height="19" rx="2" fill="#1D5094"/>
-<rect x="975" y="593" width="23" height="19" rx="2" fill="#9FC9ED"/>
-<rect x="1001" y="593" width="23" height="19" rx="2" fill="#C0D9F5"/>
-<path d="M792 602L807 602" fill="none" stroke="#6997C1" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="819" y="615" width="23" height="19" rx="2" fill="#3A78B7"/>
-<rect x="845" y="615" width="23" height="19" rx="2" fill="#1D5094"/>
-<rect x="871" y="615" width="23" height="19" rx="2" fill="#3A78B7"/>
-<rect x="897" y="615" width="23" height="19" rx="2" fill="#1D5094"/>
-<rect x="923" y="615" width="23" height="19" rx="2" fill="#3A78B7"/>
-<rect x="949" y="615" width="23" height="19" rx="2" fill="#1D5094"/>
-<rect x="975" y="615" width="23" height="19" rx="2" fill="#9FC9ED"/>
-<rect x="1001" y="615" width="23" height="19" rx="2" fill="#C0D9F5"/>
-<path d="M792 624L807 624" fill="none" stroke="#6997C1" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="819" y="637" width="23" height="19" rx="2" fill="#C0D9F5"/>
-<rect x="845" y="637" width="23" height="19" rx="2" fill="#9FC9ED"/>
-<rect x="871" y="637" width="23" height="19" rx="2" fill="#DFEAF9"/>
-<rect x="897" y="637" width="23" height="19" rx="2" fill="#C0D9F5"/>
-<rect x="923" y="637" width="23" height="19" rx="2" fill="#DFEAF9"/>
-<rect x="949" y="637" width="23" height="19" rx="2" fill="#C0D9F5"/>
-<rect x="975" y="637" width="23" height="19" rx="2" fill="#679DD3"/>
-<rect x="1001" y="637" width="23" height="19" rx="2" fill="#1D5094"/>
-<path d="M792 646L807 646" fill="none" stroke="#6997C1" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="819" y="659" width="23" height="19" rx="2" fill="#679DD3"/>
-<rect x="845" y="659" width="23" height="19" rx="2" fill="#3A78B7"/>
-<rect x="871" y="659" width="23" height="19" rx="2" fill="#679DD3"/>
-<rect x="897" y="659" width="23" height="19" rx="2" fill="#DFEAF9"/>
-<rect x="923" y="659" width="23" height="19" rx="2" fill="#C0D9F5"/>
-<rect x="949" y="659" width="23" height="19" rx="2" fill="#DFEAF9"/>
-<rect x="975" y="659" width="23" height="19" rx="2" fill="#C0D9F5"/>
-<rect x="1001" y="659" width="23" height="19" rx="2" fill="#9FC9ED"/>
-<path d="M792 668L807 668" fill="none" stroke="#6997C1" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="819" y="681" width="23" height="19" rx="2" fill="#9FC9ED"/>
-<rect x="845" y="681" width="23" height="19" rx="2" fill="#C0D9F5"/>
-<rect x="871" y="681" width="23" height="19" rx="2" fill="#C0D9F5"/>
-<rect x="897" y="681" width="23" height="19" rx="2" fill="#9FC9ED"/>
-<rect x="923" y="681" width="23" height="19" rx="2" fill="#679DD3"/>
-<rect x="949" y="681" width="23" height="19" rx="2" fill="#3A78B7"/>
-<rect x="975" y="681" width="23" height="19" rx="2" fill="#1D5094"/>
-<rect x="1001" y="681" width="23" height="19" rx="2" fill="#3A78B7"/>
-<path d="M792 690L807 690" fill="none" stroke="#6997C1" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="cap" x="918" y="741" text-anchor="middle" fill="#3E5560">每行一条序列，每列一个文库</text>
-</g>
-</g>
-<g id="target-duplex">
-<text class="bio" x="812" y="903" text-anchor="start" fill="#63409B">miRNA</text>
-<text class="bio" x="967" y="974" text-anchor="start" fill="#8D530E">mRNA</text>
-<text class="bio" x="786" y="921" text-anchor="start" fill="#63409B">5′</text>
-<text class="bio" x="1034" y="921" text-anchor="start" fill="#63409B">3′</text>
-<text class="bio" x="786" y="954" text-anchor="start" fill="#8D530E">3′</text>
-<text class="bio" x="1034" y="954" text-anchor="start" fill="#8D530E">5′</text>
-<path d="M811 917H1027" fill="none" stroke="#63409B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M811 948H915M923 948H1027" fill="none" stroke="#BE7827" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M824 920L824 945" fill="none" stroke="#AD9ACB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M834 920L834 945" fill="none" stroke="#AD9ACB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M844 920L844 945" fill="none" stroke="#AD9ACB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M854 920L854 945" fill="none" stroke="#AD9ACB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M864 920L864 945" fill="none" stroke="#AD9ACB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M874 920L874 945" fill="none" stroke="#AD9ACB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M884 920L884 945" fill="none" stroke="#AD9ACB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M894 920L894 945" fill="none" stroke="#AD9ACB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M904 920L904 945" fill="none" stroke="#AD9ACB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M914 920L914 945" fill="none" stroke="#63409B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M924 920L924 945" fill="none" stroke="#63409B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M934 920L934 945" fill="none" stroke="#AD9ACB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M944 920L944 945" fill="none" stroke="#AD9ACB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M954 920L954 945" fill="none" stroke="#AD9ACB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M964 920L964 945" fill="none" stroke="#AD9ACB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M974 920L974 945" fill="none" stroke="#AD9ACB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M984 920L984 945" fill="none" stroke="#AD9ACB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M994 920L994 945" fill="none" stroke="#AD9ACB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1004 920L1004 945" fill="none" stroke="#AD9ACB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1014 920L1014 945" fill="none" stroke="#AD9ACB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1024 920L1024 945" fill="none" stroke="#AD9ACB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="bio" x="905" y="901" text-anchor="end" fill="#63409B">10</text>
-<text class="bio" x="933" y="901" text-anchor="start" fill="#63409B">11</text>
-<path d="M901 905L914 914M937 905L924 914" fill="none" stroke="#63409B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M916 951L922 945" fill="none" stroke="#A73839" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M919 978V957M914 964L919 957L924 964" fill="none" stroke="#A73839" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="bio" x="902" y="978" text-anchor="end" fill="#9A402F">预测切点</text>
-</g>
-<g id="peak-and-network">
-<path d="M795 1158V1275H914" fill="none" stroke="#A07757" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M804 1265L804 1272" fill="none" stroke="#DEA265" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M813 1260L813 1272" fill="none" stroke="#DEA265" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M822 1266L822 1272" fill="none" stroke="#DEA265" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M831 1251L831 1272" fill="none" stroke="#DEA265" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M849 1187L849 1272" fill="none" stroke="#A0421B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M858 1264L858 1272" fill="none" stroke="#DEA265" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M876 1244L876 1272" fill="none" stroke="#DEA265" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M885 1263L885 1272" fill="none" stroke="#DEA265" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M894 1255L894 1272" fill="none" stroke="#DEA265" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M903 1265L903 1272" fill="none" stroke="#DEA265" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="849" cy="1176" r="5" fill="#A0421B"/>
-<path d="M986 1184L1037 1168" fill="none" stroke="#D9A37E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M986 1184L1026 1227" fill="none" stroke="#D9A37E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M986 1184L959 1245" fill="none" stroke="#D9A37E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M986 1184L950 1165" fill="none" stroke="#D9A37E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1026 1227L959 1245" fill="none" stroke="#D9A37E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1026 1227L1041 1272" fill="none" stroke="#D9A37E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1026 1227L997 1269" fill="none" stroke="#D9A37E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M959 1245L997 1269" fill="none" stroke="#D9A37E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="986" cy="1184" r="10" fill="#A0421B" stroke="#FFF7EA" stroke-width="2"/>
-<circle cx="1037" cy="1168" r="7" fill="#E49E54" stroke="#FFF7EA" stroke-width="2"/>
-<circle cx="1026" cy="1227" r="11" fill="#A0421B" stroke="#FFF7EA" stroke-width="2"/>
-<circle cx="959" cy="1245" r="8" fill="#E49E54" stroke="#FFF7EA" stroke-width="2"/>
-<circle cx="1041" cy="1272" r="6" fill="#E49E54" stroke="#FFF7EA" stroke-width="2"/>
-<circle cx="997" cy="1269" r="7" fill="#E49E54" stroke="#FFF7EA" stroke-width="2"/>
-<circle cx="950" cy="1165" r="7" fill="#E49E54" stroke="#FFF7EA" stroke-width="2"/>
-<text class="cap" x="851" y="1310" text-anchor="middle" fill="#3E5560">切割峰</text>
-<text class="cap" x="996" y="1310" text-anchor="middle" fill="#3E5560">调控网络</text>
-</g>
-<g id="instructions">
-<path d="M41 1432L1080 1432" fill="none" stroke="#D7E2E4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="cap" x="43" y="1466" text-anchor="start" fill="#3E5560">各步独立运行。03d 跨类群诊断与 07d 重复家族注释可选。</text>
-<text class="cap" x="1075" y="1466" text-anchor="end" fill="#58707A">插图仅作示意</text>
-</g>
-</g>
+<text x="40" y="199" font-size="22" font-weight="700" fill="#006755" text-anchor="start" data-width="460">文库和参考分别准备</text>
+<path d="M355 191H806" stroke="#cbdeda" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1080" y="199" font-size="18" font-weight="540" fill="#405d66" text-anchor="end" data-width="265">01–03   /   统一输入</text>
+<rect x="40" y="218" width="507" height="266" rx="14" fill="#fff" stroke="#cbdeda" stroke-width="1.4"/>
+<rect x="573" y="218" width="507" height="266" rx="14" fill="#fff" stroke="#cbdeda" stroke-width="1.4"/>
+<rect x="60" y="237" width="58" height="38" rx="10" fill="#006755" stroke="#006755" stroke-width="1.4"/>
+<text x="89" y="263" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" data-width="52">01</text>
+<text x="132" y="264" font-size="25" font-weight="700" fill="#113039" text-anchor="start" data-width="386">原始质控与建库判定</text>
+<text x="62" y="303" font-size="21" font-weight="400" fill="#405d66" text-anchor="start" data-width="468">DNApi、FindAdapt 提名固定接头。</text>
+<text x="62" y="334" font-size="21" font-weight="400" fill="#405d66" text-anchor="start" data-width="462">独立读段锁定切点并复核文库结构。</text>
+<path d="M60 354h465" stroke="#cbdeda" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="60" y="372" width="58" height="38" rx="10" fill="#006755" stroke="#006755" stroke-width="1.4"/>
+<text x="89" y="398" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" data-width="52">02</text>
+<text x="132" y="400" font-size="25" font-weight="700" fill="#113039" text-anchor="start" data-width="382">清洗与逐库验收</text>
+<text x="62" y="437" font-size="21" font-weight="400" fill="#405d66" text-anchor="start" data-width="465">Cutadapt 剪切与过滤，已去接头时仅过滤。</text>
+<text x="62" y="467" font-size="20" font-weight="650" fill="#006755" text-anchor="start" data-width="248">PASS 放行  ·  FAIL 隔离</text>
+<text x="524" y="467" font-size="19" font-weight="600" fill="#006755" text-anchor="end" class="code" data-width="196">release.tsv</text>
+<rect x="593" y="237" width="64" height="38" rx="10" fill="#006755" stroke="#006755" stroke-width="1.4"/>
+<text x="625" y="263" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" data-width="58">03a</text>
+<text x="672" y="264" font-size="23" font-weight="700" fill="#113039" text-anchor="start" data-width="394">核组装 FASTA · 09 需基因 GFF3</text>
+<text x="594" y="302" font-size="19" font-weight="650" fill="#8c570b" text-anchor="start" data-width="100">可选输入</text>
+<text x="705" y="302" font-size="21" font-weight="400" fill="#405d66" text-anchor="start" data-width="353">重复序列与转座子区间 GFF</text>
+<text x="594" y="335" font-size="19" font-weight="650" fill="#8c570b" text-anchor="start" data-width="100">另可提供</text>
+<text x="705" y="335" font-size="20" font-weight="400" fill="#405d66" text-anchor="start" data-width="355">家族共识 FASTA，需配套 GFF</text>
+<path d="M593 354h464" stroke="#cbdeda" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="593" y="372" width="64" height="38" rx="10" fill="#006755" stroke="#006755" stroke-width="1.4"/>
+<text x="625" y="398" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" data-width="58">03b</text>
+<text x="672" y="400" font-size="25" font-weight="700" fill="#113039" text-anchor="start" data-width="383">小 RNA 参考库</text>
+<text x="594" y="437" font-size="21" font-weight="500" fill="#405d66" text-anchor="start" data-width="460">miRBase  ·  PmiREN  ·  Rfam</text>
+<text x="594" y="467" font-size="21" font-weight="400" fill="#405d66" text-anchor="start" data-width="458">同一组装的 tRNA 与 rRNA 参考</text>
+<path d="M294 485V501H826V485" stroke="#006755" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M560 501V515" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M554 510l6 8 6 -8" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="40" y="522" width="1040" height="92" rx="14" fill="#e6f5ef" stroke="#b2d8c7" stroke-width="1.4"/>
+<rect x="60" y="549" width="64" height="38" rx="10" fill="#006755" stroke="#006755" stroke-width="1.4"/>
+<text x="92" y="575" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" data-width="58">03c</text>
+<text x="143" y="557" font-size="24" font-weight="700" fill="#113039" text-anchor="start" data-width="611">完整序列计数与来源标注</text>
+<text x="143" y="590" font-size="20" font-weight="400" fill="#405d66" text-anchor="start" data-width="613">保留重叠标签，不按匹配来源扣减读数。</text>
+<rect x="784" y="551" width="272" height="34" rx="8" fill="#fff" stroke="#fff" stroke-width="1.4"/>
+<text x="920" y="575" font-size="18" font-weight="600" fill="#006755" text-anchor="middle" data-width="260">03d  跨类群诊断 · 可选</text>
+<path d="M560 615V632M294 632H826" stroke="#006755" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M294 632V646" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M288 641l6 8 6 -8" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M826 632V646" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M820 641l6 8 6 -8" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="40" y="653" width="507" height="242" rx="14" fill="#fff" stroke="#cbdeda" stroke-width="1.4"/>
+<rect x="573" y="653" width="507" height="242" rx="14" fill="#eaf3fb" stroke="#bcd3e3" stroke-width="1.4"/>
+<rect x="60" y="672" width="58" height="38" rx="10" fill="#006755" stroke="#006755" stroke-width="1.4"/>
+<text x="89" y="698" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" data-width="52">04</text>
+<text x="132" y="699" font-size="25" font-weight="700" fill="#113039" text-anchor="start" data-width="383">四软件独立预测</text>
+<rect x="61" y="721" width="221" height="37" rx="7" fill="#f1f7f6" stroke="#d7e5e1" stroke-width="1.4"/>
+<text x="171.5" y="746" font-size="19" font-weight="600" fill="#113039" text-anchor="middle" data-width="207">ShortStack</text>
+<rect x="295" y="721" width="230" height="37" rx="7" fill="#f1f7f6" stroke="#d7e5e1" stroke-width="1.4"/>
+<text x="410" y="746" font-size="19" font-weight="600" fill="#113039" text-anchor="middle" data-width="216">miRador</text>
+<rect x="61" y="769" width="221" height="37" rx="7" fill="#f1f7f6" stroke="#d7e5e1" stroke-width="1.4"/>
+<text x="171.5" y="794" font-size="19" font-weight="600" fill="#113039" text-anchor="middle" data-width="207">miRDeep-P2</text>
+<rect x="295" y="769" width="230" height="37" rx="7" fill="#f1f7f6" stroke="#d7e5e1" stroke-width="1.4"/>
+<text x="410" y="794" font-size="19" font-weight="600" fill="#113039" text-anchor="middle" data-width="216">sRNAminer</text>
+<text x="62" y="844" font-size="21" font-weight="650" fill="#006755" text-anchor="start" data-width="463">完整双臂取并集，保留单软件候选。</text>
+<text x="62" y="875" font-size="20" font-weight="400" fill="#405d66" text-anchor="start" data-width="462">交集和支持数仅用于比较。</text>
+<rect x="593" y="672" width="58" height="38" rx="10" fill="#25567c" stroke="#25567c" stroke-width="1.4"/>
+<text x="622" y="698" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" data-width="52">04</text>
+<text x="665" y="699" font-size="25" font-weight="700" fill="#113039" text-anchor="start" data-width="235">参考提名</text>
+<rect x="893" y="672" width="166" height="34" rx="8" fill="#fff" stroke="#fff" stroke-width="1.4"/>
+<text x="976" y="696" font-size="18" font-weight="600" fill="#25567c" text-anchor="middle" data-width="154">可选分支</text>
+<text x="594" y="751" font-size="21" font-weight="400" fill="#405d66" text-anchor="start" data-width="462">目标学名精确匹配，亚种需明确选择。</text>
+<text x="594" y="793" font-size="21" font-weight="400" fill="#405d66" text-anchor="start" data-width="462">按学名、数据库和编号核对完整前体。</text>
+<text x="594" y="844" font-size="21" font-weight="650" fill="#25567c" text-anchor="start" data-width="462">可建模的双臂进入统一验证。</text>
+<text x="594" y="875" font-size="20" font-weight="400" fill="#405d66" text-anchor="start" data-width="462">无双臂的可测成熟体在 07 单列。</text>
+<path d="M294 896V912H826V896" stroke="#006755" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M560 912V927" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M554 922l6 8 6 -8" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="40" y="934" width="1040" height="90" rx="14" fill="#fff" stroke="#cbdeda" stroke-width="1.4"/>
+<rect x="60" y="960" width="58" height="38" rx="10" fill="#006755" stroke="#006755" stroke-width="1.4"/>
+<text x="89" y="986" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" data-width="52">05</text>
+<text x="138" y="971" font-size="25" font-weight="700" fill="#113039" text-anchor="start" data-width="492">按双臂精确去重</text>
+<text x="138" y="1004" font-size="20" font-weight="400" fill="#405d66" text-anchor="start" data-width="630">保留不同剪切边界和每个可评分的前体窗口。</text>
+<text x="1054" y="973" font-size="19" font-weight="650" fill="#006755" text-anchor="end" class="code" data-width="250">duplex_id</text>
+<text x="1054" y="1004" font-size="19" font-weight="650" fill="#006755" text-anchor="end" class="code" data-width="250">mirscore_id</text>
+<path d="M560 1026V1043" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M554 1038l6 8 6 -8" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="40" y="1050" width="1040" height="107" rx="14" fill="#fff" stroke="#cbdeda" stroke-width="1.4"/>
+<rect x="60" y="1085" width="58" height="38" rx="10" fill="#006755" stroke="#006755" stroke-width="1.4"/>
+<text x="89" y="1111" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" data-width="52">06</text>
+<text x="138" y="1093" font-size="24" font-weight="700" fill="#113039" text-anchor="start" data-width="900">miRScore 逐窗评分，逐库复核双臂加工与定位</text>
+<text x="138" y="1131" font-size="21" font-weight="400" fill="#405d66" text-anchor="start" data-width="905">边界只比较直接邻居。通过评分且精确复现的模型才参与竞争。</text>
+<path d="M560 1158V1176" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M554 1171l6 8 6 -8" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="40" y="1183" width="1040" height="163" rx="14" fill="#103f43" stroke="#103f43" stroke-width="1.4"/>
+<rect x="60" y="1203" width="58" height="38" rx="10" fill="#207463" stroke="#207463" stroke-width="1.4"/>
+<text x="89" y="1229" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" data-width="52">07</text>
+<text x="136" y="1230" font-size="26" font-weight="700" fill="#fff" text-anchor="start" data-width="285">非冗余定量</text>
+<text x="1057" y="1230" font-size="20" font-weight="550" fill="#c8ebdd" text-anchor="end" data-width="544">同一完整序列每库只计一次</text>
+<path d="M63 1251H1054" stroke="#477473" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="65" y="1287" font-size="20" font-weight="620" fill="#b2ead4" text-anchor="start" data-width="115">总目录</text>
+<text x="174" y="1287" font-size="20" font-weight="530" fill="#fff" text-anchor="start" class="code" data-width="250">counts_all.tsv</text>
+<text x="441" y="1287" font-size="20" font-weight="400" fill="#fff" text-anchor="start" data-width="602">含无可用双臂的参考成熟体，等级记为 NA。</text>
+<text x="65" y="1323" font-size="20" font-weight="620" fill="#b2ead4" text-anchor="start" data-width="109">双臂目录</text>
+<text x="174" y="1323" font-size="20" font-weight="530" fill="#fff" text-anchor="start" class="code" data-width="250">counts.tsv</text>
+<text x="441" y="1323" font-size="20" font-weight="400" fill="#fff" text-anchor="start" data-width="594">S1、S2、S3 的原始整数矩阵交给 08。</text>
+<path d="M295 1347V1398" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M289 1393l6 8 6 -8" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="1078" y="1383" font-size="19" font-weight="530" fill="#405d66" text-anchor="end" data-width="715">07d 可选  ·  区分重复覆盖与已分类转座子</text>
+<rect x="40" y="1405" width="499" height="151" rx="14" fill="#fff" stroke="#cbdeda" stroke-width="1.4"/>
+<rect x="581" y="1405" width="499" height="151" rx="14" fill="#fff" stroke="#cbdeda" stroke-width="1.4"/>
+<path d="M540 1481H575" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M569 1475l8 6 -8 6" stroke="#006755" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="60" y="1423" width="58" height="38" rx="10" fill="#25567c" stroke="#25567c" stroke-width="1.4"/>
+<text x="89" y="1449" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" data-width="52">08</text>
+<text x="133" y="1450" font-size="24" font-weight="700" fill="#113039" text-anchor="start" data-width="387">差异表达与稳定性</text>
+<text x="62" y="1492" font-size="20" font-weight="450" fill="#405d66" text-anchor="start" data-width="455">DESeq2 分层拟合，S1 正式、S2 补充。</text>
+<text x="62" y="1531" font-size="20" font-weight="450" fill="#405d66" text-anchor="start" data-width="453">逐一留出文库，并比较标准化参照。</text>
+<rect x="601" y="1423" width="58" height="38" rx="10" fill="#25567c" stroke="#25567c" stroke-width="1.4"/>
+<text x="630" y="1449" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" data-width="52">09</text>
+<text x="673" y="1450" font-size="24" font-weight="700" fill="#113039" text-anchor="start" data-width="385">靶标预测与整合</text>
+<text x="602" y="1492" font-size="20" font-weight="450" fill="#405d66" text-anchor="start" data-width="450">检出的 S1、S2 与完整转录本配对。</text>
+<text x="602" y="1531" font-size="20" font-weight="450" fill="#405d66" text-anchor="start" data-width="455">三工具按精确切点合票，再关联差异。</text>
+<path d="M829 1557V1586" stroke="#25567c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M823 1581l6 8 6 -8" stroke="#25567c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="42" y="1583" font-size="19" font-weight="600" fill="#8c570b" text-anchor="start" data-width="625">没有降解组时，可在 09d 交付候选靶标。</text>
+<rect x="40" y="1593" width="1040" height="104" rx="14" fill="#fff" stroke="#cbdeda" stroke-width="1.4"/>
+<rect x="60" y="1626" width="58" height="38" rx="10" fill="#25567c" stroke="#25567c" stroke-width="1.4"/>
+<text x="89" y="1652" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" data-width="52">10</text>
+<text x="139" y="1634" font-size="25" font-weight="700" fill="#113039" text-anchor="start" data-width="350">降解组验证</text>
+<rect x="703" y="1610" width="353" height="34" rx="8" fill="#eaf3fb" stroke="#eaf3fb" stroke-width="1.4"/>
+<text x="879.5" y="1634" font-size="18" font-weight="600" fill="#25567c" text-anchor="middle" data-width="341">配套 PARE 文库  ·  查询 19–24 nt</text>
+<text x="139" y="1676" font-size="21" font-weight="420" fill="#405d66" text-anchor="start" data-width="920">逐库核验切割峰。多重比对分开标注，共享切割键的读数只核算一次。</text>
+<path d="M560 1699V1715" stroke="#25567c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M554 1710l6 8 6 -8" stroke="#25567c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="40" y="1722" width="1040" height="97" rx="14" fill="#fff" stroke="#cbdeda" stroke-width="1.4"/>
+<rect x="60" y="1751" width="58" height="38" rx="10" fill="#25567c" stroke="#25567c" stroke-width="1.4"/>
+<text x="89" y="1777" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" data-width="52">11</text>
+<text x="139" y="1760" font-size="24" font-weight="700" fill="#113039" text-anchor="start" data-width="600">功能富集与调控网络</text>
+<text x="139" y="1798" font-size="21" font-weight="420" fill="#405d66" text-anchor="start" data-width="910">使用同版功能注释，按基因去重。保留多条 miRNA 对同一峰的解释。</text>
+<path d="M560 1820V1837" stroke="#25567c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M554 1832l6 8 6 -8" stroke="#25567c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="40" y="1844" width="1040" height="100" rx="14" fill="#eaf3fb" stroke="#b7d3e8" stroke-width="1.4"/>
+<rect x="60" y="1875" width="58" height="38" rx="10" fill="#25567c" stroke="#25567c" stroke-width="1.4"/>
+<text x="89" y="1901" font-size="20" font-weight="700" fill="#fff" text-anchor="middle" data-width="52">12</text>
+<text x="139" y="1885" font-size="25" font-weight="700" fill="#113039" text-anchor="start" data-width="550">逐比较证据与跨比较汇总</text>
+<text x="139" y="1921" font-size="20" font-weight="400" fill="#405d66" text-anchor="start" data-width="723">保留原方向与逐库证据，按序列和基因汇总优先关系。</text>
+<text x="1055" y="1901" font-size="21" font-weight="650" fill="#25567c" text-anchor="end" class="code" data-width="218">report.html</text>
+<text x="560" y="1984" font-size="19" font-weight="500" fill="#405d66" text-anchor="middle" data-width="1010">箭头表示文件依赖。各步单独提交，验收通过后再继续。</text>
 </svg>

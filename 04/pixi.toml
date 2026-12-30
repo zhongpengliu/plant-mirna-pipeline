@@ -1,6 +1,6 @@
 [workspace]
 name = "plant-srna-discovery"
-version = "2.14.8"
+version = "2.15.2"
 channels = ["conda-forge", "bioconda"]
 platforms = ["linux-64"]
 

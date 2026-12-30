@@ -8,7 +8,7 @@ from shutil import which
 from tempfile import TemporaryDirectory
 
 from check_plots import check, check_pdf
-from plot_arms import draw, expected
+from plot_arms import Plot, draw, expected
 from prepare import scoring_copy
 from tables import table, write
 
@@ -58,8 +58,11 @@ class Plots(unittest.TestCase):
         scoring_copy(self.root)
         raw = Path(which("miRScore")).read_text()
         copy = (self.root/"miRScore_scoring.py").read_text()
-        # 评分代码、覆盖深度和清理行为相同。只换排版程序并省略异步双臂图。
+        # 恢复两处绘图调整后逐字比较源代码，特别核对评分段。
         restored = copy.replace('cmd="perl ../strucVis_layout.pl -b ', 'cmd="strucVis -b ')
+        self.assertEqual(raw.split('swap_mirnas("Results.csv")')[0],copy.split('swap_mirnas("Results.csv")')[0])
+        restored = restored.replace('if "Hairpin structure invalid" not in mirna_dict[x][11].split(";"):',
+                                    'if mirna_dict[x][11]!="Hairpin structure invalid":')
         self.assertEqual(raw.split("    #Create RNAplots depicting")[0], restored.split("    # RNAplots:")[0])
         self.assertEqual(raw.split("#Remove unecessary")[1], copy.split("#Remove unecessary")[1])
         vis = Path(which("strucVis")).read_text().splitlines()
@@ -71,6 +74,33 @@ class Plots(unittest.TestCase):
         compile(copy,"miRScore_scoring.py","exec")
         with self.assertRaises(FileExistsError):
             scoring_copy(self.root)
+
+    def test_multiple_flags(self):
+        flags = ["More than 5 mismatches in duplex;Hairpin structure invalid",
+                 "Hairpin structure invalid;another flag", "Not a Hairpin structure invalid"]
+        for i,flag in enumerate(flags):
+            with TemporaryDirectory() as path:
+                inputs(Path(path),bad=lambda a:a[-1].update(flags=flag))
+                if i<2:
+                    self.assertFalse(list(expected(Path(path)))[-1].m_side)
+                else:
+                    with self.assertRaises(ValueError):
+                        list(expected(Path(path)))
+
+    def test_long_duplex_colours(self):
+        stem = "ACGCGATCTTGCTAGT" * 16
+        seq = stem + "TTAAATT" + stem.translate(str.maketrans("ACGT","TGCA"))[::-1]
+        r = Plot("long_hairpin",seq,"Fail","5p",(51,71),(len(seq)-70,len(seq)-50))
+        file = self.root/"long.pdf"
+        draw(r,file)
+        check_pdf(file,r,"RNAplots")
+        # 只改预期着色次序，保持图例文字匹配，防止把相邻臂的颜色误当作目标臂。
+        from check_plots import colours, decode, ET
+        page = ET.fromstring(decode(file,"txtwrite","-dTextFormat=0","-r144"))
+        chars = list(page.iter("char"))[-len(seq):]
+        pixels = decode(file,"ppmraw","-r144")[-1584*1584*3:]
+        with self.assertRaisesRegex(ValueError,"着色"):
+            colours(replace(r,m=r.ms,ms=r.m),chars,pixels,1584)
 
     def test_order_ties_and_colour(self):
         inputs(self.root)

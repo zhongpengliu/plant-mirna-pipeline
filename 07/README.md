@@ -1,8 +1,31 @@
 # 07　植物 miRNA 候选序列定量
 
+[作业与资源](../docs/jobs.md#07-非冗余定量与交付) · [输入输出清单](../docs/inputs-outputs.md) · [Pixi 配置](pixi.toml) · [版本锁定](pixi.lock)
+
+| 开始和交付 | 在 `07/` 目录操作 |
+|---|---|
+| 初次安装 | `pixi install --locked` |
+| 输入 | 以 05b 与 06c 交付的序列、位置和双臂证据建立目录。参考模式还需 05a 面板与范围表。逐库丰度只取 03c 原始计数。 |
+| 验收 | `07c/report.html` 展示总目录。交给 08a 的三份表是 `07a/mirna_sequences.tsv`、`07b/counts.tsv`、`07c/summary.tsv`。可选 07d 只增加重复注释，不能用 RPM 或全目录矩阵替换原始输入。 |
+
 **一条完整序列在每个样本只有一个整数读数。** 相同序列可以有多套前体、多个臂别或多个基因组位置。用一张表达矩阵和一张独立的位点关系表保存这些信息。成熟体丰度不能直接换算为各个 MIRNA 基因的转录量。
 
 ## 运行
+
+### 总目录和双臂子集
+
+| 输出 | 统计单位与用途 |
+|---|---|
+| `07a/reference_scope.tsv` | 启用参考分支时输出，按学名、来源列出纳入选择和登记数。范围与 05a 不符则停止 |
+| `07c/boundary.tsv` | 每条关联直接邻居的完整序列一行。列出本序列关联的模型、其中参与有效竞争的模型及链式冲突组 |
+| `07a/sequence_evidence.tsv` | 全长序列一行。双臂序列与范围内本物种成熟体取并集，列出来源、角色、位置等级、其他 ncRNA、重复证据和验证状态 |
+| `07b/counts_all.tsv`、`07b/rpm_all.tsv` | 总目录的逐库整数及描述性 RPM，分母为当库 Clean 总数。未检出值为 0 |
+| `07a/mirna_sequences.tsv`、`07b/counts.tsv`、`07b/rpm.tsv` | 已建立关联双臂的 S1–S3 子集。按 ID 投影，沿用既有交接 |
+| `07c/summary_all.tsv` | 每库 `all_catalog = duplex_catalog + sequence_only`。已知成熟体计数 `known_mature_inclusive` 与双臂目录可重叠，不能相加 |
+
+参考模式下，07a 需要 05a 的面板、范围及登记明细。未选亚种或未选数据库的成熟体若经其他途径进入目录，且没有匹配所选范围的成熟体或星链，标为 `outside_scope_mature`。此标签只解释匹配来源。06 全植物同源查询仍使用完整植物库。`reference_match` 和 `reference_role` 按本物种成熟体和星链分别标明。参考名称和论文名称可能不同。两类角色同时命中保留 `mature_and_star`，不能由此断定哪一臂装载 AGO。`origin` 统计与该序列关联的候选来源，both 可来自不同双臂。是否为同一位置需回查 `mirna_loci.tsv` 和 06c。
+
+只有本物种成熟体记录、无任何关联双臂的完整序列获得 K 编号，`sequence_grade=NA`，`validation_status=NOT_SCORED`，可按 `reference_outcomes` 追查原因。缺失参考分支时标记 `not_assessed`。缺文件、冲突、重复 ID、计数不一致和结构 Fail 分别处理。原始分级和参考信息各自独立，K 序列不自动进入 08–09。
 
 在 Linux x86-64 的 `07/` 目录中运行 `pixi install --locked`，用 `pixi run --as-is python -B -m unittest -v` 检查小数据测试。只依赖 Python 3.12 标准库。Slurm 分区与资源按集群配置调整。无 Slurm 时可在本目录用 bash 单独执行相应文件。
 
@@ -10,14 +33,26 @@
 
 | 阶段 | 命令 | 主要输入 | 完成后查看 |
 |---|---|---|---|
-| 07a　序列与位点分级 | `sbatch 07a.slurm` | 05b 序列，06b 窗口，06c 双臂与同源表 | `07a/mirna_sequences.tsv`、`mirna_loci.tsv`、`mirna.fa` |
-| 07b　逐样本精确计数 | `sbatch 07b.slurm` | 07a 序列，02 放行表，03c 全量计数及汇总，06a 文库表 | `07b/counts.tsv` 原始整数，`rpm.tsv` 描述性丰度 |
-| 07c　核验与展示 | `sbatch 07c.slurm` | 07a、07b 和 05b、06b 逐条证据 | `07c/summary.tsv`、`07c/report.html`，另看 `logs/` 对应的作业日志 |
+| 07a　序列与位点分级 | `sbatch 07a.slurm` | 05a 可选参考表，05b 序列，06b 窗口，06c 双臂与同源表 | `07a/sequence_evidence.tsv`、`mirna_sequences.tsv`、`mirna_loci.tsv`、`mirna.fa` |
+| 07b　逐样本精确计数 | `sbatch 07b.slurm` | 07a 序列，02 放行表，03c 全量计数及汇总，06a 文库表 | 总目录 `07b/counts_all.tsv`、`rpm_all.tsv`，双臂子集 `counts.tsv`、`rpm.tsv` |
+| 07c　核验与展示 | `sbatch 07c.slurm` | 07a、07b 和 05、06 的逐条证据 | `07c/summary_all.tsv`、`summary.tsv`、`boundary.tsv`、`report.html`，另看 `logs/` 对应的作业日志 |
 | 07d　重复家族注释，可选 | `sbatch 07d.slurm` | 03a 参考和可选重复文件、05b、06c、07a | `07d/report.html` 与 `07d/duplex.tsv` |
 
-07a 以唯一的 `mirscore_id` 关联评分窗口。未做反向顺序核查时，`mirna_loci.tsv` 的 `order_sensitive` 为 NA。已有 `06/order_check/` 时，必须提供与正式 06 一致且标记为 0 或 1 的 `duplex.tsv`。07c 逐窗核对文库 ID、分组和两臂计数。重复窗口、分组矛盾或残缺对照均停止。顺序敏感标记只用于解释。
+07a 以唯一的 `mirscore_id` 关联评分窗口。未做反向顺序核查时，`mirna_loci.tsv` 的 `order_sensitive` 为 NA。已有 `06/order_check/` 时，必须提供与正式 06 一致且标记为 0 或 1 的 `duplex.tsv`。07c 逐窗核对文库 ID、分组和两臂计数。重复窗口、分组矛盾或残缺对照均停止。顺序敏感标记只用于解释。07c 再次核对 06 的可选证据。未运行参考、顺序对照或重复注释时，对应的筛选项标为“未评估”并禁用。已评估且没有命中的情况才显示零条。
 
 **交给 [08](../08/README.md) 的三张表**　`07a/mirna_sequences.tsv` 给出 `sequence_id` 和 `sequence_grade`，`07b/counts.tsv` 给出该 ID 的逐库整数，`07c/summary.tsv` 按 `sample` 提供分组和 Clean 总数。矩阵每行之和应等于目录中的 `clean_total`。RPM 只用于描述。若提供 07d，保留与当批序列对应的 `07d/arms.tsv`。另将完整 `07a/mirna_sequences.tsv` 留给 [09a](../09/README.md)，预测范围包含已检出但未进入差异检验的 S1 与 S2。
+
+## 06c 边界证据交接
+
+07a 使用 v2.15.1 起的 06c 边界字段。核对 `candidate_ids`、`replicated_ids`、各自数量、通过数、未评分数和优先编号。缺少字段时在新目录重做 06c，保留原评分和定量结果。可选顺序核查若已启用，也须与本次 06c 配套。
+
+07c 逐臂与 06c 核对后按完整序列筛选，三个筛选条件可以重叠。
+
+- **有直接邻居**。任一关联模型的 `candidate_count > 1`。该计数含自身，也包含未通过的邻居。跨暂定位点的直接关系同样计入。
+- **有有效竞争**。本模型属于 `replicated_ids`，同一邻域内至少两套模型有效，且 `unscored_count = 0`。只有邻居有效时，本模型不算参与竞争。
+- **关联链式冲突组**。至少一个关联模型带有 `conflict_id`。可搜索该编号追溯。若 A 与 B 相邻、B 与 C 相邻，A 与 C 不一定相邻。不能借证据不足的 B 让 A、C 彼此降级。
+
+`mirna_loci.tsv` 逐臂保留上述列以及 `conflict_id` 和 `guide_difference`，含义见 [06c 边界裁决](../06/README.md#06c-边界裁决)。相同序列跨位点取单套模型能够独立提供的最高等级。位置受限的记录可支持序列等级，不能据此认定具体位点。边界未决时完整序列仍按原方法计数。
 
 ## 计数范围
 

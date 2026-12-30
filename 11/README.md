@@ -1,6 +1,14 @@
 # 11　靶基因功能、优先级与网络
 
-在 11 目录运行 `pixi install --locked`。依赖 Python 3.12 和 SciPy。用 `pixi run --as-is python -B -m unittest -v` 检查跨组、跨等级误配和超几何检验的校正分母。
+[作业与资源](../docs/jobs.md#11-功能与网络) · [输入输出清单](../docs/inputs-outputs.md) · [Pixi 配置](pixi.toml) · [版本锁定](pixi.lock)
+
+| 开始和交付 | 在 `11/` 目录操作 |
+|---|---|
+| 初次安装 | `pixi install --locked` |
+| 输入 | 需要同版基因与条目映射、08a 组别与方向、09 的目标关系和 10e 逐库证据。可选 mRNA 证据须与材料和设计匹配。 |
+| 验收 | 核对 `11b/sets.tsv` 的背景和前景，以及 `11c/validation_priority.tsv` 的比较、序列和基因。无适用库记 NA，已评估无支持记 E0。将各比较明细一并交付 12。 |
+
+依赖 Python 3.12 和 SciPy。用 `pixi run --as-is python -B -m unittest -v` 检查跨组、跨等级误配和超几何检验的校正分母。
 
 ## 输入与运行
 

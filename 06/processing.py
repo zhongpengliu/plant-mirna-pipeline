@@ -10,6 +10,11 @@ SCORES = Path("06a/mirscore")
 SIDES = ("5p", "3p")
 
 
+def invalid_structure(score):
+    """解析分号分隔的完整标记。只接受官方结构失败，不能用相似文字跳过计数。"""
+    return "Hairpin structure invalid" in score["flags"].split(";")
+
+
 def bounds(row, side):
     return int(row[side+"_start"]), int(row[side+"_end"])
 
@@ -136,9 +141,11 @@ def processing(windows, libraries, duplexes, sequences):
             sample = info["sample"]
             r = by_lib.pop((key, lib), None)
             c = ends(hits[key, lib], arms)
+            if r and invalid_structure(score):
+                raise ValueError((key, lib, "无效结构却有官方逐库计数"))
             if r:
                 check_counts(r, c)
-            elif score["result"] != "Fail" or "Hairpin structure invalid" not in score["flags"]:
+            elif score["result"] != "Fail" or not invalid_structure(score):
                 raise ValueError((key, lib, "无逐库数据"))
             # 每一条完全同序 read 必须完整命中该前体。按窗口单独对账，不能跨窗口相加。
             for arm in SIDES:

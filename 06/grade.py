@@ -1,9 +1,10 @@
-"""06c 先在相同双臂内选一个窗口，再判断同一位点的边界，最后分级。"""
+"""06c 先为每套双臂选择代表窗口，再按 05b 的直接相邻关系裁决并分级。"""
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from boundaries import decision, neighborhoods
 from homology import annotate
-from processing import SIDES
+from processing import SIDES, qualifies
 from tables import indexed, table, write
 
 
@@ -87,26 +88,27 @@ def summarize_pair(d, windows, by_window, local, seqs, homology):
                 te=te, has24=int(24 in lengths), te24=int(te == "both_full" and 24 in lengths))
 
 
-def resolve(rows):
-    # P1 可跨相邻边界共享。只有同一窗口、同库双臂全长证据复现才可区分。
-    passed = [r for r in rows if r["result"] == "Pass"]
-    if not passed:
-        return ("not_scored" if all(r["result"] == "NOT_SCORED" for r in rows) else "none_pass"), ""
-    if len(rows) == 1:
-        return "single", passed[0]["duplex_id"]
-    if any(r["result"] == "NOT_SCORED" for r in rows):
-        return "incomplete", ""
-    if len(passed) == 1:
-        return "one_pass", passed[0]["duplex_id"]
-    repeat = [r for r in passed if r["exact_n"] >= (4 if r["long_review"] else 2)]
-    if len(repeat) == 1:
-        return "one_replicated", repeat[0]["duplex_id"]
-    if not repeat:
-        return "unresolved", ""
-    end = "_start" if rows[0]["strand"] == "+" else "_end"
-    if any(len({r[s+end] for r in repeat}) > 1 for s in SIDES):
-        return "multiple_5prime", ""
-    return "multiple_3prime", ""
+def check_window(w, rows, d):
+    """只校验 06b 交接，不重新选择或合并文库。"""
+    name = w["mirscore_id"]
+    if w["result"] not in ("Pass", "Fail") or any(
+            w[k] != d[k] for k in ("chrom", "strand", "locus_id", "5p_id", "3p_id")):
+        raise ValueError((name, "评分状态或双臂归属错误"))
+    strict, exact = set(), set()
+    for r in rows:
+        a, b, x, y, total = (int(r[k]) for k in ("near_5p", "near_3p", "exact_5p", "exact_3p", "all_reads"))
+        good = qualifies(a, b, total)
+        if (not (0 <= x <= a and 0 <= y <= b and a+b <= total)
+                or r["strict"] != str(int(good)) or r["exact_both"] != str(int(x > 0 and y > 0))):
+            raise ValueError((name, r["sample"], "06b 加工判定与读数不符"))
+        if good:
+            strict.add(r["sample"])
+            if x and y:
+                exact.add(r["sample"])
+    for field, samples in (("strict", strict), ("exact", exact)):
+        listed = w[field+"_samples"].split(",") if w[field+"_samples"] else []
+        if len(samples) != int(w[field+"_n"]) or samples != set(listed) or len(listed) != len(samples):
+            raise ValueError((name, field, "06b 复现库数或样本名不符"))
 
 
 def grade(r):
@@ -133,21 +135,22 @@ def grade(r):
         reasons.append("window_sensitive")
     if r["anchored_n"] < n:
         reasons.append("local_support_limited" if r["placed_n"] < n else "unique_or_strand_limited")
-    if r["preferred"] != r["duplex_id"] or r["conflict_id"]:
+    # 05b 的冲突编号只保留来源。唯一通过但复现不足已在 exact_pair_limited 记录。
+    if r["preferred"] != r["duplex_id"] and r["boundary"] != "insufficient_replication":
         reasons.append("boundary_not_resolved")
     if r["5p_nc"] or r["3p_nc"]:
         reasons.append("other_ncRNA")
     return ("Tier2", ",".join(reasons)) if reasons else ("Tier1", "replicated_local_pair")
 
 
-def call_locus(rows, conflict=""):
-    status, preferred = resolve(rows)
+def call_locus(rows, conflict, neighbors, by_id):
+    call = decision(rows, neighbors, by_id)
     for r in rows:
-        r.update(boundary=status, preferred=preferred, conflict_id=conflict)
+        r.update(**call, conflict_id=conflict)
         r["tier"], r["reasons"] = grade(r)
     return dict(locus_id=rows[0]["locus_id"], chrom=rows[0]["chrom"], strand=rows[0]["strand"],
                 pairs=len(rows), pass_pairs=sum(r["result"] == "Pass" for r in rows),
-                duplexes=",".join(r["duplex_id"] for r in rows), boundary=status, preferred=preferred,
+                duplexes=",".join(sorted(r["duplex_id"] for r in rows)), **call,
                 tier=min((r["tier"] for r in rows), key=("Tier1","Tier2","Tier3","NOT_SCORED").index),
                 conflict_id=conflict)
 
@@ -176,29 +179,37 @@ def main():
             if (r["group"] != samples[r["sample"]]["group"] or
                     any(r[c] != windows[key][c] for c in ("duplex_id", "locus_id"))):
                 raise ValueError((key, r["sample"], "06b 文库分组或窗口归属错误"))
+        check_window(windows[key], rows, pairs[windows[key]["duplex_id"]])
     for key, rows in local.items():
         if any(r[c] != pairs[key][c] for r in rows for c in ("locus_id", "chrom", "strand")):
             raise ValueError((key, "06b 定位证据与 05b 不符"))
     by_pair = grouped(windows.values(), "duplex_id")
-    skipped = {r["duplex_id"] for r in table("../05/05c/not_exported.tsv")}
+    skipped = set()
+    for r in table("../05/05c/not_exported.tsv"):
+        key = r["duplex_id"]
+        if not r["reason"] or any(r[c] != pairs[key][c] for c in ("locus_id", "chrom", "strand")):
+            raise ValueError((key, "未导出记录与 05b 不符"))
+        skipped.add(key)
     if set(by_pair) | skipped != pairs.keys():
         raise ValueError("有候选尚未核对")
+    neighbors = neighborhoods(pairs, loci, "../05/05b/relations.tsv")
     homology = annotate(seqs)
     result = [summarize_pair(d, by_pair[key], evidence, local[key], seqs, homology)
               for key, d in pairs.items()]
     by_locus = grouped(result, "locus_id")
-    if by_locus.keys() != loci.keys():
-        raise ValueError("05b 位点表不一致")
-    summary = [call_locus(by_locus[key], r["conflict_id"]) for key, r in loci.items()]
+    by_id = {r["duplex_id"]: r for r in result}
+    summary = [call_locus(by_locus[key], r["conflict_id"], neighbors, by_id) for key, r in loci.items()]
     out.mkdir()
     fields = list(result[0])
     write(out/"duplex.tsv", result)
     write(out/"loci.tsv", summary)
     write(out/"homology.tsv", list(homology.values()))
-    write(out/"boundaries.tsv", [r for r in result if len(by_locus[r["locus_id"]]) > 1], fields)
+    adjacent = [r for r in result if r["candidate_count"] > 1]
+    write(out/"boundaries.tsv", adjacent, fields)
     write(out/"te24.tsv", [r for r in result if r["te24"]], fields)
     print("双臂", len(result), Counter(r["tier"] for r in result))
     print("位点", len(summary), Counter(r["tier"] for r in summary))
+    print("有直接邻居的双臂", len(adjacent), "链式冲突组", len({r["conflict_id"] for r in adjacent if r["conflict_id"]}))
     print("06c 结束。请看 duplex.tsv、loci.tsv、boundaries.tsv 和 te24.tsv。")
 
 

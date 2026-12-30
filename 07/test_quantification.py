@@ -85,11 +85,15 @@ def mini_project():
         valid = guide=="rA"
         start = 30 if locus=="z" else 130
         d = dict(duplex_id=key,locus_id=locus,chrom="scaffold-11",strand="-",tier="Tier2",
+             duplex_tools="miRador",duplex_tool_count=1,
              reasons="local_support_limited" if valid else "boundary_not_resolved",
              result="Pass",flags="",representative=key,preferred="dd" if locus=="z" else "ff",
-             boundary="single" if locus=="y" else "one_replicated",dominant="5p",strict_n=2,exact_n=2,
+             boundary="single" if locus=="y" else "one_replicated",dominant="5p",strict_n=2,exact_n=2 if valid else 1,
+             conflict_id="",guide_difference="",candidate_count=1 if locus=="y" else 2,
+             pass_count=1 if locus=="y" else 2,replicated_count=1,unscored_count=0,
+             candidate_ids="ff" if locus=="y" else "dd,hh",replicated_ids="ff" if locus=="y" else "dd",
              placed_n=0,anchored_n=0,anchored_samples="",median_p0=80,median_p1=90,te="not_assessed",
-             te24=0,long_review=0,submitted=1,stable=1,guide_id=guide,wins_5p=2,wins_3p=0)
+             te24=0,long_review=0,submitted=1,stable=int(valid),guide_id=guide,wins_5p=2 if valid else 1,wins_3p=0)
         for arm,sid,pos in (("5p",guide,start+80),("3p","rC",start)):
             d.update({arm+"_id":sid,arm+"_seq":refs[sid],arm+"_reads":sum(values[refs[sid]]),
                       arm+"_start":pos,arm+"_end":pos+len(refs[sid])-1})
@@ -114,6 +118,25 @@ def mini_project():
 
 
 class SmallProject(unittest.TestCase):
+    def test_conflict_handoff(self):
+        with TemporaryDirectory() as tmp, contextlib.chdir(tmp):
+            Path("07").mkdir()
+            with contextlib.chdir("07"):
+                mini_project()
+                pairs = indexed("../06/06c/duplex.tsv", "duplex_id")
+                d = pairs["dd"]
+                catalog.check_boundary(d, pairs)
+                for field, bad in (("preferred","hh"), ("replicated_count","2"), ("pass_count","0"),
+                                   ("candidate_ids","hh,hh"), ("candidate_ids","dd,missing")):
+                    with self.subTest(field=field), self.assertRaises(ValueError):
+                        catalog.check_boundary(dict(d, **{field:bad}), pairs)
+                for changed in (dict(candidate_ids="hh"),dict(locus_id="other"),dict(conflict_id="new")):
+                    with self.assertRaises(ValueError):
+                        catalog.check_boundary(d,dict(pairs,hh=dict(pairs["hh"],**changed)))
+                pairs["hh"]["exact_n"] = "2"
+                with self.assertRaises(ValueError):
+                    catalog.check_boundary(d, pairs)
+
     def test_optional_order(self):
         pair = {"d": dict(duplex_id="d", result="Pass")}
         with TemporaryDirectory() as tmp, contextlib.chdir(tmp):
@@ -155,6 +178,32 @@ class SmallProject(unittest.TestCase):
                     audit.check_cells(quantify.libraries()[0],f,x,indexed("07b/rpm.tsv","sequence_id"),
                                       indexed("../05/05b/sequences.tsv","sequence_id"))
 
+    def test_untested_is_not_zero(self):
+        with TemporaryDirectory() as tmp, contextlib.chdir(tmp), contextlib.redirect_stdout(io.StringIO()):
+            Path("07").mkdir()
+            with contextlib.chdir("07"):
+                mini_project()
+                catalog.main()
+                quantify.main()
+                path = Path("07a/mirna_loci.tsv")
+                path.write_text(path.read_text().replace("\tNA\tdd\t","\t0\tdd\t",1))
+                with self.assertRaisesRegex(ValueError,"可选顺序对照"):
+                    audit.main()
+                self.assertFalse(Path("07c/report.html").exists())
+
+    def test_altered_edge_table_blocks_report(self):
+        with TemporaryDirectory() as tmp, contextlib.chdir(tmp), contextlib.redirect_stdout(io.StringIO()):
+            Path("07").mkdir()
+            with contextlib.chdir("07"):
+                mini_project()
+                catalog.main()
+                quantify.main()
+                path = Path("07a/mirna_loci.tsv")
+                path.write_text(path.read_text().replace("dd,hh","dd"))
+                with self.assertRaises(ValueError):
+                    audit.main()
+                self.assertFalse(Path("07c/report.html").exists())
+
     def test_zero_coverage_kept_as_zero(self):
         with TemporaryDirectory() as tmp:
             path = Path(tmp)/"data"
@@ -176,6 +225,12 @@ class SmallProject(unittest.TestCase):
                 with open("07a/mirna_sequences.tsv","a") as f:
                     row = dict(features["rA"],sequence_id="rc",sequence=rc,
                                sequence_grade="S3",detection="NOT_DETECTED",clean_total="0",detected_libraries="0")
+                    print(*row.values(),sep="\t",file=f)
+                extended = indexed("07a/sequence_evidence.tsv","sequence_id")
+                with open("07a/sequence_evidence.tsv","a") as f:
+                    row = dict(extended["rA"],sequence_id="rc",sequence=rc,sequence_grade="S3",
+                               detection="NOT_DETECTED",clean_total="0",detected_libraries="0",
+                               validation_status="Fail",all_results="Fail")
                     print(*row.values(),sep="\t",file=f)
                 quantify.main()
                 counts = indexed("07b/counts.tsv","sequence_id")

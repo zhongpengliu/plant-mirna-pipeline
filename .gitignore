@@ -55,6 +55,7 @@
 !/04/compat/
 !/04/compat/*.patch
 !/04/compat/*.py
+!/04/compat/*.awk
 !/06/optional/
 !/06/optional/order.slurm
 !/07/*.html.in

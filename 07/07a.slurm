@@ -5,5 +5,5 @@
 #SBATCH --time=00:15:00
 #SBATCH --output=logs/07a.%j.log
 set -euo pipefail
-# 05b 序列、06 双臂与窗口 → 07a 序列表、关系表、FASTA。检查 S/L 等级。
+# 05a 参考、05b 序列与 06 证据 → 07a/sequence_evidence.tsv。检查分级及无双臂原因。
 pixi run --as-is python -B -u catalog.py

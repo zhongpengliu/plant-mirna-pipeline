@@ -1,16 +1,30 @@
 # 08　植物 miRNA 序列差异表达
 
+[作业与资源](../docs/jobs.md#08-表达检验和稳定性) · [输入输出清单](../docs/inputs-outputs.md) · [Pixi 配置](pixi.toml) · [版本锁定](pixi.lock)
+
+| 开始和交付 | 在 `08/` 目录操作 |
+|---|---|
+| 初次安装 | `pixi install --locked` |
+| 输入 | 核对 07 的双臂序列表、整数矩阵和分层汇总。预先指定可比组及方向。若运行 07d，还需同批 `../07/07a/mirna_loci.tsv`。 |
+| 验收 | 09a 使用 `08a/eligibility.tsv`，09d 读取 `08c/all.tsv`。评估 P1 还需要 08d、两项 08f 与 `normalization/stability.tsv`。参照或重复不足时记录未评估。 |
+
 适合每组至少两个独立生物学文库的单因素设计。所有组在每个序列等级中共同拟合。同一成熟体无论多少位点只检验一次。技术重复先在上游合并。配对、区组、批次、多因素和连续变量要按实验设计另建模型。
 
 ## 安装和运行
 
-在 Linux x86-64 的 `08/` 目录中使用本模块的 Pixi 锁文件。先执行 `pixi install --locked`。若默认跳过 Bioconda 的安装步骤，检查 `.pixi/envs/default/bin/.bioconductor-genomeinfodbdata-post-link.sh`。当 R 提示缺少 GenomeInfoDbData 且脚本所列版本为 1.2.13，可在本目录单独补装这个数据包。
+先在本目录验证 R 包实际可用。锁文件检查成功后，Bioconda 的数据包仍可能需要单独补装。
+
+```bash
+pixi run --as-is Rscript --vanilla -e 'library(DESeq2); library(apeglm); library(ggplot2); library(pheatmap); packageVersion("GenomeInfoDbData")'
+```
+
+若 Pixi 跳过 Bioconda 的安装后脚本，检查 `.pixi/envs/default/bin/.bioconductor-genomeinfodbdata-post-link.sh`。当 R 提示缺少 GenomeInfoDbData 且脚本所列版本为 1.2.13，可在本目录单独补装这个数据包。
 
 ```bash
 pixi run --as-is env PREFIX="$PWD/.pixi/envs/default" installBiocDataPackage.sh genomeinfodbdata-1.2.13
 ```
 
-安装时需要网络或本地包缓存。用 `pixi run --as-is Rscript --vanilla test_model.R` 检查小型模拟数据。正式分析前按集群调整分区和资源。每次只提交一步，查看对应日志后独立提交下一步。在无 Slurm 环境下，可在同一目录把下列 `sbatch` 换为 `bash`。已有输出目录会阻止重复写入，重做请使用新目录。
+补装使用网络或本地缓存，完成后重试上面的加载检查。用 `pixi run --as-is Rscript --vanilla test_model.R` 检查小型模拟数据。正式分析前按集群调整分区和资源。每次只提交一步，查看对应日志后独立提交下一步。在无 Slurm 环境下，可在同一目录把下列 `sbatch` 换为 `bash`。已有输出目录会阻止重复写入，重做请使用新目录。
 
 | 步骤 | 单独提交 | 完成后查看 |
 |---|---|---|

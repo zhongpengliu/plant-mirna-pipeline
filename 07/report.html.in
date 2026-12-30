@@ -9,7 +9,7 @@ small,.muted,summary{font-size:13px;color:var(--muted)}.kicker{color:var(--teal)
 .flex,.tools,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.flex{justify-content:space-between}section,dialog{border:1px solid var(--line);background:white;border-radius:13px;padding:20px;margin-top:18px}
 #totals{display:grid;grid-template-columns:repeat(4,1fr);padding:17px 0}#totals div{padding:0 22px;border-left:1px solid var(--line)}#totals div:first-child{border:none}strong{font-size:25px;display:block;font-weight:660;letter-spacing:-.03em}
 button,input,select{font:inherit;border:1px solid #c1d2ce;background:white;color:var(--ink);border-radius:7px;padding:7px 11px;font-size:14px}
-input{flex:1;min-width:210px}button,summary,select{cursor:pointer}button:disabled{opacity:.45;cursor:default}button:hover:not(:disabled),button.on{color:white;background:var(--teal);border-color:var(--teal)}
+input{flex:1;min-width:min(210px,100%)}select{max-width:100%}#scope{margin-top:10px}#scope .wrap{margin-top:8px}.notice{margin:8px 0;padding:9px 12px;border-left:3px solid var(--teal);background:var(--light)}button,summary,select{cursor:pointer}button:disabled{opacity:.45;cursor:default}button:hover:not(:disabled),button.on{color:white;background:var(--teal);border-color:var(--teal)}
 .tools{margin:12px 0}a{color:#006653;font-weight:600;text-decoration:underline;text-underline-offset:3px}nav{font-size:13px;gap:15px}
 .wrap{overflow:auto}table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:13px}
 td,th{padding:9px 10px;border-bottom:1px solid #e4ebe8;text-align:left}th{color:var(--muted);background:var(--light);font-weight:620}td.num,th.num{text-align:right}
@@ -25,19 +25,21 @@ details p{margin-top:8px}#detail p{overflow-wrap:anywhere}#found{margin-bottom:8
 <main>
 <div class="kicker">PLANT SMALL RNA　/　07</div>
 <div class="flex"><h1>miRNA 候选序列定量</h1>
-<nav><a href="../07a/mirna_sequences.tsv">序列分级</a><a href="../07a/mirna_loci.tsv">位点证据</a><a href="../07b/counts.tsv">整数计数</a><a href="../07b/rpm.tsv">RPM</a></nav></div>
+<nav><a href="../07a/sequence_evidence.tsv">全目录证据</a><a href="../07b/counts_all.tsv">总矩阵</a><a href="../07a/mirna_sequences.tsv">双臂分级</a><a href="../07a/mirna_loci.tsv">位点证据</a><a href="boundary.tsv">边界清单</a><a href="../07b/counts.tsv">双臂计数</a><a href="../07b/rpm.tsv">双臂 RPM</a></nav></div>
 <p class="muted" id="intro"></p><section id="totals"></section>
-<section><div class="flex"><h2>各样本占 Clean reads 的比例</h2><span class="muted"><span class="pill S1">S1 核心</span>　<span class="pill S2">S2 候选</span>　<span class="pill">S3 证据不足</span></span></div>
+<details id="scope"><summary>参考学名与数据库范围</summary><div id="scopeList"></div></details>
+<section><div class="flex"><h2>双臂目录占各样本 Clean reads 的比例</h2><span class="muted"><span class="pill S1">S1 核心</span>　<span class="pill S2">S2 候选</span>　<span class="pill">S3 证据不足</span></span></div>
 <div class="bars" id="bars"></div><p class="muted" id="barCaption"></p></section>
 <section><div class="flex"><h2>查找一条序列</h2><small>选择序列编号查看逐样本表达、边界与候选位置</small></div>
-<div class="tools"><input id="q" aria-label="搜索序列或编号" placeholder="序列、家族、序列号、双臂或位点编号">
-<select id="grade" aria-label="序列证据"><option value="">所有等级</option><option>S1</option><option>S2</option><option>S3</option></select>
-<select id="focus" aria-label="筛选候选"><option value="">全部序列</option><option value="limited">仅定位受限的优势臂</option><option value="added">无 Tier1 优势臂支持的 S1</option><option value="multi">多个臂坐标</option><option value="pre">多个前体区间</option><option value="edge">存在边界分歧</option><option value="te">双臂全 TE 且含 24 nt</option><option value="order">评分顺序敏感</option><option value="absent">本批未检出</option></select>
+<div class="tools"><input id="q" aria-label="搜索序列或编号" placeholder="序列、学名、家族、双臂、位点或冲突组">
+<select id="grade" aria-label="序列证据"><option value="">所有等级</option><option>S1</option><option>S2</option><option>S3</option><option>NA</option></select>
+<select id="focus" aria-label="筛选候选"><option value="">全部序列</option><option value="known">所选参考成熟体精确匹配</option><option value="ref">仅参考提名双臂</option><option value="same">两路径共同提名</option><option value="conflict">成熟体与星链并存</option><option value="na">无双臂的参考序列</option><option value="limited">仅定位受限的优势臂</option><option value="added">无 Tier1 优势臂支持的 S1</option><option value="multi">多个臂坐标</option><option value="pre">多个前体区间</option><option value="edge">边界有直接邻居</option><option value="active">边界有有效竞争</option><option value="chain">关联链式冲突组</option><option value="te">双臂全覆盖重复区间且含 24 nt</option><option value="order">评分顺序敏感</option><option value="absent">本批未检出</option></select>
 <select id="sort" aria-label="排序"><option value="reads">读数从高到低</option><option value="id">序列编号</option><option value="grade">等级优先</option></select><button id="clear">清除</button></div>
-<div id="found" class="muted"></div><div class="wrap" id="grid"></div>
+<p class="muted notice" id="hint" hidden></p><div id="found" class="muted"></div><div class="wrap" id="grid"></div>
 <div class="flex pager"><small>各类筛选会重叠。所有计数仅按完整序列保留一份。</small><div class="tools"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div></div>
 <details><summary>如何解读序列与定位证据</summary>
-<p>S1 有同一套双臂的常规核心优势产物证据，S2 的至少一个关联组合通过了 miRScore，S3 尚无通过的组合。候选集合包括两条臂。单独的高丰度或数据库同源命中不能证明身份。</p>
+<p>S1 有同一套双臂的常规核心优势产物证据，S2 的至少一个关联组合通过了 miRScore，S3 尚无通过的组合。NA 只有参考注释，保留计数但没有可用双臂。候选集合包括两条臂。单独的高丰度或数据库同源命中不能证明身份。</p>
+<p>直接邻居要求同染色体、同链且双臂四个端点差异均不超过 1 nt。每个模型只比较自身及直接邻居，同一冲突组内的远端不会自动成为竞争者。有效竞争还要求本模型和至少一个直接邻居均通过评分、精确复现且比较范围没有未评分模型。</p>
 <p>L1 有重复定位锚点和链向支持，L2 的双臂在前体中精确复现、来源仍有歧义，L3 缺少足够重复支持。L 等级独立于前体结构判定，不能用于按位置分摊计数。基因组位置为完整序列匹配数，臂坐标为预测器提名的不同位置，同一条臂可能关联多个前体。</p>
 </details></section>
 </main><dialog id="dialog"><div class="flex top"><b id="title"></b><button id="close">关闭</button></div><div id="detail"></div></dialog>
@@ -46,24 +48,46 @@ details p{margin-top:8px}#detail p{overflow-wrap:anywhere}#found{margin-bottom:8
 "use strict";
 const el=id=>document.getElementById(id), data=JSON.parse(el("records").textContent), {rows,summary}=data;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
-const n=v=>v===""||v==null?"—":Number(v).toLocaleString("en-US"),sum=(arr,k)=>arr.reduce((a,r)=>a+Number(r[k]),0);
+const n=v=>v==="NA"?"未评估":v===""||v==null?"—":Number(v).toLocaleString("en-US"),sum=(arr,k)=>arr.reduce((a,r)=>a+Number(r[k]),0);
 const tag=v=>'<span class="pill '+esc(v)+'">'+esc(v)+'</span>',num=v=>'<td class="num">'+n(v)+'</td>';
 const tab=(head,body)=>'<table><thead><tr>'+head.map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr></thead><tbody>'+body+'</tbody></table>';
 const metric=(label,value)=>'<div><small>'+label+'</small><strong>'+n(value)+'</strong></div>';
 el('intro').textContent=summary.length+' 个独立文库 · '+n(sum(summary,'clean'))+' 条 Clean reads · 同向全长精确匹配 · 保留零计数';
-el('totals').innerHTML=metric('非冗余候选臂',rows.length)+metric('有精确读数',rows.filter(r=>Number(r.clean_total)).length)+metric('S1 核心序列',rows.filter(r=>r.sequence_grade==='S1').length)+metric('S1 精确 reads',sum(summary,'S1_reads'));
+el('totals').innerHTML=metric('非冗余总目录',rows.length)+metric('有精确读数',rows.filter(r=>Number(r.clean_total)).length)+metric('S1 核心序列',rows.filter(r=>r.sequence_grade==='S1').length)+metric('S1 精确 reads',sum(summary,'S1_reads'));
+const reasons={target:'目标学名',explicit_subspecies:'指定亚种',source_excluded:'未选数据库',subspecies_excluded:'未选亚种'};
+if(data.scope.length){
+  const scopeRows=data.scope.map(r=>'<tr><td>'+esc(r.taxon)+'</td><td>'+esc(r.source+' '+r.version)+'</td><td>'+esc(reasons[r.reason]||r.reason)+'</td>'+num(r.mature)+num(r.star)+num(r.hairpin)+'</tr>');
+  el('scopeList').innerHTML='<p class="muted">登记数按数据库原始角色计数，含不可测及重复登记。零条表示库内没有该学名的相应记录。未选记录不参与参考提名。</p><div class="wrap">'+tab(['学名','数据库','选择依据','成熟体','星链','前体'],scopeRows.join(''))+'</div>';
+}else el('scope').hidden=true;
 const maxPct=Math.max(1,Math.ceil(Math.max(...summary.map(r=>100*r.exact/r.clean))));
 el('bars').innerHTML=summary.map(r=>'<div><div class="flex"><span class="sname">'+esc(r.sample)+'</span><small>'+ (100*r.exact/r.clean).toFixed(2)+'%</small></div><div class="bar">'+['S1','S2','S3'].map(g=>'<i title="'+g+' · '+n(r[g+'_reads'])+'" style="width:'+10000*r[g+'_reads']/r.clean/maxPct+'%"></i>').join('')+'</div><small>核心 '+n(r.S1_reads)+'</small></div>').join('');
-el('barCaption').textContent='各条形使用同一刻度，上限为 Clean reads 的 '+maxPct+'%。百分比含所有候选臂，不代表已鉴定的 miRNA 比例。';
-const flags={limited:r=>r.local_only_guides,added:r=>r.local_only_guides&&!r.tier1_guides,
-  multi:r=>r.arm_site_count>1,pre:r=>r.precursor_count>1,edge:r=>r.boundary,te:r=>r.hits.some(h=>h.te24==='1'),
+el('barCaption').textContent='各条形使用同一刻度，上限为 Clean reads 的 '+maxPct+'%。图中只统计 S1–S3，顶部总目录另含 '+n(rows.filter(r=>r.sequence_grade==='NA').length)+' 条无可用双臂的参考成熟体。';
+const flags={known:r=>!!r.mature_sources,ref:r=>r.origin==='reference',same:r=>r.origin==='both',
+  conflict:r=>r.reference_role==='mature_and_star',na:r=>r.sequence_grade==='NA',limited:r=>r.local_only_guides,added:r=>r.local_only_guides&&!r.tier1_guides,
+  multi:r=>r.arm_site_count>1,pre:r=>r.precursor_count>1,edge:r=>r.boundary,active:r=>r.competing,chain:r=>r.chain,te:r=>r.hits.some(h=>h.te24==='1'),
   order:r=>r.order_sensitive,absent:r=>r.detection==='NOT_DETECTED'};
+// 可选分析未运行时，不将缺少证据展示为零条命中。
+function unavailable(key) {
+  const option=el('focus').querySelector('option[value="'+key+'"]');
+  option.disabled=true;
+  option.textContent+='（未评估）';
+}
+if(!data.scope.length)for(const key of ['known','ref','same','conflict','na'])unavailable(key);
+if(!rows.some(r=>r.hits.some(h=>h.te!=='not_assessed')))unavailable('te');
+if(!rows.some(r=>r.hits.some(h=>h.order_sensitive==='1'||h.order_sensitive==='0')))unavailable('order');
+const hints={
+  te:'两臂各自被重复区间完整覆盖，至少一臂为 24 nt。未分类重复区间也可命中。分类和家族见 07d。',
+  edge:'至少一套关联双臂有直接邻居。含跨暂定位点的链式关系，邻居可未通过评分。',
+  active:'本模型和至少一个直接邻居均通过评分并达到精确复现要求，且比较范围没有未评分模型。',
+  chain:'同一链式组可以跨多个暂定位点。打开详情查看直接邻居，组内远端不参与本模型的裁决。'
+};
 let page=0;
 const size=12;
 function draw(){
   const q=el('q').value.trim().toUpperCase(),g=el('grade').value,k=el('focus').value;
+  el("hint").hidden=!hints[k];el("hint").textContent=hints[k]||"";
   const matches=rows.filter(r=>(!k||flags[k](r))&&(!g||r.sequence_grade===g)&&(!q||
-    [r.sequence_id,r.sequence,r.loci,r.duplexes,r.families,r.reference_ids].join(' ').toUpperCase().includes(q)||
+    [r.sequence_id,r.sequence,r.loci,r.duplexes,r.families,r.reference_ids,r.reference_labels,r.reference_parents,r.mature_accessions,r.star_accessions,r.taxon,...r.hits.map(h=>h.conflict_id)].join(' ').toUpperCase().includes(q)||
     (/^[ACGTU]+$/.test(q)&&r.sequence.includes(q.replaceAll('U','T')))));
   if(el('sort').value==='reads')matches.sort((a,b)=>b.clean_total-a.clean_total);
   if(el('sort').value==='grade')matches.sort((a,b)=>a.sequence_grade.localeCompare(b.sequence_grade)||b.clean_total-a.clean_total);
@@ -76,13 +100,28 @@ function draw(){
 for(const x of ['q','grade','focus','sort'])el(x).oninput=()=>{page=0;draw()};
 el('prev').onclick=()=>{page--;draw()};el('next').onclick=()=>{page++;draw()};
 el('clear').onclick=()=>{for(const x of ['q','grade','focus'])el(x).value='';el('sort').value='reads';page=0;draw()};
+const decisions={
+  single:'单一模型',one_pass:'仅一套通过且复现',one_replicated:'多套通过，仅一套复现',
+  multiple_5prime:'多套复现，5′ 端不同',multiple_3prime:'多套复现，仅 3′ 端不同',
+  insufficient_replication:'复现不足',unresolved:'多套通过，均未充分复现',
+  neighbor_only:'仅邻居有效',none_pass:'无通过模型',not_scored:'均未评分',incomplete:'评分不完整'
+};
+const guideDiff={arm_uncertain:'优势臂不确定',arm_switch:'优势臂切换',guide_5prime:'优势臂 5′ 端不同',guide_3prime:'优势臂 3′ 端不同',star_only:'仅对侧臂变化'};
 const dialog=el('dialog');
 function detail(){
   const id=decodeURIComponent(location.hash.slice(1)),r=rows.find(x=>x.sequence_id===id);
   if(!r){dialog.close();return}
   el('title').textContent=r.sequence_id+'　·　'+r.length+' nt　·　'+n(r.clean_total)+' reads';
-  let body='<p>'+tag(r.sequence_grade)+'　<code>'+esc(r.sequence)+'</code></p><p>'+esc(r.families||'无家族标签')+' · '+esc(({identical:'全长同源完全一致',similar:'近似命中',no_match:'未命中参考'})[r.homology]||r.homology)+' · '+esc(r.arms)+' · '+n(r.detected_libraries)+' 个文库检出</p>';
-  body+='<p class="muted">'+n(r.precursor_count)+' 个原始前体区间 · '+n(r.arm_site_count)+' 个预测臂坐标 · '+(r.genome_loci==='NA'?'基因组匹配位置未评估':n(r.genome_loci)+' 个基因组精确位置')+'</p>';
+  let body='<p>'+tag(r.sequence_grade)+'　<code>'+esc(r.sequence)+'</code></p><p>'+esc(r.families||'无家族标签')+' · '+esc(({identical:'全长同源完全一致',similar:'近似命中',no_match:'未命中参考'})[r.homology]||r.homology)+' · '+esc(r.arms||'无双臂')+' · '+n(r.detected_libraries)+' 个文库检出</p>';
+  body+='<p class="muted">'+n(r.precursor_count)+' 个原始前体区间 · '+n(r.arm_site_count)+' 个候选臂坐标 · '+(r.genome_loci==='NA'?'基因组匹配位置未评估':n(r.genome_loci)+' 个基因组精确位置')+'</p>';
+  if(r.reference_role!=='not_assessed'){
+    if(r.taxon)body+='<p>参考记录或模型的学名　'+esc(r.taxon)+'</p>';
+    if(r.reference_match==='outside_scope_mature')body+='<p>完整序列与未选范围中的成熟体一致，仅作注释。</p>';
+    body+='<p>参考名称　'+esc(r.reference_labels||'无同物种标签')+'</p><p>成熟体　'+esc(r.mature_accessions||'—')+'　星链　'+esc(r.star_accessions||'—')+'</p>';
+    body+='<p>双臂预测软件　'+esc(r.prediction_tools||'无')+'　参考模型　'+esc(r.reference_models||'无')+'</p>';
+    body+='<p>参考建模记录　'+esc(r.reference_outcomes||'—')+'　评分　'+esc(r.validation_status)+'</p>';
+    if(r.sequence_grade==='NA')body+='<p>未建立可验证的双臂。本条只计入总矩阵。</p>';
+  }
   if(r.order_sensitive)body+='<p>miRScore 对提交顺序敏感　'+esc(r.order_sensitive)+'</p>';
   if(r.nc_types)body+='<p>其他 ncRNA 标签　'+esc(r.nc_types)+'</p>';
   if(r.local_only_guides)body+='<p>仅定位受限的优势臂来源　'+esc(r.local_only_guides)+'</p>';
@@ -90,6 +129,17 @@ function detail(){
   body+='<h2>各样本精确计数</h2><div class="wrap">'+tab(['样本','组别','原始计数','RPM','相对最高计数'],summary.map((s,i)=>'<tr><td>'+esc(s.sample)+'</td><td>'+esc(s.group)+'</td>'+num(r.counts[i])+'<td class="num">'+(r.counts[i]*1e6/s.clean).toFixed(3)+'</td><td><div class="bar"><i style="width:'+100*r.counts[i]/peak+'%"></i></div></td></tr>').join(''))+'</div>';
   body+='<h2>逐条臂与位点证据</h2><div class="wrap">'+tab(['双臂 / 位点','臂','位置','结构与读数','位点','臂证据','全长双臂库','定位锚点库','推荐边界','06 等级'],r.hits.map(h=>'<tr><td>'+esc(h.duplex_id+' / '+h.locus_id)+'</td><td>'+esc(h.arm)+'</td><td>'+esc(h.chrom+':'+h.start+'–'+h.end+' ('+h.strand+')')+'</td><td>'+esc(h.result)+'</td><td>'+tag(h.locus_grade)+'</td><td>'+tag(h.arm_grade)+'</td>'+num(h.exact_n)+num(h.anchored_n)+'<td>'+esc(h.preferred||'未定')+'</td><td>'+esc(h.tier)+'</td></tr>').join(''))+'</div>';
   body+='<p class="muted">同一序列各位置共用一份读数。臂证据只反映当前组合，序列总等级采用证据最强的组合。</p>';
+  if(r.boundary){
+    const adjacent=r.hits.filter(h=>Number(h.candidate_count)>1);
+    body+='<h2>剪切边界证据</h2><p class="muted">直接邻居列排除自身。通过数与有效模型包含自身，后者还须达到精确复现要求。优先边界只在本暂定位点生效。</p>';
+    const lines=adjacent.map(h=>{
+      const peers=h.candidate_ids.split(',').filter(k=>k!==h.duplex_id);
+      const evidence=[h.duplex_id, h.conflict_id||'—', peers.join(', '), h.pass_count+' / '+h.candidate_count,
+        h.replicated_ids||'无', decisions[h.boundary]||h.boundary, guideDiff[h.guide_difference]||h.guide_difference||'—', h.preferred||'未定'];
+      return '<tr>'+evidence.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>';
+    });
+    body+='<div class="wrap">'+tab(['双臂','冲突组','直接邻居','通过 / 候选','有效模型','06c 判定','优势臂差异','优先边界'],lines.join(''))+'</div>';
+  }
   for(const h of r.hits)if(h.flags&&h.flags!=='NA')body+='<p class="muted">'+esc(h.duplex_id+' · '+h.flags)+'</p>';
   el('detail').innerHTML=body;dialog.scrollTop=0;if(!dialog.open)dialog.showModal();
 }
